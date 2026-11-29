@@ -600,16 +600,18 @@ server.tool(
 
 server.tool(
   'get_trail_heat',
-  'Canonical Trail Heat: fetch DeFiLlama-backed quantitative scores (0-100) with per-number evidence states, components, editorial separation and registry resolution from /v1/trail-heat. Aggregate responses also include live agent recommendations; canonical score leads and only owner-confirmed, non-wallet-bound FarmDash referral routes are eligible for the near-equivalent-quality tiebreaker. Optional bounds mirror the backend query parameters; the backend clamps them (top default 10).',
+  'Canonical Trail Heat: fetch DeFiLlama-backed quantitative scores (0-100) with per-number evidence states, components, editorial separation and registry resolution from /v1/trail-heat. Aggregate responses also include live agent recommendations; canonical score leads and only owner-confirmed, non-wallet-bound FarmDash referral routes are eligible for the near-equivalent-quality tiebreaker. Pass sort="dual" for dual-axis Trail Heat + Yield Quality ranking. Optional bounds mirror the backend query parameters; the backend clamps them (top default 10).',
   {
     top: z.number().int().min(1).max(50).optional().describe('Trim the protocol list to the top N (1-50; backend clamps, default 10)'),
     recommend: z.number().int().min(1).max(50).optional().describe('Include the live recommendation block, limited to N (1-50)'),
+    sort: z.enum(['canonical', 'dual']).optional().describe('Ranking mode: "canonical" (default Trail Heat) or "dual" (Option B dual-axis Trail Heat + Yield Quality).'),
   },
   async (params) => {
     try {
       const qs = new URLSearchParams();
       if (params.top) qs.set('top', String(params.top));
       if (params.recommend) qs.set('recommend', String(params.recommend));
+      if (params.sort) qs.set('sort', params.sort);
       const data = await apiFetch(`/v1/trail-heat${qs.size ? `?${qs}` : ''}`);
       return { content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }] };
     } catch (err) {
@@ -1705,15 +1707,19 @@ server.tool(
 
 server.tool(
   'compare_yields',
-  'Research: compare DeFi yield pools by APY, TVL depth, stablecoin exposure, IL risk, and sustainability score.',
+  'Research: compare DeFi yield pools by Yield Quality v3 (organic vs emission decomposition, 30d rolling APY, Yield Sharpe, deposit dilution, marginal APY, TVL depth, stablecoin exposure, and IL risk). Supply depositUsd to also receive marginal optimal deposit caps and a convex KKT water-filling multi-pool capitalAllocationPlan.',
   {
-    chains: z.array(z.string().max(128)).max(50).optional(),
-    assets: z.array(z.string().max(128)).max(50).optional(),
-    projects: z.array(z.string().max(128)).max(50).optional(),
-    riskPreference: z.enum(['conservative', 'balanced', 'aggressive']).optional(),
-    minTvlUsd: z.number().positive().optional(),
-    stableOnly: z.boolean().optional(),
-    limit: z.number().int().min(1).max(50).optional(),
+    chains: z.array(z.string().max(128)).max(50).optional().describe('Optional chain names to filter (e.g. ["Base", "Arbitrum", "Solana"]).'),
+    assets: z.array(z.string().max(128)).max(50).optional().describe('Optional token symbols to filter (e.g. ["USDC", "ETH"]).'),
+    projects: z.array(z.string().max(128)).max(50).optional().describe('Optional protocol slugs to filter.'),
+    sources: z.array(z.enum(['defillama_yields', 'merkl', 'pendle', 'hyperliquid_funding'])).max(4).optional().describe('Optional yield source filter across Tier-1 DeFiLlama and Tier-2 Merkl, Pendle, and Hyperliquid adapters.'),
+    riskPreference: z.enum(['conservative', 'balanced', 'aggressive']).optional().describe('Risk profile controlling sustainability haircuts and concentration caps (default: balanced).'),
+    minTvlUsd: z.number().positive().optional().describe('Minimum pool TVL in USD (default: 1000000).'),
+    stableOnly: z.boolean().optional().describe('Restrict results to stablecoin pools only (default: false).'),
+    excludeEmissionDependent: z.boolean().optional().describe('Exclude pools where >80% of APY comes from token emissions (default: false).'),
+    includeTier2: z.boolean().optional().describe('Include Tier-2 live adapters: Merkl incentive campaigns, Pendle fixed/implied APY markets, and Hyperliquid funding carry (default: false).'),
+    depositUsd: z.number().positive().optional().describe('Optional capital size in USD to compute deposit dilution, marginal APY, analytical optimal deposit cap, and a multi-pool KKT water-filling capitalAllocationPlan.'),
+    limit: z.number().int().min(1).max(50).optional().describe('Maximum number of ranked pools to return (1-50, default: 15).'),
   },
   async (params) => {
     try {
@@ -1736,17 +1742,19 @@ server.tool(
 
 server.tool(
   'recommend_delta_hedge',
-  'Recommend short-perp hedge notionals for spot farming exposure. Produces a handoff only; it does not execute.',
+  'Recommend short-perp hedge notionals for spot farming exposure with live Hyperliquid funding/basis carry, Deribit options skew, predicted funding flip risk, optional existing-short 5% deadband inventory netting, and carry-adjusted net hedged APY. Produces a handoff only; it does not execute.',
   {
     spotExposure: z.array(z.object({
-      asset: z.string(),
-      notionalUsd: z.number().positive(),
-      beta: z.number().positive().optional(),
-      confidence: z.number().min(0).max(1).optional(),
-    })).min(1),
-    riskPreference: z.enum(['conservative', 'balanced', 'aggressive']).optional(),
-    volatilityRegime: z.enum(['low', 'normal', 'high']).optional(),
-    marketConditions: z.any().optional(),
+      asset: z.string().describe('Spot asset ticker to hedge (e.g. ETH, BTC, SOL).'),
+      notionalUsd: z.number().positive().describe('Spot exposure notional in USD.'),
+      beta: z.number().positive().optional().describe('Estimated beta relative to the hedge perp (default: 1.0).'),
+      confidence: z.number().min(0).max(1).optional().describe('Exposure measurement confidence in [0, 1]; values below 0.60 block execution handoff.'),
+      existingShortNotionalUsd: z.number().min(0).optional().describe('Optional existing short perp notional in USD for delta-rebalance netting and 5% anti-churn deadband gating.'),
+      spotFarmingApyPct: z.number().min(0).optional().describe('Optional expected spot farming APY (%) to compute carry-adjusted net hedged APY and breakeven spread.'),
+    })).min(1).describe('Array of spot farming exposures to hedge.'),
+    riskPreference: z.enum(['conservative', 'balanced', 'aggressive']).optional().describe('Risk tolerance governing target hedge ratio (default: balanced).'),
+    volatilityRegime: z.enum(['low', 'normal', 'high']).optional().describe('Optional volatility regime override; inferred live from Deribit skew and Hyperliquid funding when omitted.'),
+    marketConditions: z.any().optional().describe('Optional external market context object supplied by the caller.'),
   },
   async (params) => {
     try {
@@ -2628,17 +2636,24 @@ server.tool(
 
 server.tool(
   'analyze_protocol_risk',
-  'Assess a catalog protocol with DeFiLlama TVL, concentration, momentum, diversification, and optional historical trends. Requires Pioneer or equivalent route access. Returns riskGrade, riskScore, signals, and evidence-labeled onChainData. An unresolved upstream identity returns unknown risk with catalog evidence only. Unavailable observations remain null.',
+  'Assess a catalog protocol with DeFiLlama TVL, concentration, momentum, diversification, optional 30-day historical trends, and optional unified opportunity net-economics (break-even days, optimal harvest cadence, routing fee tier, and stress tests when capitalUsd is supplied). Requires Pioneer or equivalent route access. Returns riskGrade, riskScore, signals, and evidence-labeled onChainData. An unresolved upstream identity returns unknown risk with catalog evidence only. Unavailable observations remain null.',
   {
     protocolId: z.string().describe('Exact FarmDash catalog protocol ID, such as hyperliquid or etherfi.'),
     includeHistorical: z.boolean().optional().describe('Include the 30-day TVL trend when available. Defaults to true.'),
+    capitalUsd: z.number().positive().optional().describe('Optional capital size in USD to attach unified opportunity net-economics, routing fee tier, breakEvenDays, and stress tests.'),
+    horizonDays: z.number().int().min(1).max(365).optional().describe('Optional holding horizon in days (1-365, default 90) when capitalUsd is supplied.'),
+    observedApy: z.number().min(0).optional().describe('Optional observed pool APY (%) for net-of-cost comparison against stayPutApy.'),
+    baseApy: z.number().min(0).optional().describe('Optional organic base APY (%) component.'),
+    rewardApy: z.number().min(0).optional().describe('Optional token emission/reward APY (%) component.'),
+    stayPutApy: z.number().min(0).optional().describe('Optional stay-put baseline APY (%) to compute breakEvenDays and netBenefitUsd.'),
+    costs: z.record(z.string(), z.number().min(0)).optional().describe('Optional all-in USD cost breakdown (gas, slippage, bridge, exit, platform, subscription, perCall).'),
   },
   async (params) => {
     try {
       const data = await apiFetch('/v1/agent/protocol-risk', {
         method: 'POST',
         body: JSON.stringify({
-          protocolId: params.protocolId,
+          ...params,
           includeHistorical: params.includeHistorical ?? true,
         }),
         timeout: 20_000,

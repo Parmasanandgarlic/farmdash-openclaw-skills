@@ -35,6 +35,7 @@
         "type": "object",
         "properties": {
           "chains": {
+            "description": "Optional chain names to filter (e.g. [\"Base\", \"Arbitrum\", \"Solana\"]).",
             "maxItems": 50,
             "type": "array",
             "items": {
@@ -43,6 +44,7 @@
             }
           },
           "assets": {
+            "description": "Optional token symbols to filter (e.g. [\"USDC\", \"ETH\"]).",
             "maxItems": 50,
             "type": "array",
             "items": {
@@ -51,6 +53,7 @@
             }
           },
           "projects": {
+            "description": "Optional protocol slugs to filter.",
             "maxItems": 50,
             "type": "array",
             "items": {
@@ -58,7 +61,22 @@
               "maxLength": 128
             }
           },
+          "sources": {
+            "description": "Optional yield source filter across Tier-1 DeFiLlama and Tier-2 Merkl, Pendle, and Hyperliquid adapters.",
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "defillama_yields",
+                "merkl",
+                "pendle",
+                "hyperliquid_funding"
+              ]
+            }
+          },
           "riskPreference": {
+            "description": "Risk profile controlling sustainability haircuts and concentration caps (default: balanced).",
             "type": "string",
             "enum": [
               "conservative",
@@ -67,13 +85,29 @@
             ]
           },
           "minTvlUsd": {
+            "description": "Minimum pool TVL in USD (default: 1000000).",
             "type": "number",
             "exclusiveMinimum": 0
           },
           "stableOnly": {
+            "description": "Restrict results to stablecoin pools only (default: false).",
             "type": "boolean"
           },
+          "excludeEmissionDependent": {
+            "description": "Exclude pools where >80% of APY comes from token emissions (default: false).",
+            "type": "boolean"
+          },
+          "includeTier2": {
+            "description": "Include Tier-2 live adapters: Merkl incentive campaigns, Pendle fixed/implied APY markets, and Hyperliquid funding carry (default: false).",
+            "type": "boolean"
+          },
+          "depositUsd": {
+            "description": "Optional capital size in USD to compute deposit dilution, marginal APY, analytical optimal deposit cap, and a multi-pool KKT water-filling capitalAllocationPlan.",
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
           "limit": {
+            "description": "Maximum number of ranked pools to return (1-50, default: 15).",
             "type": "integer",
             "minimum": 1,
             "maximum": 50

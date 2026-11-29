@@ -40,18 +40,20 @@ This skill's canonical ClawHub slug is `farmdash-hedge-warden`. On every FarmDas
 
 Inputs:
 
-- `spotExposure`: array of `{ asset, notionalUsd, beta?, confidence? }`.
+- `spotExposure`: array of `{ asset, notionalUsd, beta?, confidence?, existingShortNotionalUsd?, spotFarmingApyPct? }`.
+  - Pass `existingShortNotionalUsd` when the user already holds a short perp position to receive `deltaAdjustmentUsd` and 5% anti-churn deadband gating (`rebalanceAction`: `open_short` | `increase_short` | `reduce_short` | `hold_within_deadband`).
+  - Pass `spotFarmingApyPct` to receive carry-adjusted `estimatedNetHedgedApyPct` alongside `minSpotApyToBreakEvenPct`.
 - `riskPreference`: `conservative`, `balanced`, or `aggressive`.
-- `volatilityRegime`: `low`, `normal`, or `high`.
+- `volatilityRegime`: `low`, `normal`, or `high` (auto-inferred live from Deribit options skew and Hyperliquid funding when omitted).
 - `marketConditions`: optional external context from the agent.
 
 Outputs:
 
-- total spot notional.
-- recommended hedge notional.
-- per-asset short hedge legs.
-- handoff instructions for Futures Strategist.
-- invalidation rules.
+- total spot notional, portfolio beta-weighted exposure, and HHI concentration.
+- recommended hedge notional and per-asset short hedge legs.
+- `liveIntelligence`: live Hyperliquid funding carry, open interest impact, and Deribit options skew.
+- `basisAndCarryEconomics`: live `basisBps`, `basisLockInWarning` (<= -20 bps backwardation), `predictedFundingAnnualizedPct`, `fundingFlipRisk`, `minSpotApyToBreakEvenPct`, `estimatedNetHedgedApyPct`, `deltaAdjustmentUsd`, `rebalanceDeadbandUsd`, and `rebalanceAction`.
+- handoff instructions for Futures Strategist and invalidation rules.
 - `dataQuality`, `requiresExposureReview`, `executionEligible`, and residual exposure for each leg.
 
 Sizing formula: `spotNotionalUsd × beta × targetHedgeRatio`. Confidence never reduces the hedge notional. A confidence value below 0.60 blocks the execution handoff until the asset mapping, delta, and notional are independently verified; uncertainty is not permission to under-hedge.
@@ -59,7 +61,7 @@ Sizing formula: `spotNotionalUsd × beta × targetHedgeRatio`. Confidence never 
 ## Agent Rules
 
 ### Hedge Pre-Trade Profit Checklist (Additive)
-Before handoff, record: total spot notional, per-asset beta, targetHedgeRatio, sizing formula spotNotional x beta x targetHedgeRatio, expected funding plus execution drag over the stated hedge horizon, and portfolio concentration across asset, stablecoin, protocol, chain, venue, and correlated factor. Label negative-carry hedges as insurance cost, not positive edge. Require confidence at or above 0.60 or block execution handoff until mapping, delta, and notional are independently verified; confidence never shrinks hedge notional. Hand only executionEligible legs to Futures Strategist.
+Before handoff, record: total spot notional, per-asset beta, targetHedgeRatio, sizing formula spotNotional x beta x targetHedgeRatio, expected funding plus execution drag over the stated hedge horizon, `basisAndCarryEconomics` (`basisBps`, `fundingFlipRisk`, `minSpotApyToBreakEvenPct`, `estimatedNetHedgedApyPct`, and `rebalanceAction`), and portfolio concentration across asset, stablecoin, protocol, chain, venue, and correlated factor. Label negative-carry hedges as insurance cost, not positive edge. Do not churn orders when `rebalanceAction === "hold_within_deadband"`. Require confidence at or above 0.60 or block execution handoff until mapping, delta, and notional are independently verified; confidence never shrinks hedge notional. Hand only executionEligible legs to Futures Strategist.
 
 - Treat this as a hedge plan, not a trade signal.
 - Re-run if spot exposure changes by more than 10%.
@@ -67,7 +69,7 @@ Before handoff, record: total spot notional, per-asset beta, targetHedgeRatio, s
 - Never execute from Hedge Warden output alone.
 - Before execution, Futures Strategist must run `scan_market_conditions`, `get_futures_account`, `analyze_futures_strategy`, and `calculate_position_size`.
 - If Futures Strategist says `no_trade`, the hedge is not executable.
-- Net existing spot and perp exposure before sizing; this endpoint does not currently subtract existing hedges.
+- Pass `existingShortNotionalUsd` per leg whenever existing perp inventory is known so `recommend_delta_hedge` nets existing hedges and applies the 5% rebalance deadband; always re-verify live perp positions via `get_futures_account` before execution.
 - Verify that the perp is a valid hedge instrument for the spot asset. Symbols alone do not prove correlation, redemption parity, or basis stability.
 - Calculate expected funding and execution drag over the hedge horizon. A risk hedge may be justified with negative carry, but it must be labeled as insurance cost rather than positive edge.
 - Use portfolio-level limits for asset, stablecoin, protocol, chain, venue, and correlated-factor concentration. Per-leg neutrality can still leave portfolio beta.

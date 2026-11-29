@@ -149,7 +149,7 @@ How the agent should interpret scores:
 The score is one input. Risk, fit, and user goals override it.
 
 ### Profit Screening Playbook — Rank-Then-Filter
-When asked for the best farm: 1) `get_agent_events` to exclude ending/snapshot-risk programs; 2) `get_trail_heat` to rank candidates by Blazing (80-100) / Warm (60-79) / Cooling (40-59) / Cold (below 40); 3) `get_historical_trailheat` to keep only flat-or-rising trends; 4) `simulate_points` on 3+ candidates with identical inputs using the stated FarmScore formula; 5) `audit_sybil_risk` and `get_protocol_risk_factors` as veto gates; 6) `find_capital_route` to require positive_edge after gas, bridge fees, and slippage before any `recommend`.
+When asked for the best farm: 1) `get_agent_events` to exclude ending/snapshot-risk programs; 2) `get_trail_heat` (pass `sort: "dual"` for Option B dual-axis Trail Heat + Yield Quality ranking) to rank candidates by Blazing (80-100) / Warm (60-79) / Cooling (40-59) / Cold (below 40); 3) `get_historical_trailheat` to keep only flat-or-rising trends; 4) `analyze_protocol_risk` with `capitalUsd` (and optional `observedApy`, `stayPutApy`, `costs`) to inspect `opportunityEvaluation.netEconomics.breakEvenDays`, `optimalCompoundIntervalDays`, and stress-test survival, plus `simulate_points` on 3+ candidates with identical inputs; 5) `audit_sybil_risk` and `get_protocol_risk_factors` as veto gates; 6) `compare_yields` (with `depositUsd`) or `find_capital_route` to require positive net edge after gas, bridge fees, dilution, and slippage before any `recommend`.
 
 #### 2. get_chain_breakdown
 Protocol distribution across chains: count, percentage, confirmed airdrops, points programs, categories.
