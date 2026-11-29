@@ -41,29 +41,45 @@
               "type": "object",
               "properties": {
                 "asset": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "Spot asset ticker to hedge (e.g. ETH, BTC, SOL)."
                 },
                 "notionalUsd": {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "exclusiveMinimum": 0,
+                  "description": "Spot exposure notional in USD."
                 },
                 "beta": {
+                  "description": "Estimated beta relative to the hedge perp (default: 1.0).",
                   "type": "number",
                   "exclusiveMinimum": 0
                 },
                 "confidence": {
+                  "description": "Exposure measurement confidence in [0, 1]; values below 0.60 block execution handoff.",
                   "type": "number",
                   "minimum": 0,
                   "maximum": 1
+                },
+                "existingShortNotionalUsd": {
+                  "description": "Optional existing short perp notional in USD for delta-rebalance netting and 5% anti-churn deadband gating.",
+                  "type": "number",
+                  "minimum": 0
+                },
+                "spotFarmingApyPct": {
+                  "description": "Optional expected spot farming APY (%) to compute carry-adjusted net hedged APY and breakeven spread.",
+                  "type": "number",
+                  "minimum": 0
                 }
               },
               "required": [
                 "asset",
                 "notionalUsd"
               ]
-            }
+            },
+            "description": "Array of spot farming exposures to hedge."
           },
           "riskPreference": {
+            "description": "Risk tolerance governing target hedge ratio (default: balanced).",
             "type": "string",
             "enum": [
               "conservative",
@@ -72,6 +88,7 @@
             ]
           },
           "volatilityRegime": {
+            "description": "Optional volatility regime override; inferred live from Deribit skew and Hyperliquid funding when omitted.",
             "type": "string",
             "enum": [
               "low",
@@ -79,7 +96,9 @@
               "high"
             ]
           },
-          "marketConditions": {}
+          "marketConditions": {
+            "description": "Optional external market context object supplied by the caller."
+          }
         },
         "required": [
           "spotExposure"

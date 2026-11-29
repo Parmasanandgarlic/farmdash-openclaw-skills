@@ -32,30 +32,33 @@ Inputs:
 - `chains`: optional chain filter.
 - `assets`: optional symbols such as `USDC`, `ETH`, `SOL`.
 - `projects`: optional protocol filter.
+- `sources`: optional Tier-1/Tier-2 source filter (`defillama_yields`, `merkl`, `pendle`, `hyperliquid_funding`).
 - `riskPreference`: `conservative`, `balanced`, or `aggressive`.
 - `minTvlUsd`: minimum pool depth.
 - `stableOnly`: restrict to stablecoin pools.
+- `excludeEmissionDependent`: exclude pools where >80% of APY comes from token emissions.
+- `includeTier2`: opt into live Tier-2 adapters (Merkl campaigns, Pendle fixed/implied APY markets, Hyperliquid funding carry).
+- `depositUsd`: optional capital size in USD — unlocks per-pool deposit dilution (`dilutedApy`, `marginalApyPct`, `marginalSpreadBps`, analytical `optimalDepositCapUsd`) and a multi-pool convex KKT water-filling `capitalAllocationPlan` (`analysisOnly: true`, with Hill effective pool diversification and annualized USD uplift over naive single-pool deployment).
 - `limit`: max results.
 
-The tool uses the DeFiLlama yield dataset at runtime. If the source is unavailable, the endpoint returns a degraded response instead of inventing data.
+The tool uses the modular 2-tier yield engine (DeFiLlama Tier-1 baseline + optional Tier-2 Merkl/Pendle/Hyperliquid adapters) at runtime. If Tier-1 is unavailable, the endpoint fails closed with HTTP 503 instead of inventing data.
 
 ## Ranking Logic
 
-Supply Master does not rank by APY alone. `comparativeScore` (with `sustainabilityScore` retained as a compatibility alias) is a cross-sectional ranking, not a probability of safety. Version `yield_quality_v2` considers:
+Supply Master does not rank by APY alone. `comparativeScore` (with `sustainabilityScore` retained as a compatibility alias) is a cross-sectional ranking, not a probability of safety. Version `yield_quality_v3` considers:
 
-- TVL depth.
-- APY range and whether APY looks unusually high.
-- stablecoin exposure.
-- impermanent-loss risk.
-- exposure category.
-- the user's risk preference.
-- base APY versus reward-token APY and the share dependent on incentives.
-- available 1-day, 7-day, and 30-day APY changes, historical sigma, and observation count.
-- explicit penalties when history or data quality is unavailable.
+- TVL depth and deposit-size dilution (`dilution.marginalApyPct` vs. 5.0% benchmark and `optimalDepositCapUsd`).
+- 30-day rolling anti-spike APY anchor (`effectiveApy`), Yield Sharpe, and credit spread vs. the 5.0% benchmark.
+- organic base APY versus mercenary reward-token APY (`sustainabilityPct`, `emissionDependent` >80% flag).
+- stablecoin exposure, impermanent-loss risk, and exposure category.
+- the user's risk preference and structural haircuts (outlier flag, yield traps, 7d/30d APY collapse, <72h expiring incentives).
+- available 1-day, 7-day, and 30-day APY changes, historical sigma, and observation count, with explicit penalties when history or data quality is unavailable.
 
 Agent rules:
 
-- Rank net expected yield, not headline APY. Subtract execution, bridge, withdrawal, hedging, and monitoring costs over the intended holding period.
+- Always pass `depositUsd` when sizing a real deployment so `dilution.marginalSpreadBps` and `capitalAllocationPlan` expose marginal alpha decay and keep excess capital in `unallocatedReserveUsd` instead of diluting into negative-alpha pools.
+- Follow `recommendedNextCalls` (`analyze_protocol_risk` with `capitalUsd`, plus `recommend_delta_hedge` for non-stablecoin pools) before moving to Camp Guard or Signal Architect.
+- Rank net expected yield, not headline APY. Subtract execution, bridge, withdrawal, hedging, and monitoring costs over the intended holding period, and check `breakEvenDays` / `optimalCompoundIntervalDays` in `simulate_yield_strategy` / `analyze_protocol_risk`.
 - Treat reward-heavy APY as decay-prone and mark-to-market the reward token separately.
 - Treat stablecoin pools as credit/depeg exposure, not cash equivalents.
 - Do not infer protocol safety from TVL. Review contract, oracle, admin, bridge, redemption, liquidity, and incident risk separately.

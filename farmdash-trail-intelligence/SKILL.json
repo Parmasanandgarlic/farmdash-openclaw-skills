@@ -45,6 +45,14 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 50
+          },
+          "sort": {
+            "description": "Ranking mode: \"canonical\" (default Trail Heat) or \"dual\" (Option B dual-axis Trail Heat + Yield Quality).",
+            "type": "string",
+            "enum": [
+              "canonical",
+              "dual"
+            ]
           }
         },
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -72,13 +80,16 @@
         "type": "object",
         "properties": {
           "sessionId": {
+            "description": "Active FarmDash agent session ID returned by create_session (optional when supplied via session headers).",
             "type": "string"
           },
           "agentAddress": {
+            "description": "Checksummed or lowercase 0x EVM wallet address (40 hex chars) representing the agent identity.",
             "type": "string",
             "pattern": "^0x[a-fA-F0-9]{40}$"
           },
           "sessionToken": {
+            "description": "Opaque session capability token (32-256 chars) issued by create_session; required for session-bound reads/writes (also accepted via X-FarmDash-Session-Token header).",
             "type": "string",
             "minLength": 32,
             "maxLength": 256
@@ -117,7 +128,8 @@
             "items": {
               "type": "string",
               "pattern": "^0x[a-fA-F0-9]{40}$"
-            }
+            },
+            "description": "Array of 1 or more public wallet addresses (0x EVM or Solana Base58) to audit for Sybil clustering risk."
           }
         },
         "required": [
@@ -251,10 +263,12 @@
         "type": "object",
         "properties": {
           "protocolId": {
+            "description": "Canonical FarmDash protocol slug (e.g., hyperliquid, etherfi, ethena, pendle).",
             "type": "string"
           },
           "days": {
             "default": 30,
+            "description": "Lookback window in days for historical Trail Heat time-series observations (e.g., 7, 30, 90).",
             "type": "integer",
             "minimum": 1,
             "maximum": 365
@@ -438,6 +452,48 @@
           "includeHistorical": {
             "description": "Include the 30-day TVL trend when available. Defaults to true.",
             "type": "boolean"
+          },
+          "capitalUsd": {
+            "description": "Optional capital size in USD to attach unified opportunity net-economics, routing fee tier, breakEvenDays, and stress tests.",
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "horizonDays": {
+            "description": "Optional holding horizon in days (1-365, default 90) when capitalUsd is supplied.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365
+          },
+          "observedApy": {
+            "description": "Optional observed pool APY (%) for net-of-cost comparison against stayPutApy.",
+            "type": "number",
+            "minimum": 0
+          },
+          "baseApy": {
+            "description": "Optional organic base APY (%) component.",
+            "type": "number",
+            "minimum": 0
+          },
+          "rewardApy": {
+            "description": "Optional token emission/reward APY (%) component.",
+            "type": "number",
+            "minimum": 0
+          },
+          "stayPutApy": {
+            "description": "Optional stay-put baseline APY (%) to compute breakEvenDays and netBenefitUsd.",
+            "type": "number",
+            "minimum": 0
+          },
+          "costs": {
+            "description": "Optional all-in USD cost breakdown (gas, slippage, bridge, exit, platform, subscription, perCall).",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0
+            }
           }
         },
         "required": [
