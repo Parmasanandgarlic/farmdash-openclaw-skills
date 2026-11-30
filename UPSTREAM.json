@@ -1,8 +1,8 @@
 {
   "$comment": "Published allowlisted mirror of the verified canonical FarmDash release.",
   "source_repository": "hububstudio/farmdashbeta",
-  "source_sha": "dbdda25f4dbb8d9812f0493f8fe524e0dcc5ba33",
-  "sync_timestamp": "2026-11-30T06:28:03.672Z",
+  "source_sha": "2e35ccdfceb0693348f2be3742a372fcd17f3e45",
+  "sync_timestamp": "2026-11-30T07:25:59.978Z",
   "mcp_tool_count": 98,
   "mirrored_file_count": 35,
   "not_mirrored_reason": {
@@ -49,7 +49,7 @@
       "source": "public/openclaw-skills/farmdash-futures-strategist/openapi.yaml"
     },
     "farmdash-hedge-warden/SKILL.json": {
-      "sha256": "c7c42facea87ce35191f5761df77d792cf8362a88499a649659fb71572ffe89a",
+      "sha256": "49047d7c126c5743c5cc3dd487077c1baae597db8c3da8dc17a0fe04c74a3f3d",
       "source": "public/openclaw-skills/farmdash-hedge-warden/SKILL.json"
     },
     "farmdash-hedge-warden/SKILL.md": {
@@ -158,6 +158,6 @@
     }
   },
   "source_repo": "hububstudio/farmdashbeta",
-  "source_commit": "dbdda25f4dbb8d9812f0493f8fe524e0dcc5ba33",
-  "synced_at_utc": "2026-11-30T06:28:03Z"
+  "source_commit": "2e35ccdfceb0693348f2be3742a372fcd17f3e45",
+  "synced_at_utc": "2026-11-30T07:25:59Z"
 }
