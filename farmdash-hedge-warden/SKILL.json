@@ -107,11 +107,11 @@
         "additionalProperties": false
       },
       "outputHints": [
-        "total spot notional.",
-        "recommended hedge notional.",
-        "per-asset short hedge legs.",
-        "handoff instructions for Futures Strategist.",
-        "invalidation rules.",
+        "total spot notional, portfolio beta-weighted exposure, and HHI concentration.",
+        "recommended hedge notional and per-asset short hedge legs.",
+        "`liveIntelligence`: live Hyperliquid funding carry, open interest impact, and Deribit options skew.",
+        "`basisAndCarryEconomics`: live `basisBps`, `basisLockInWarning` (<= -20 bps backwardation), `predictedFundingAnnualizedPct`, `fundingFlipRisk`, `minSpotApyToBreakEvenPct`, `estimatedNetHedgedApyPct`, `deltaAdjustmentUsd`, `rebalanceDeadbandUsd`, and `rebalanceAction`.",
+        "handoff instructions for Futures Strategist and invalidation rules.",
         "`dataQuality`, `requiresExposureReview`, `executionEligible`, and residual exposure for each leg."
       ],
       "category": "read"
