@@ -100,7 +100,7 @@ Commercial access and Hyperliquid execution authority are separate:
 * **Syndicate:** 50,000 requests / day and the full Futures surface at higher capacity.
 * **Eligible x402 one-offs:** buy exactly one request under the route's published policy; they never create signing or delegation authority.
 
-Standalone `get_futures_account` and `calculate_position_size` require paid capacity. `analyze_futures_strategy` can instead use the bounded research allowance of an owner-authenticated Scout futures lifecycle; supply its stable idempotency key and execution trial proof and preserve the returned `executionTrialId` through preparation and execution. Paid capacity takes precedence without consuming trial allowance. A default-overage x402 payment unlocks the full funding response for that request.
+All supported Hyperliquid futures endpoints (`scan_funding_rates`, `scan_market_conditions`, `get_futures_account`, `calculate_position_size`, `analyze_futures_strategy`, `prepare_perp_order`, `execute_perp_order`, `cancel_perp_order`, and `reconcile_perp_order`) are commercially accessible on Scout (subject to technical per-IP burst limits) as well as Pioneer and Syndicate, with full numeric funding intelligence returned across all tiers. When an execution-trial lifecycle is active on `analyze_futures_strategy`, supply its stable `idempotencyKey` and `executionTrialProof` and preserve the returned `executionTrialId` through preparation and execution; paid capacity takes precedence without consuming trial allowance.
 
 **CRITICAL SAFETY REQUIREMENT:** In USER_SIGNED, present coin, direction, size, leverage, stop-loss and estimated exposure and obtain immediate manual confirmation before every `execute_perp_order` / `cancel_perp_order`. In BOUNDED_AUTONOMOUS, the explicit owner-signed futures policy replaces per-order human confirmation only when the futures runtime gate is operational and every venue/session/grant/policy/risk/budget check passes. Read the generated canonical capability table and live domain status.
 
@@ -231,7 +231,7 @@ This skill recognizes one primary API credential: `FARMDASH_API_KEY`. Scout mode
 Legacy docs may refer to `PIONEER_KEY` or `SYNDICATE_KEY` as placeholders for tier-specific bearer tokens. In actual agent configs, use only `FARMDASH_API_KEY`.
 
 Tier behavior:
-* **Scout** - no env var required; safe for up to 30 execution or analysis requests per day
+* **Scout** - no env var required; 100 discovery requests per 24 hours per IP, plus commercially unrestricted access to supported Hyperliquid futures endpoints (subject to technical anti-abuse burst limits of 60 req/60s per IP)
 * **Pioneer** - use a Pioneer-tier bearer token for up to 1,500 requests per day
 * **Syndicate** - use a Syndicate-tier bearer token for up to 50,000 requests per day
 

@@ -2,6 +2,12 @@
 
 All notable changes to **FarmDash Agent OS** (`mcp-server` + OpenClaw skills + `hermes-plugin`) are documented here.
 
+## [5.0.2] - 2026-12-02
+
+### Converged
+- **Hermes Plugin (`hermes-plugin/`, v0.1.0):** Refined all 10 Hermes skill adaptations (explicit `USER_SIGNED` vs `BOUNDED_AUTONOMOUS` connected-mode boundaries, active LI.FI/Relay vs operator-paused 0x, Hyperliquid main-wallet `ApproveBuilderFee` `f=1` and HIP-3 refusal, isolated connected profiles), keeping the exact 4-tool anonymous `public-research` boundary and `trust: untrusted`, and qualified end-to-end on both Hermes `0.23.4` and `0.23.6` (Windows CLI).
+- **OpenClaw Skills Security Metadata & OpenAPI Parity:** Synchronized shared machine-readable `security_metadata` (`farmdash.skill-security/v1`) across all 10 `SKILL.json` manifests, completed explicit `security:` declarations across all operations in `farmdash-signal-architect/openapi.yaml` and `farmdash-futures-strategist/openapi.yaml`, and aligned Futures Strategist Scout entitlement guidance from canonical `ec4204fce886967528c8528e5c5235d8e22a34d0`.
+
 ## [5.0.1] - 2026-12-02
 
 ### Added

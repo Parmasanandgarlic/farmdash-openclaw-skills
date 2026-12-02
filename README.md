@@ -55,7 +55,7 @@ hermes plugins enable farmdash
 
 Replace `<FULL_40_CHAR_REVIEWED_COMMIT_SHA>` with the exact reviewed commit SHA from this repository (check `git log -1 -- hermes-plugin` or verify `hermes-plugin/SHA256SUMS`). Catalog shorthand (`hermes plugins install farmdash`) is not active until the upstream Nous Research Hermes Marketplace catalog accepts the submission.
 
-- **Platform verification scope**: Exercised on Windows CLI with Hermes `0.23.4` (and catalog/plugin schema verified against upstream `0.23.5`). Linux, macOS, Hermes Desktop, and messaging gateways remain unverified.
+- **Platform verification scope**: Exercised on Windows CLI with Hermes `0.23.4` and `0.23.6`. Linux, macOS, Hermes Desktop, and messaging gateways remain unverified.
 - **Documentation & disclosures**: [Plugin README](./hermes-plugin/README.md) · [Privacy](./hermes-plugin/PRIVACY.md) · [Security](./hermes-plugin/SECURITY.md) · [Data & Costs](./hermes-plugin/docs/data-and-costs.md).
 
 ## API access
