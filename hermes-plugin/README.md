@@ -16,7 +16,7 @@ Zero-custody DeFi market intelligence and evidence-based research for Hermes age
 
 > **Publication status:** Available from the public Git repository via exact commit pin. Catalog installation (`hermes plugins install farmdash`) will become available only after the Nous Research Marketplace accepts a reviewed catalog submission.
 
-Hermes Agent `0.23.4` CLI on Windows is the tested host (`requires_hermes: ">=0.23.4"`; upstream `0.23.5` schema-compatible). Linux, macOS, Hermes Desktop, and gateway runtimes have not been independently verified on native hosts.
+Hermes Agent `0.23.4` and `0.23.6` CLI on Windows are the tested hosts (`requires_hermes: ">=0.23.4"`). Linux, macOS, Hermes Desktop, and gateway runtimes have not been independently verified on native hosts.
 
 Start in a clean, isolated Hermes profile with no existing native MCP server named `farmdash`:
 

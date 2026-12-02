@@ -5286,7 +5286,7 @@
         "403",
         "503"
       ],
-      "operationSha256": "49e96c4336299ecfb0eea4b458ce7c6ef19433ac022812ea79810ea94ee71746"
+      "operationSha256": "ca25f3afcdeccaa95f9ee58cb48299ae5915ca0aeb43545919812fb4fdad80a8"
     },
     {
       "document": "public/agents/futures/openapi.yaml",

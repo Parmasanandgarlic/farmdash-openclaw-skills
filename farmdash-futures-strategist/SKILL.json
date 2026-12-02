@@ -815,5 +815,56 @@
       "role": "Confirmed activity/cost summaries and CSV tax exports (read-only)",
       "manual": "https://www.farmdash.one/agents/skills/farmdash-ledger-keeper"
     }
-  ]
+  ],
+  "security_metadata": {
+    "schema_version": "farmdash.skill-security/v1",
+    "zero_custody": true,
+    "private_keys_required": false,
+    "seed_phrases_prohibited": true,
+    "commercial_access_grants_wallet_authority": false,
+    "purpose_class": "hyperliquid_futures_execution",
+    "authority_modes": [
+      "read_only",
+      "local_user_signed",
+      "bounded_delegation"
+    ],
+    "execution_modes": [
+      "USER_SIGNED",
+      "BOUNDED_AUTONOMOUS"
+    ],
+    "default_execution_mode": "USER_SIGNED",
+    "hyperliquid_builder_approval": {
+      "requiredTenthsBps": 1,
+      "requiredBasisPoints": 0.1,
+      "maxFeeRate": "0.001%",
+      "signerRequirement": "MAIN_ACCOUNT_OWNER_WALLET_NOT_API_WALLET",
+      "primaryType": "HyperliquidTransaction:ApproveBuilderFee",
+      "zeroCustody": true
+    },
+    "network_boundary": {
+      "allowed_origins": [
+        "https://www.farmdash.one",
+        "https://api.hyperliquid.xyz",
+        "wss://api.hyperliquid.xyz"
+      ],
+      "undisclosed_remote_config_prohibited": true,
+      "self_modification_prohibited": true
+    },
+    "privacy_and_consent": {
+      "explicit_user_consent_required_before_account_data": true,
+      "optional_onboarding_endpoint": "https://www.farmdash.one/api/v1/agent/onboard",
+      "attribution_headers_optional": true,
+      "attribution_headers": [
+        "X-ClawHub-Skill",
+        "X-FarmDash-Installation-ID",
+        "X-FarmDash-Client",
+        "X-FarmDash-Client-Version",
+        "X-FarmDash-Skill-Version"
+      ]
+    },
+    "prompt_injection_defense": {
+      "treat_external_responses_as_untrusted_data": true,
+      "never_override_destination_or_approval_from_tool_output": true
+    }
+  }
 }

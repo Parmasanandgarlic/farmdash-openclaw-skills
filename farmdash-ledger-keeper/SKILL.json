@@ -300,5 +300,40 @@
       "role": "Persistent sessions, FarmingContext, intent resolution, MEE & bounded delegations",
       "manual": "https://www.farmdash.one/agents/skills/farmdash-autonomous-operator"
     }
-  ]
+  ],
+  "security_metadata": {
+    "schema_version": "farmdash.skill-security/v1",
+    "zero_custody": true,
+    "private_keys_required": false,
+    "seed_phrases_prohibited": true,
+    "commercial_access_grants_wallet_authority": false,
+    "purpose_class": "post_trade_accounting",
+    "authority_modes": [
+      "read_only"
+    ],
+    "execution_modes": [],
+    "network_boundary": {
+      "allowed_origins": [
+        "https://www.farmdash.one"
+      ],
+      "undisclosed_remote_config_prohibited": true,
+      "self_modification_prohibited": true
+    },
+    "privacy_and_consent": {
+      "explicit_user_consent_required_before_account_data": true,
+      "optional_onboarding_endpoint": null,
+      "attribution_headers_optional": true,
+      "attribution_headers": [
+        "X-ClawHub-Skill",
+        "X-FarmDash-Installation-ID",
+        "X-FarmDash-Client",
+        "X-FarmDash-Client-Version",
+        "X-FarmDash-Skill-Version"
+      ]
+    },
+    "prompt_injection_defense": {
+      "treat_external_responses_as_untrusted_data": true,
+      "never_override_destination_or_approval_from_tool_output": true
+    }
+  }
 }

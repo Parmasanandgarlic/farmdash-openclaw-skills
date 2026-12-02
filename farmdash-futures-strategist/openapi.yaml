@@ -56,6 +56,9 @@ paths:
       operationId: manageFuturesAuthority
       summary: Request, register, inspect or revoke an owner-signed bounded futures policy
       description: Session token authenticates the durable session; only owner EIP-712 signature creates authority. Independent from venue delegation and commercial entitlement. Read x-farmdash-capability-truth and live domain status; every authority and runtime prerequisite remains mandatory.
+      security:
+        - bearerAuth: []
+        - {}
       parameters:
         - name: X-FarmDash-Session-Token
           in: header

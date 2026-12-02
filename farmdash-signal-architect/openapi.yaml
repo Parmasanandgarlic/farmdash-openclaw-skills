@@ -307,6 +307,9 @@ paths:
         `mock=true` is not supported and returns a typed 400 without contacting a provider.
       tags:
         - Swap
+      security:
+        - bearerAuth: []
+        - {}
       parameters:
         - $ref: '#/components/parameters/X-ClawHub-Skill'
         - in: query
@@ -573,6 +576,9 @@ paths:
         For execution, POST /v1/agent/quote-intent.
       tags:
         - Swap
+      security:
+        - bearerAuth: []
+        - {}
       parameters:
         - $ref: '#/components/parameters/X-ClawHub-Skill'
         - in: query
@@ -674,6 +680,9 @@ paths:
         broadcasts.
       tags:
         - Swap
+      security:
+        - bearerAuth: []
+        - {}
       requestBody:
         required: true
         content:
@@ -909,6 +918,9 @@ paths:
       description: Mandatory pre-execution simulation for a quote intent. Returns simulation_id valid for 60 seconds.
       tags:
         - Swap
+      security:
+        - bearerAuth: []
+        - {}
       requestBody:
         required: true
         content:
