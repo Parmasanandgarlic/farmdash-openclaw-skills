@@ -301,6 +301,7 @@
     "canonicalSkill": "https://www.farmdash.one/agents/skills/farmdash-camp-guard",
     "documentation": "https://www.farmdash.one/docs",
     "status": "https://www.farmdash.one/api/v1/agent/status",
+    "readinessV2": "https://www.farmdash.one/execution-truth-v2.json",
     "openApi": "https://www.farmdash.one/agents/openapi.yaml",
     "hostedMcp": "https://www.farmdash.one/api/mcp",
     "mcpDiscovery": "https://www.farmdash.one/.well-known/mcp.json",
@@ -387,7 +388,7 @@
     {
       "slug": "farmdash-trail-marshal",
       "stage": "Workflow Orchestration",
-      "role": "18-recipe multi-skill catalog (list/plan/run/status) across all FarmDash skills",
+      "role": "19-recipe multi-skill catalog (list/plan/run/status) across all FarmDash skills",
       "manual": "https://www.farmdash.one/agents/skills/farmdash-trail-marshal"
     },
     {

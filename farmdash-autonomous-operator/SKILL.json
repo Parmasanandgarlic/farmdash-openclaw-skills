@@ -85,6 +85,7 @@
         "properties": {
           "sessionId": {
             "type": "string",
+            "minLength": 1,
             "description": "Active FarmDash agent session ID returned by create_session (optional when supplied via session headers)."
           },
           "agentAddress": {
@@ -94,6 +95,7 @@
           },
           "sessionToken": {
             "type": "string",
+            "minLength": 1,
             "description": "Opaque session capability token (32-256 chars) issued by create_session; required for session-bound reads/writes (also accepted via X-FarmDash-Session-Token header)."
           }
         },
@@ -116,6 +118,7 @@
         "properties": {
           "sessionId": {
             "type": "string",
+            "minLength": 1,
             "description": "Active FarmDash agent session ID returned by create_session (optional when supplied via session headers)."
           },
           "agentAddress": {
@@ -125,6 +128,7 @@
           },
           "sessionToken": {
             "type": "string",
+            "minLength": 1,
             "description": "Opaque session capability token (32-256 chars) issued by create_session; required for session-bound reads/writes (also accepted via X-FarmDash-Session-Token header)."
           }
         },
@@ -147,6 +151,7 @@
         "properties": {
           "sessionId": {
             "type": "string",
+            "minLength": 1,
             "description": "Active FarmDash agent session ID returned by create_session (optional when supplied via session headers)."
           },
           "agentAddress": {
@@ -156,6 +161,7 @@
           },
           "sessionToken": {
             "type": "string",
+            "minLength": 1,
             "description": "Opaque session capability token (32-256 chars) issued by create_session; required for session-bound reads/writes (also accepted via X-FarmDash-Session-Token header)."
           },
           "patch": {
@@ -187,6 +193,7 @@
         "properties": {
           "sessionId": {
             "type": "string",
+            "minLength": 1,
             "description": "Active FarmDash agent session ID returned by create_session (optional when supplied via session headers)."
           },
           "agentAddress": {
@@ -196,6 +203,7 @@
           },
           "sessionToken": {
             "type": "string",
+            "minLength": 1,
             "description": "Opaque session capability token (32-256 chars) issued by create_session; required for session-bound reads/writes (also accepted via X-FarmDash-Session-Token header)."
           },
           "since": {
@@ -270,6 +278,7 @@
         "properties": {
           "sessionId": {
             "type": "string",
+            "minLength": 1,
             "description": "Active FarmDash agent session ID returned by create_session (optional when supplied via session headers)."
           },
           "agentAddress": {
@@ -279,6 +288,7 @@
           },
           "sessionToken": {
             "type": "string",
+            "minLength": 1,
             "description": "Opaque session capability token (32-256 chars) issued by create_session; required for session-bound reads/writes (also accepted via X-FarmDash-Session-Token header)."
           },
           "strategies": {
@@ -309,7 +319,7 @@
             ]
           },
           "maxEquityPct": {
-            "description": "Maximum percentage of account equity the autopilot may recommend allocating per cycle.",
+            "description": "Maximum decimal fraction of account equity in (0, 0.8] (NOT percentage points: use 0.25 for 25% of equity).",
             "type": "number",
             "exclusiveMinimum": 0,
             "maximum": 0.8
@@ -346,6 +356,7 @@
         "properties": {
           "sessionId": {
             "type": "string",
+            "minLength": 1,
             "description": "Active FarmDash agent session ID returned by create_session (optional when supplied via session headers)."
           },
           "agentAddress": {
@@ -355,6 +366,7 @@
           },
           "sessionToken": {
             "type": "string",
+            "minLength": 1,
             "description": "Opaque session capability token (32-256 chars) issued by create_session; required for session-bound reads/writes (also accepted via X-FarmDash-Session-Token header)."
           },
           "accountState": {
@@ -1025,6 +1037,7 @@
           },
           "grantId": {
             "type": "string",
+            "minLength": 1,
             "description": "ID of the grant to revoke"
           },
           "sessionId": {
@@ -1062,14 +1075,17 @@
         "properties": {
           "intentId": {
             "type": "string",
+            "minLength": 1,
             "description": "Authoritative swap intent ID from get_swap_quote"
           },
           "simulationId": {
             "type": "string",
+            "minLength": 1,
             "description": "Authoritative preflight simulation ID from simulate_swap_intent"
           },
           "agentSessionId": {
             "type": "string",
+            "minLength": 1,
             "description": "Authenticated agent session ID"
           },
           "sessionToken": {
@@ -1085,6 +1101,7 @@
           },
           "sessionPublicKey": {
             "type": "string",
+            "minLength": 1,
             "description": "Agent local signer public address (must equal ownerAddress for EOA V1)"
           },
           "grantId": {
@@ -1100,8 +1117,9 @@
             "type": "string"
           },
           "amount": {
-            "description": "Optional input amount in token base units",
-            "type": "string"
+            "description": "Optional input token amount in integer base units (smallest token denomination; decimal digits only, no decimals).",
+            "type": "string",
+            "pattern": "^[0-9]+$"
           },
           "chainId": {
             "description": "Optional EVM Chain ID",
@@ -1110,7 +1128,7 @@
             "maximum": 9007199254740991
           },
           "slippageBps": {
-            "description": "Optional slippage tolerance in basis points",
+            "description": "Optional slippage tolerance in integer basis points (1-500 bps; e.g., 50 = 0.50% = 0.005 fraction).",
             "type": "integer",
             "minimum": 1,
             "maximum": 500
@@ -1146,14 +1164,17 @@
         "properties": {
           "reservationId": {
             "type": "string",
+            "minLength": 1,
             "description": "Active reservation ID from prepare_autonomous_swap"
           },
           "txHash": {
             "type": "string",
+            "minLength": 1,
             "description": "On-chain transaction hash for public RPC receipt verification"
           },
           "agentSessionId": {
             "type": "string",
+            "minLength": 1,
             "description": "Authenticated agent session ID"
           },
           "sessionToken": {
@@ -1270,6 +1291,7 @@
           },
           "protocolId": {
             "type": "string",
+            "minLength": 1,
             "description": "Canonical protocol ID supported by this legacy resolver."
           },
           "chainId": {
@@ -1302,6 +1324,7 @@
           },
           "tokenIn": {
             "type": "string",
+            "minLength": 1,
             "description": "Source token contract address or ETH for native Ethereum token."
           },
           "amountIn": {
@@ -1311,6 +1334,7 @@
           },
           "userAddress": {
             "type": "string",
+            "minLength": 1,
             "description": "Public 0x-prefixed EVM address that would sign the steps locally."
           },
           "tokenOut": {
@@ -2168,6 +2192,7 @@
         "properties": {
           "sessionId": {
             "type": "string",
+            "minLength": 1,
             "description": "Active FarmDash agent session ID returned by create_session (optional when supplied via session headers)."
           },
           "agentAddress": {
@@ -2177,6 +2202,7 @@
           },
           "sessionToken": {
             "type": "string",
+            "minLength": 1,
             "description": "Opaque session capability token (32-256 chars) issued by create_session; required for session-bound reads/writes (also accepted via X-FarmDash-Session-Token header)."
           }
         },
@@ -2199,6 +2225,7 @@
         "properties": {
           "sessionId": {
             "type": "string",
+            "minLength": 1,
             "description": "Active FarmDash agent session ID returned by create_session (optional when supplied via session headers)."
           },
           "agentAddress": {
@@ -2208,6 +2235,7 @@
           },
           "sessionToken": {
             "type": "string",
+            "minLength": 1,
             "description": "Opaque session capability token (32-256 chars) issued by create_session; required for session-bound reads/writes (also accepted via X-FarmDash-Session-Token header)."
           }
         },
@@ -2230,6 +2258,7 @@
         "properties": {
           "sessionId": {
             "type": "string",
+            "minLength": 1,
             "description": "Active FarmDash agent session ID returned by create_session (optional when supplied via session headers)."
           },
           "agentAddress": {
@@ -2239,6 +2268,7 @@
           },
           "sessionToken": {
             "type": "string",
+            "minLength": 1,
             "description": "Opaque session capability token (32-256 chars) issued by create_session; required for session-bound reads/writes (also accepted via X-FarmDash-Session-Token header)."
           },
           "ownerAddress": {
@@ -2248,14 +2278,17 @@
           },
           "sessionPublicKey": {
             "type": "string",
+            "minLength": 1,
             "description": "Public 0x address of the bounded ERC-4337 session key being registered (never pass a private key)."
           },
           "validAfter": {
             "type": "string",
+            "minLength": 1,
             "description": "ISO timestamp"
           },
           "validUntil": {
             "type": "string",
+            "minLength": 1,
             "description": "ISO timestamp"
           },
           "allowedProtocols": {
@@ -2290,6 +2323,7 @@
           },
           "nonce": {
             "type": "string",
+            "minLength": 1,
             "description": "Single-use replay-protection nonce bound to the signed payload (fresh integer or string nonce within the validity window)."
           },
           "signature": {
@@ -2328,6 +2362,7 @@
         "properties": {
           "sessionId": {
             "type": "string",
+            "minLength": 1,
             "description": "Active FarmDash agent session ID returned by create_session (optional when supplied via session headers)."
           },
           "agentAddress": {
@@ -2337,6 +2372,7 @@
           },
           "sessionToken": {
             "type": "string",
+            "minLength": 1,
             "description": "Opaque session capability token (32-256 chars) issued by create_session; required for session-bound reads/writes (also accepted via X-FarmDash-Session-Token header)."
           },
           "ownerAddress": {
@@ -2364,6 +2400,7 @@
         "properties": {
           "sessionId": {
             "type": "string",
+            "minLength": 1,
             "description": "Active FarmDash agent session ID returned by create_session (optional when supplied via session headers)."
           },
           "agentAddress": {
@@ -2373,6 +2410,7 @@
           },
           "sessionToken": {
             "type": "string",
+            "minLength": 1,
             "description": "Opaque session capability token (32-256 chars) issued by create_session; required for session-bound reads/writes (also accepted via X-FarmDash-Session-Token header)."
           },
           "ownerAddress": {
@@ -2400,6 +2438,7 @@
         "properties": {
           "sessionId": {
             "type": "string",
+            "minLength": 1,
             "description": "Active FarmDash agent session ID returned by create_session (optional when supplied via session headers)."
           },
           "agentAddress": {
@@ -2409,10 +2448,12 @@
           },
           "sessionToken": {
             "type": "string",
+            "minLength": 1,
             "description": "Opaque session capability token (32-256 chars) issued by create_session; required for session-bound reads/writes (also accepted via X-FarmDash-Session-Token header)."
           },
           "jobId": {
             "type": "string",
+            "minLength": 1,
             "description": "Autopilot cycle job identifier returned by autopilot_cycle."
           }
         },
@@ -2436,6 +2477,7 @@
         "properties": {
           "sessionId": {
             "type": "string",
+            "minLength": 1,
             "description": "Active FarmDash agent session ID returned by create_session (optional when supplied via session headers)."
           },
           "agentAddress": {
@@ -2445,10 +2487,12 @@
           },
           "sessionToken": {
             "type": "string",
+            "minLength": 1,
             "description": "Opaque session capability token (32-256 chars) issued by create_session; required for session-bound reads/writes (also accepted via X-FarmDash-Session-Token header)."
           },
           "jobId": {
             "type": "string",
+            "minLength": 1,
             "description": "Autopilot cycle job identifier returned by autopilot_cycle."
           }
         },
@@ -2528,6 +2572,7 @@
         "properties": {
           "id": {
             "type": "string",
+            "minLength": 1,
             "description": "MEE cross-chain intent identifier returned by create_mee_intent."
           }
         },
@@ -2548,6 +2593,7 @@
         "properties": {
           "id": {
             "type": "string",
+            "minLength": 1,
             "description": "MEE cross-chain intent identifier returned by create_mee_intent."
           },
           "signature": {
@@ -2557,6 +2603,7 @@
           },
           "nonce": {
             "type": "string",
+            "minLength": 1,
             "description": "Single-use replay-protection nonce bound to the signed payload (fresh integer or string nonce within the validity window)."
           }
         },
@@ -2579,6 +2626,7 @@
         "properties": {
           "id": {
             "type": "string",
+            "minLength": 1,
             "description": "MEE cross-chain intent identifier returned by create_mee_intent."
           }
         },
@@ -2599,6 +2647,7 @@
         "properties": {
           "sessionId": {
             "type": "string",
+            "minLength": 1,
             "description": "Authenticated agent session ID"
           },
           "sessionToken": {
@@ -2609,6 +2658,7 @@
           },
           "reservationId": {
             "type": "string",
+            "minLength": 1,
             "description": "Active budget reservation ID to release"
           },
           "ownerAddress": {
@@ -2646,6 +2696,7 @@
     "canonicalSkill": "https://www.farmdash.one/agents/skills/farmdash-autonomous-operator",
     "documentation": "https://www.farmdash.one/docs",
     "status": "https://www.farmdash.one/api/v1/agent/status",
+    "readinessV2": "https://www.farmdash.one/execution-truth-v2.json",
     "openApi": "https://www.farmdash.one/agents/openapi.yaml",
     "hostedMcp": "https://www.farmdash.one/api/mcp",
     "mcpDiscovery": "https://www.farmdash.one/.well-known/mcp.json",
@@ -2738,7 +2789,7 @@
     {
       "slug": "farmdash-trail-marshal",
       "stage": "Workflow Orchestration",
-      "role": "18-recipe multi-skill catalog (list/plan/run/status) across all FarmDash skills",
+      "role": "19-recipe multi-skill catalog (list/plan/run/status) across all FarmDash skills",
       "manual": "https://www.farmdash.one/agents/skills/farmdash-trail-marshal"
     },
     {

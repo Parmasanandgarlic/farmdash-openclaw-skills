@@ -29,7 +29,7 @@
   "tools": [
     {
       "name": "scan_funding_rates",
-      "description": "Scan current and venue-published predicted funding snapshots. Scout receives a top-3 numeric preview; Pioneer/Syndicate or the default-overage x402 one-off receives the full response for that request. Predicted funding is not a calibrated probability or guaranteed future payment. Takes no parameters.",
+      "description": "Scan current and venue-published predicted funding snapshots. Scout, Pioneer, and Syndicate all receive the full numeric funding dataset. Predicted funding is not a calibrated probability or guaranteed future payment. Takes no parameters.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -47,6 +47,7 @@
         "properties": {
           "coin": {
             "type": "string",
+            "minLength": 1,
             "description": "Hyperliquid native perpetual symbol, such as ETH. Omit any perp-DEX namespace."
           }
         },
@@ -93,6 +94,7 @@
         "properties": {
           "coin": {
             "type": "string",
+            "minLength": 1,
             "description": "Hyperliquid native perpetual symbol, such as ETH. Namespaced HIP-3 symbols are unsupported."
           },
           "agentAddress": {
@@ -190,9 +192,10 @@
             "description": "Stop price in USD per unit, different from entry. Below entry implies long, above implies short."
           },
           "riskPercent": {
-            "description": "Fraction of equity to risk. Use 0.01 for 1%. Defaults to the 2% cap before applying riskMultiplier.",
+            "description": "Decimal fraction of equity to risk in (0, 1] (NOT percentage points: use 0.01 for 1% = 100 bps, 0.02 for 2% cap before applying riskMultiplier).",
             "type": "number",
-            "exclusiveMinimum": 0
+            "exclusiveMinimum": 0,
+            "maximum": 1
           },
           "targetPrice": {
             "description": "Optional target price in USD per unit used for reward/risk diagnostics.",
@@ -235,6 +238,7 @@
           },
           "coin": {
             "type": "string",
+            "minLength": 1,
             "description": "Hyperliquid perpetual market ticker symbol (e.g., BTC, ETH, SOL, HYPE)."
           },
           "isBuy": {
@@ -243,11 +247,13 @@
           },
           "size": {
             "type": "string",
-            "description": "Perpetual order size in base-asset contract units (positive decimal string or number)."
+            "pattern": "^(?:0\\.\\d*[1-9]\\d*|[1-9]\\d*(?:\\.\\d+)?)$",
+            "description": "Perpetual order size in base-asset contract units as a positive decimal string (e.g., \"0.25\", NOT base-unit wei)."
           },
           "price": {
             "type": "string",
-            "description": "Limit price in USD for the perpetual order (positive decimal string or number)."
+            "pattern": "^(?:0\\.\\d*[1-9]\\d*|[1-9]\\d*(?:\\.\\d+)?)$",
+            "description": "Limit price in USD per base-asset unit as a positive decimal string (e.g., \"3250.5\")."
           },
           "orderType": {
             "type": "string",
@@ -348,6 +354,7 @@
           },
           "coin": {
             "type": "string",
+            "minLength": 1,
             "description": "Hyperliquid perpetual market ticker symbol (e.g., BTC, ETH, SOL, HYPE)."
           },
           "isBuy": {
@@ -356,11 +363,13 @@
           },
           "size": {
             "type": "string",
-            "description": "Perpetual order size in base-asset contract units (positive decimal string or number)."
+            "pattern": "^(?:0\\.\\d*[1-9]\\d*|[1-9]\\d*(?:\\.\\d+)?)$",
+            "description": "Perpetual order size in base-asset contract units as a positive decimal string (e.g., \"0.25\", NOT base-unit wei)."
           },
           "price": {
             "type": "string",
-            "description": "Limit price in USD for the perpetual order (positive decimal string or number)."
+            "pattern": "^(?:0\\.\\d*[1-9]\\d*|[1-9]\\d*(?:\\.\\d+)?)$",
+            "description": "Limit price in USD per base-asset unit as a positive decimal string (e.g., \"3250.5\")."
           },
           "orderType": {
             "type": "string",
@@ -429,6 +438,7 @@
           },
           "intentHash": {
             "type": "string",
+            "minLength": 1,
             "description": "Deterministic EIP-712 intent digest returned by prepare_perp_order tying the signed action to the prepared order."
           },
           "executionMode": {
@@ -489,6 +499,7 @@
           },
           "coin": {
             "type": "string",
+            "minLength": 1,
             "description": "Hyperliquid perpetual market ticker symbol (e.g., BTC, ETH, SOL, HYPE)."
           },
           "orderIds": {
@@ -543,6 +554,7 @@
           },
           "intentHash": {
             "type": "string",
+            "minLength": 1,
             "description": "Deterministic EIP-712 intent digest returned by prepare_perp_order tying the signed action to the prepared order."
           },
           "executionMode": {
@@ -689,6 +701,7 @@
     "canonicalSkill": "https://www.farmdash.one/agents/skills/farmdash-futures-strategist",
     "documentation": "https://www.farmdash.one/docs",
     "status": "https://www.farmdash.one/api/v1/agent/status",
+    "readinessV2": "https://www.farmdash.one/execution-truth-v2.json",
     "openApi": "https://www.farmdash.one/agents/openapi.yaml",
     "hostedMcp": "https://www.farmdash.one/api/mcp",
     "mcpDiscovery": "https://www.farmdash.one/.well-known/mcp.json",
@@ -781,7 +794,7 @@
     {
       "slug": "farmdash-trail-marshal",
       "stage": "Workflow Orchestration",
-      "role": "18-recipe multi-skill catalog (list/plan/run/status) across all FarmDash skills",
+      "role": "19-recipe multi-skill catalog (list/plan/run/status) across all FarmDash skills",
       "manual": "https://www.farmdash.one/agents/skills/farmdash-trail-marshal"
     },
     {

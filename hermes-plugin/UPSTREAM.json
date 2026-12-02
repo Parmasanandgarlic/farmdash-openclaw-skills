@@ -1,0 +1,42 @@
+{
+  "version": "0.1.0",
+  "mirror": "https://github.com/Parmasanandgarlic/farmdash-openclaw-skills",
+  "priorMirrorCommit": "5c592afa3dc15f1add9b995cfff083b639239f30",
+  "tools": 98,
+  "totalUniqueCapabilities": 101,
+  "skills": 10,
+  "enabled": [
+    "get_chain_breakdown",
+    "get_protocol_metadata",
+    "get_token_prices",
+    "get_trail_heat"
+  ],
+  "sourceHashes": {
+    "public/.well-known/mcp.json": "cdc182da3021aac535baf3561f8aa6a4754077d8ae6021468bbc4735a1b82698",
+    "public/agents/openapi.yaml": "6f4a7b54402dd855a5f46d494a13e72a99897fe1341827ca37c8233446fedf2a",
+    "public/execution-truth.json": "461fa3a1de5531f2033b966b4e54d054e3d11c15e57afdb9cc97f1094d3716a0",
+    "public/execution-truth-v2.json": "19c1df5e1bfbc6ac52614466f269fec7569f369d045ae7963bd1e6bdad9b6872",
+    "public/product-inventory.json": "4574b75bb690c032b072ea299103f8f7e21c98188896add4e971ed2c20a2cbee",
+    "public/openclaw-skills/FARMDASH_AGENT_OPERATING_MODEL.md": "064f847702f9cb7546a52baee8bf31696752cf1f9ed3aae87a03a705d5fc6426",
+    "public/openclaw-skills/farmdash-autonomous-operator/SKILL.md": "bfc3fbde0f32d656e7841929c400824ca988bd2b68562c6bd2ba9c00dfb4e5e8",
+    "public/openclaw-skills/farmdash-autonomous-operator/SKILL.json": "62af86da9578d9f121136b30485f47ef035671141b24ed64c1d9ebcd06c17ca4",
+    "public/openclaw-skills/farmdash-camp-guard/SKILL.md": "8a3b7f3f596e0a8a7f2cea20c81ca1ee6703720c73db64b129122fe260def3bb",
+    "public/openclaw-skills/farmdash-camp-guard/SKILL.json": "ca250a1a506c76e9512f65f1f33a8874aeee7592e497e2d191326f8a064a8118",
+    "public/openclaw-skills/farmdash-futures-strategist/SKILL.md": "b6cdb6c8fbf054068d4735dba64c63afe083a7d34b32fc5ecbc4f05fc3daba0b",
+    "public/openclaw-skills/farmdash-futures-strategist/SKILL.json": "321f6ec8ea60fc4f77c48a3943189f98eeb6b19a2ee6e47ce408c71386f910bd",
+    "public/openclaw-skills/farmdash-hedge-warden/SKILL.md": "d33a0819a50f732fc9be2343d55e71b8d40962fd19b3f4f8572ba53a703e14b1",
+    "public/openclaw-skills/farmdash-hedge-warden/SKILL.json": "486b1f96675b1fdabaf6f4213570d63c1bd6e3fe834b088733f063967a6ddb7c",
+    "public/openclaw-skills/farmdash-ledger-keeper/SKILL.md": "09679c5e18b26e5e8f2aa916c4dd22dcf6c47700eed852b3afa93a60c4410afa",
+    "public/openclaw-skills/farmdash-ledger-keeper/SKILL.json": "f3d0399412691d4d58f2c9a62db6c25bc43191775518b952452dac9c31ea0cc2",
+    "public/openclaw-skills/farmdash-signal-architect/SKILL.md": "ec4aeecb275d6cbfd1f3e420040e41f19141c77fe2f73aea9a1568146068e160",
+    "public/openclaw-skills/farmdash-signal-architect/SKILL.json": "4b5dcc3f9a0d1f2e011e2ecc4cde30ba88a8848970dfc6b7cf2f8a2c1759b0b7",
+    "public/openclaw-skills/farmdash-supply-master/SKILL.md": "7dbee6147243b948bd99912192f22043ccf64fb58ed37940fee7fae2eb5e0713",
+    "public/openclaw-skills/farmdash-supply-master/SKILL.json": "cae759cfef25dbb9de387ab876b3399469ba847e49187c04b21667f8a3143c44",
+    "public/openclaw-skills/farmdash-trail-intelligence/SKILL.md": "bc5493eff9194644556c9f33b1b76de7a03dab5d78b29dfb46c11bb741fc7f51",
+    "public/openclaw-skills/farmdash-trail-intelligence/SKILL.json": "6acfa82b8e1c99e049c1c58410c0c785caa4cd0f3ce071024e00a51a85e1f841",
+    "public/openclaw-skills/farmdash-trail-marshal/SKILL.md": "7cfe467dfa3ff112b474221274c8e29c7cf2fb647b139c2db6513cc74984bc08",
+    "public/openclaw-skills/farmdash-trail-marshal/SKILL.json": "5602a6a6b18dc2fb57d0952decff0c4be58b09e9b6d499ef4161f20c16521864",
+    "public/openclaw-skills/farmdash-wagon-steward/SKILL.md": "439edd7cc20ca2a9fd6b5187f8a2c8f2eb5fe371013d2b01da05eaaea668e4ce",
+    "public/openclaw-skills/farmdash-wagon-steward/SKILL.json": "b17d34058779a3c455f9e5e1b7e4c7aa04fd9d76db6bcc41d06ab7469f07ab90"
+  }
+}

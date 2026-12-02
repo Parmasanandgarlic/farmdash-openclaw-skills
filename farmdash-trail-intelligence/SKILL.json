@@ -370,6 +370,7 @@
         "properties": {
           "protocolId": {
             "type": "string",
+            "minLength": 1,
             "description": "Exact FarmDash catalog protocol ID, such as hyperliquid."
           }
         },
@@ -447,6 +448,7 @@
         "properties": {
           "protocolId": {
             "type": "string",
+            "minLength": 1,
             "description": "Exact FarmDash catalog protocol ID, such as hyperliquid or etherfi."
           },
           "includeHistorical": {
@@ -465,14 +467,14 @@
             "maximum": 365
           },
           "observedApy": {
-            "description": "Optional observed pool APY (%) for net-of-cost comparison against stayPutApy.",
+            "description": "Optional signed observed pool APY (%, >= -100) for net-of-cost comparison against stayPutApy.",
             "type": "number",
-            "minimum": 0
+            "minimum": -100
           },
           "baseApy": {
-            "description": "Optional organic base APY (%) component.",
+            "description": "Optional signed organic base APY (%, >= -100) component.",
             "type": "number",
-            "minimum": 0
+            "minimum": -100
           },
           "rewardApy": {
             "description": "Optional token emission/reward APY (%) component.",
@@ -480,9 +482,9 @@
             "minimum": 0
           },
           "stayPutApy": {
-            "description": "Optional stay-put baseline APY (%) to compute breakEvenDays and netBenefitUsd.",
+            "description": "Optional signed stay-put baseline APY (%, >= -100) to compute breakEvenDays and netBenefitUsd.",
             "type": "number",
-            "minimum": 0
+            "minimum": -100
           },
           "costs": {
             "description": "Optional all-in USD cost breakdown (gas, slippage, bridge, exit, platform, subscription, perCall).",
@@ -655,19 +657,19 @@
             }
           },
           "stayPutApy": {
-            "description": "Editable stay-put baseline APY assumption",
+            "description": "Editable signed stay-put baseline APY assumption (%, >= -100)",
             "type": "number",
-            "minimum": 0
+            "minimum": -100
           },
           "scenarioApy": {
-            "description": "Editable APY assumptions by protocol; excluded from observed yield",
+            "description": "Editable signed APY assumptions by protocol (%, >= -100); excluded from observed yield",
             "type": "object",
             "propertyNames": {
               "type": "string"
             },
             "additionalProperties": {
               "type": "number",
-              "minimum": 0
+              "minimum": -100
             }
           }
         },
@@ -761,7 +763,7 @@
   "operatingRules": [],
   "requiredEnv": {
     "FARMDASH_API_KEY": {
-      "description": "Optional Bearer token for Pioneer tier (higher rate limits and deep research tools). Scout tier (30 req / 24h) requires no key or can use the public fd_scout_free token. Never share private keys, seed phrases, or mnemonics with this skill.",
+      "description": "Optional Bearer token for Pioneer tier (higher rate limits and deep research tools). Scout tier (100 req / 24h) requires no key or can use the public fd_scout_free token. Never share private keys, seed phrases, or mnemonics with this skill.",
       "required": false
     }
   },
@@ -771,6 +773,7 @@
     "canonicalSkill": "https://www.farmdash.one/agents/skills/farmdash-trail-intelligence",
     "documentation": "https://www.farmdash.one/docs",
     "status": "https://www.farmdash.one/api/v1/agent/status",
+    "readinessV2": "https://www.farmdash.one/execution-truth-v2.json",
     "openApi": "https://www.farmdash.one/agents/openapi.yaml",
     "hostedMcp": "https://www.farmdash.one/api/mcp",
     "mcpDiscovery": "https://www.farmdash.one/.well-known/mcp.json",
@@ -857,7 +860,7 @@
     {
       "slug": "farmdash-trail-marshal",
       "stage": "Workflow Orchestration",
-      "role": "18-recipe multi-skill catalog (list/plan/run/status) across all FarmDash skills",
+      "role": "19-recipe multi-skill catalog (list/plan/run/status) across all FarmDash skills",
       "manual": "https://www.farmdash.one/agents/skills/farmdash-trail-marshal"
     },
     {

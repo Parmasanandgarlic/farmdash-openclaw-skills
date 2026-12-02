@@ -51,9 +51,17 @@
       "inputSchema": {
         "type": "object",
         "properties": {
-          "workflowId": {
+          "action": {
+            "description": "Orchestrator action: plan_strategy (default recipe compilation with optional scenario) or simulate_plan (standalone multi-step sequential conservation dry-run without workflowId).",
             "type": "string",
-            "description": "Recipe ID returned by list_workflows."
+            "enum": [
+              "plan_strategy",
+              "simulate_plan"
+            ]
+          },
+          "workflowId": {
+            "description": "Recipe ID returned by list_workflows. Required for plan_strategy; omitted for standalone simulate_plan.",
+            "type": "string"
           },
           "installedSkills": {
             "description": "Up to 50 installed skill slugs from the recipe steps, such as signal-architect. Each slug is at most 128 characters. Omit if installation is unknown or pass [] if none are installed.",
@@ -68,11 +76,56 @@
             "description": "0x-prefixed EVM wallet address to associate with the planning event. Omit for an unattributed plan.",
             "type": "string",
             "pattern": "^0x[a-fA-F0-9]{40}$"
+          },
+          "initialState": {
+            "description": "Hypothetical initial wallet balances, gas reserves, allowances, and lending/yield/hedge positions for simulate_plan (farmdash.multi-step-plan/v1; modeled analysisOnly).",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "steps": {
+            "description": "Ordered hypothetical steps (approve, swap, bridge, settle_bridge_arrival, supply_collateral, borrow_debt, repay_debt, withdraw_collateral, yield_deposit, yield_withdraw, open_hedge) for simulate_plan.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "scenario": {
+            "description": "Optional multi-step scenario payload attached to plan_strategy to evaluate sequential step conservation alongside workflow compilation.",
+            "type": "object",
+            "properties": {
+              "initialState": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {},
+                "description": "Hypothetical initial state for sequential step evaluation alongside plan_strategy."
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                },
+                "description": "Ordered hypothetical steps for sequential conservation evaluation alongside plan_strategy."
+              }
+            },
+            "required": [
+              "initialState",
+              "steps"
+            ]
           }
         },
-        "required": [
-          "workflowId"
-        ],
         "$schema": "http://json-schema.org/draft-07/schema#",
         "additionalProperties": false
       },
@@ -87,10 +140,12 @@
         "properties": {
           "workflowId": {
             "type": "string",
+            "minLength": 1,
             "description": "Recipe ID returned by list_workflows."
           },
           "sessionId": {
             "type": "string",
+            "minLength": 1,
             "description": "ID returned by create_session for the wallet starting this run."
           },
           "agentAddress": {
@@ -100,6 +155,7 @@
           },
           "sessionToken": {
             "type": "string",
+            "minLength": 1,
             "description": "Secret token returned by create_session for this exact session and wallet. Keep it out of logs and user-visible output."
           },
           "installedSkills": {
@@ -132,6 +188,7 @@
         "properties": {
           "runId": {
             "type": "string",
+            "minLength": 1,
             "description": "UUID in run.runId returned by run_workflow. Keep this identifier private."
           }
         },
@@ -158,6 +215,7 @@
     "canonicalSkill": "https://www.farmdash.one/agents/skills/farmdash-trail-marshal",
     "documentation": "https://www.farmdash.one/docs",
     "status": "https://www.farmdash.one/api/v1/agent/status",
+    "readinessV2": "https://www.farmdash.one/execution-truth-v2.json",
     "openApi": "https://www.farmdash.one/agents/openapi.yaml",
     "hostedMcp": "https://www.farmdash.one/api/mcp",
     "mcpDiscovery": "https://www.farmdash.one/.well-known/mcp.json",

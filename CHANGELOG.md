@@ -1,6 +1,15 @@
 # Changelog
 
-All notable changes to **FarmDash Agent OS** (`mcp-server` + OpenClaw skills) are documented here.
+All notable changes to **FarmDash Agent OS** (`mcp-server` + OpenClaw skills + `hermes-plugin`) are documented here.
+
+## [5.0.1] - 2026-12-02
+
+### Added
+- **Portable Nous Research Hermes Plugin (`hermes-plugin/`, v0.1.0):** Added the reviewed 25-file executable-free Hermes plugin connecting to `https://www.farmdash.one/api/mcp?profile=public-research` (`trust: untrusted`), exposing the exact 4 anonymous read-only tools (`get_chain_breakdown`, `get_protocol_metadata`, `get_token_prices`, `get_trail_heat`) and all 10 adapted FarmDash skill guides with `SHA256SUMS` verification.
+- **Public README Hermes Section:** Documented pinned Git installation (`--ref <FULL_40_CHAR_COMMIT_SHA> --no-enable`), exact scope, zero-custody guarantees, and honest platform verification limits.
+
+### Updated
+- **Hardened OpenClaw Skills & Stdio MCP Mirror:** Synchronized all 10 OpenClaw skill bundles (`SKILL.md` / `SKILL.json`, readiness v2, privacy/consent/prompt-injection hardening), `FARMDASH_AGENT_OPERATING_MODEL.md`, and the 12 mirrored `mcp-server/` source files from canonical FarmDash `4ff0276357acf89e4f4d7ef26f472cc1263f8146`, updating `UPSTREAM.json` (`60/60` mirrored files verified) and Scout discovery quota (`100 req/24h per IP`).
 
 ## [5.0.0] - 2026-11-26
 

@@ -885,10 +885,12 @@
           },
           "nonce": {
             "type": "string",
+            "minLength": 1,
             "description": "Single-use replay-protection nonce bound to the signed payload (fresh integer or string nonce within the validity window)."
           },
           "signature": {
             "type": "string",
+            "minLength": 1,
             "description": "Hex-encoded cryptographic signature (EIP-191 personal_sign or EIP-712 typed signature) produced locally by the authorized wallet."
           },
           "simulationId": {
@@ -901,8 +903,10 @@
             "type": "string"
           },
           "slippage": {
-            "description": "Maximum allowed swap slippage as a percentage (e.g., 0.5 for 0.5%; bounded by route policy).",
-            "type": "number"
+            "description": "Maximum allowed swap slippage in percentage points (0.01-5; e.g., 0.5 = 0.5% = 50 bps; normalized fraction = slippage / 100).",
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 5
           },
           "protocol": {
             "description": "Preferred stabilized swap routing provider (lifi or relay). Omit to let FarmDash select the best compliant route.",
@@ -939,6 +943,7 @@
         "properties": {
           "sessionId": {
             "type": "string",
+            "minLength": 1,
             "description": "Active FarmDash agent session ID returned by create_session (optional when supplied via session headers)."
           },
           "agentAddress": {
@@ -948,14 +953,17 @@
           },
           "sessionToken": {
             "type": "string",
+            "minLength": 1,
             "description": "Opaque session capability token (32-256 chars) issued by create_session; required for session-bound reads/writes (also accepted via X-FarmDash-Session-Token header)."
           },
           "feeEventId": {
             "type": "string",
+            "minLength": 1,
             "description": "Swap fee event identifier returned by execute_swap to bind on-chain settlement verification."
           },
           "txHash": {
             "type": "string",
+            "minLength": 1,
             "description": "On-chain 0x transaction hash (66 hex chars) submitted by the customer wallet for server-side receipt verification."
           }
         },
@@ -991,10 +999,10 @@
           "amount": {
             "type": "string",
             "pattern": "^[0-9]+$",
-            "description": "Input amount in the input mint base units."
+            "description": "Input amount in the input mint base units (integer smallest-denomination string; no decimals)."
           },
           "slippageBps": {
-            "description": "Slippage tolerance in basis points (default provider value when omitted).",
+            "description": "Slippage tolerance in integer basis points (1-500 bps; e.g., 50 = 0.50% = 0.005 fraction; default provider value when omitted).",
             "type": "integer",
             "minimum": 1,
             "maximum": 500
@@ -1035,10 +1043,10 @@
           "amount": {
             "type": "string",
             "pattern": "^[0-9]+$",
-            "description": "Input amount in the input mint base units."
+            "description": "Input amount in the input mint base units (integer smallest-denomination string; no decimals)."
           },
           "slippageBps": {
-            "description": "Maximum allowed Solana swap slippage in basis points (e.g., 50 for 0.50%).",
+            "description": "Maximum allowed Solana swap slippage in integer basis points (1-500 bps; e.g., 50 = 0.50% = 0.005 fraction).",
             "type": "integer",
             "minimum": 1,
             "maximum": 500
@@ -1419,6 +1427,7 @@
     "canonicalSkill": "https://www.farmdash.one/agents/skills/farmdash-signal-architect",
     "documentation": "https://www.farmdash.one/docs",
     "status": "https://www.farmdash.one/api/v1/agent/status",
+    "readinessV2": "https://www.farmdash.one/execution-truth-v2.json",
     "openApi": "https://www.farmdash.one/agents/openapi.yaml",
     "hostedMcp": "https://www.farmdash.one/api/mcp",
     "mcpDiscovery": "https://www.farmdash.one/.well-known/mcp.json",
@@ -1511,7 +1520,7 @@
     {
       "slug": "farmdash-trail-marshal",
       "stage": "Workflow Orchestration",
-      "role": "18-recipe multi-skill catalog (list/plan/run/status) across all FarmDash skills",
+      "role": "19-recipe multi-skill catalog (list/plan/run/status) across all FarmDash skills",
       "manual": "https://www.farmdash.one/agents/skills/farmdash-trail-marshal"
     },
     {

@@ -1,0 +1,5405 @@
+{
+  "totalUniqueCapabilities": 101,
+  "tools": [
+    {
+      "name": "agent_onboard",
+      "exposed": false,
+      "inputSchemaSha256": "d524fc36c744c689359988b3282e9edf2c1d6b15d27b78f172a5f951d27e9bd3",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": "fda5b0f3fa1e4ae9f4cf161011bd2dce8d9a0b7e2c7a6e3750d9d02ab03a9318",
+      "returnDescriptionSha256": "21775887ab13f1fd5f01db27c47f26a342eb5d198292570283737cbb96c21ed6",
+      "annotations": {
+        "title": "FarmDash agent_onboard",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "available",
+      "tier": "scout",
+      "route": "/api/v1/agent/status",
+      "stage": "bootstrap",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [
+        "research",
+        "portfolio",
+        "risk",
+        "spot",
+        "futures",
+        "accounting",
+        "workflows",
+        "intent-lifecycle",
+        "autonomy-observe",
+        "acp",
+        "futures-trader",
+        "spot-trader"
+      ],
+      "modelFacingNameLength": 28,
+      "hostedProfiles": [
+        "full",
+        "research",
+        "spot-trader",
+        "futures-trader"
+      ],
+      "hostedRoute": "GET /api/v1/agent/onboard"
+    },
+    {
+      "name": "analyze_futures_strategy",
+      "exposed": false,
+      "inputSchemaSha256": "9395bc63ae3dfec14772e18a9d8a034a65ac4c66a87e9568c9f2fc8b00ac97e9",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "4aceae35f517f1e7616035ef839bf173041b4165969fe31575f82097f8adde98",
+      "annotations": {
+        "title": "FarmDash analyze_futures_strategy",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none",
+        "BOUNDED_AUTONOMOUS",
+        "authenticated_session"
+      ],
+      "availability": "available",
+      "tier": "scout_plus",
+      "route": "/api/v1/agent/futures/analyze-strategy",
+      "stage": "research",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-futures-strategist"
+      ],
+      "logicalProfiles": [
+        "futures",
+        "futures-trader"
+      ],
+      "modelFacingNameLength": 39,
+      "hostedProfiles": [
+        "full",
+        "futures-trader"
+      ],
+      "hostedRoute": "POST /api/v1/agent/futures/analyze-strategy"
+    },
+    {
+      "name": "analyze_protocol_risk",
+      "exposed": false,
+      "inputSchemaSha256": "b26fd7575b55c946968c1af5228632d134c726c3d6fa9affbafa0560dc6edb39",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": "e31f21952b55a2c96be08b3a0b889a943d12f884d7b7f6b3e457884a52b3c780",
+      "returnDescriptionSha256": "b424d7920c1dff975c09d47247387ed404e6b15b06b0a8f4e4b32a7c757adef4",
+      "annotations": {
+        "title": "FarmDash analyze_protocol_risk",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "available",
+      "tier": "scout_preview_pioneer_full",
+      "route": "/api/v1/agent/protocol-risk",
+      "stage": "research",
+      "prerequisites": [
+        "get_protocol_metadata"
+      ],
+      "skills": [
+        "farmdash-trail-intelligence"
+      ],
+      "logicalProfiles": [
+        "research",
+        "risk"
+      ],
+      "modelFacingNameLength": 36,
+      "hostedProfiles": [
+        "full",
+        "research"
+      ],
+      "hostedRoute": "POST /api/v1/agent/protocol-risk"
+    },
+    {
+      "name": "audit_allowance_risk",
+      "exposed": false,
+      "inputSchemaSha256": "b2012df6725bb0b1ce5b89bc3fd0630b4543a6e489566ef72f5cde8a71a24150",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "de1db73293fd4e1fe246efb103543de4f7eb816d680354c3ec8663b75ebc001b",
+      "annotations": {
+        "title": "FarmDash audit_allowance_risk",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "available",
+      "tier": "scout_limited_pioneer_full",
+      "route": "/api/v1/agent/camp-guard",
+      "stage": "research",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-camp-guard"
+      ],
+      "logicalProfiles": [
+        "risk"
+      ],
+      "modelFacingNameLength": 35,
+      "hostedProfiles": [
+        "full"
+      ],
+      "hostedRoute": "POST /api/v1/agent/camp-guard"
+    },
+    {
+      "name": "audit_sybil_risk",
+      "exposed": false,
+      "inputSchemaSha256": "d6908834d7eab19bd3919d51798601466940ab72242d010bb8a861327a9b6900",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": "571c8e5126e7c31a4a66b4d721b515cea3f13b206aed695ae6556e2d26f3b919",
+      "returnDescriptionSha256": "a51c2e75dd6104324821c41c56e38281598a312eb4554baaa95ed25407dc9fa4",
+      "annotations": {
+        "title": "FarmDash audit_sybil_risk",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "available",
+      "tier": "pioneer_plus",
+      "route": "/api/v1/agent/sybil-audit",
+      "stage": "research",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-signal-architect",
+        "farmdash-trail-intelligence"
+      ],
+      "logicalProfiles": [
+        "risk"
+      ],
+      "modelFacingNameLength": 31,
+      "hostedProfiles": [
+        "full",
+        "research"
+      ],
+      "hostedRoute": "GET /api/v1/agent/sybil-audit"
+    },
+    {
+      "name": "authorize_virtuals_tender_v2",
+      "exposed": false,
+      "inputSchemaSha256": "059888bc0877616e1c31b01f062d41049057760ee41070d76e6496af0c8275af",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "4b116f8eae52cd9ebaa93d65a2a12602038c8f381371fed9dbe0f65182949aa4",
+      "annotations": {
+        "title": "FarmDash authorize_virtuals_tender_v2",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "sideEffect": "control_state",
+      "risk": "authority",
+      "authority": [
+        "USER_SIGNED",
+        "authenticated_session",
+        "deployment_prerequisite"
+      ],
+      "availability": "available_when_deployment_prerequisites_are_met",
+      "tier": "x402_or_subscription_with_authenticated_session",
+      "route": "/api/v1/agent/virtuals-acp",
+      "stage": "approval",
+      "prerequisites": [
+        "prepare_virtuals_tender_v2"
+      ],
+      "skills": [
+        "farmdash-signal-architect"
+      ],
+      "logicalProfiles": [
+        "acp"
+      ],
+      "modelFacingNameLength": 43,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "autopilot_cycle",
+      "exposed": false,
+      "inputSchemaSha256": "2437d2e0478c0caa17e0ab12f6c1a0261998bed5774fb65b9747302578e353c6",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "f524563a1bfd4cf978706363424df10026f9de79a62aff95f73ca0ef8fd44b3f",
+      "annotations": {
+        "title": "FarmDash autopilot_cycle",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "sideEffect": "planning_state",
+      "risk": "stateful",
+      "authority": [
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "pioneer_plus",
+      "route": "/api/v1/agent/autopilot",
+      "stage": "planning",
+      "prerequisites": [
+        "configure_autopilot"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [],
+      "modelFacingNameLength": 30,
+      "hostedProfiles": [
+        "full",
+        "futures-trader"
+      ],
+      "hostedRoute": "POST /api/v1/agent/autopilot"
+    },
+    {
+      "name": "bind_virtuals_tender_job",
+      "exposed": false,
+      "inputSchemaSha256": "780d4499801f9760fea19d675e9f0323d1cf26c26065a5a9bb8d7577bbb72cfd",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "d767d133f8e31350f1a95a87d5762e5b6b9a0b4884153fb6808cb33e219c98f3",
+      "annotations": {
+        "title": "FarmDash bind_virtuals_tender_job",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "reconciliation",
+      "risk": "stateful",
+      "authority": [
+        "authenticated_session",
+        "deployment_prerequisite"
+      ],
+      "availability": "available_when_deployment_prerequisites_are_met",
+      "tier": "x402_or_subscription_with_authenticated_session",
+      "route": "/api/v1/agent/virtuals-acp",
+      "stage": "reconciliation",
+      "prerequisites": [
+        "get_virtuals_tender"
+      ],
+      "skills": [
+        "farmdash-signal-architect"
+      ],
+      "logicalProfiles": [
+        "acp"
+      ],
+      "modelFacingNameLength": 39,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "calculate_position_size",
+      "exposed": false,
+      "inputSchemaSha256": "1b2580e08c78754a7e6266da2cd5545163d3dcd812c361f5291138e10683bac6",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": "d0632dbe5846b0a18d8672a19ae480790225a5a97bf880b62929d6a5d10027bb",
+      "returnDescriptionSha256": "3edbe1da96045cd309e3959078c412a8150b7cbbb88151dc88cf6e33b8924a57",
+      "annotations": {
+        "title": "FarmDash calculate_position_size",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "available",
+      "tier": "scout_plus",
+      "route": "/api/v1/agent/futures/position-sizing",
+      "stage": "research",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-futures-strategist"
+      ],
+      "logicalProfiles": [
+        "futures",
+        "futures-trader"
+      ],
+      "modelFacingNameLength": 38,
+      "hostedProfiles": [
+        "full",
+        "futures-trader"
+      ],
+      "hostedRoute": "POST /api/v1/agent/futures/position-sizing"
+    },
+    {
+      "name": "cancel_perp_order",
+      "exposed": false,
+      "inputSchemaSha256": "41f73ddf0c0c62c109fd48d7c51f14fc6cc81619eae01b890d0b60a09210ff98",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "6276e0181b041ff47755132343d1b1be1e017f73a11993275925a82222580053",
+      "annotations": {
+        "title": "FarmDash cancel_perp_order",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "sideEffect": "control_state",
+      "risk": "stateful",
+      "authority": [
+        "USER_SIGNED",
+        "BOUNDED_AUTONOMOUS"
+      ],
+      "availability": "available",
+      "tier": "scout_capacity_signature_gated",
+      "route": "/api/v1/agent/futures/cancel-order",
+      "stage": "control",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-futures-strategist"
+      ],
+      "logicalProfiles": [
+        "futures-trader"
+      ],
+      "modelFacingNameLength": 32,
+      "hostedProfiles": [
+        "full",
+        "futures-trader"
+      ],
+      "hostedRoute": "POST /api/v1/agent/futures/cancel-order"
+    },
+    {
+      "name": "cancel_virtuals_tender",
+      "exposed": false,
+      "inputSchemaSha256": "e5db0e7206cd171318a25faf2cea06b9e08abd131c539370fcc19a4a4ed5a95d",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "e401d987d54453139d8ae5bc21e168ed0ddcd2aeae541e5562db283ff0825720",
+      "annotations": {
+        "title": "FarmDash cancel_virtuals_tender",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "sideEffect": "control_state",
+      "risk": "stateful",
+      "authority": [
+        "authenticated_session",
+        "deployment_prerequisite"
+      ],
+      "availability": "available_when_deployment_prerequisites_are_met",
+      "tier": "x402_or_subscription_with_authenticated_session",
+      "route": "/api/v1/agent/virtuals-acp",
+      "stage": "control",
+      "prerequisites": [
+        "get_virtuals_tender"
+      ],
+      "skills": [
+        "farmdash-signal-architect"
+      ],
+      "logicalProfiles": [
+        "acp"
+      ],
+      "modelFacingNameLength": 37,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "compare_yields",
+      "exposed": false,
+      "inputSchemaSha256": "798bd478b1619d16874572ad0d8cabd62dea152453efa68a0ffd7bc16c562360",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": "9133fd9ac87f4705beb988d5544abb84122366634b1181b0fe1dac77a76ba0bd",
+      "returnDescriptionSha256": "8154b27d8e815372559d21f76c8e024987dad2fbacc85ae8293c9139a6b9e2c6",
+      "annotations": {
+        "title": "FarmDash compare_yields",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "paid_ready",
+      "tier": "pioneer_plus",
+      "route": "/api/v1/agent/supply",
+      "stage": "research",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-supply-master"
+      ],
+      "logicalProfiles": [
+        "research"
+      ],
+      "modelFacingNameLength": 29,
+      "hostedProfiles": [
+        "full",
+        "research"
+      ],
+      "hostedRoute": "POST /api/v1/agent/supply"
+    },
+    {
+      "name": "configure_autopilot",
+      "exposed": false,
+      "inputSchemaSha256": "3f3c26b78491753af6e50d1bbad3d51025fa4e8082dab60994a477cf7932384a",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "6772970cd83dedaaaf5c37899ecf779cd97153d3e6ed18d51df9ba968ce36579",
+      "annotations": {
+        "title": "FarmDash configure_autopilot",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "planning_state",
+      "risk": "stateful",
+      "authority": [
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "pioneer_plus",
+      "route": "/api/v1/agent/autopilot",
+      "stage": "planning",
+      "prerequisites": [
+        "session_heartbeat"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [],
+      "modelFacingNameLength": 34,
+      "hostedProfiles": [
+        "full",
+        "futures-trader"
+      ],
+      "hostedRoute": "POST /api/v1/agent/autopilot"
+    },
+    {
+      "name": "confirm_autonomous_swap",
+      "exposed": false,
+      "inputSchemaSha256": "01720e6a04d8e80f019c289ba3630f39878b0cc6c199c5ecf5c22f3343063c39",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed",
+      "annotations": {
+        "title": "FarmDash confirm_autonomous_swap",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "reconciliation",
+      "risk": "stateful",
+      "authority": [
+        "BOUNDED_AUTONOMOUS",
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "scout_plus",
+      "route": "/api/v1/agent/authority",
+      "stage": "reconciliation",
+      "prerequisites": [
+        "prepare_autonomous_swap"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [],
+      "modelFacingNameLength": 38,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "confirm_execution",
+      "exposed": false,
+      "inputSchemaSha256": "e595d684eb249bc0cd7c3918ddef7811351e17b8dd042d93f2b18c9adf35604e",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "c99b51341ef4dd51383d8f0d36fbb1a0b1bcb9a924e8c8e3bddcf9f69134ca50",
+      "annotations": {
+        "title": "FarmDash confirm_execution",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "reconciliation",
+      "risk": "stateful",
+      "authority": [
+        "deployment_prerequisite",
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "session_bound",
+      "route": "/api/v1/agent/intents/{intentId}/execute",
+      "stage": "reconciliation",
+      "prerequisites": [
+        "execute_approved_intent"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [
+        "intent-lifecycle"
+      ],
+      "modelFacingNameLength": 32,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "confirm_solana_swap",
+      "exposed": false,
+      "inputSchemaSha256": "f8cc045679b227c4f423e5460abd2bc048cea93d3eb3fa11611f66f85e8d8348",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed",
+      "annotations": {
+        "title": "FarmDash confirm_solana_swap",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "reconciliation",
+      "risk": "stateful",
+      "authority": [
+        "none"
+      ],
+      "availability": "available",
+      "tier": "scout_capacity_signature_gated",
+      "route": "/api/agents/solana-confirm",
+      "stage": "reconciliation",
+      "prerequisites": [
+        "prepare_solana_swap"
+      ],
+      "skills": [
+        "farmdash-signal-architect"
+      ],
+      "logicalProfiles": [
+        "spot-trader"
+      ],
+      "modelFacingNameLength": 34,
+      "hostedProfiles": [
+        "full",
+        "spot-trader"
+      ],
+      "hostedRoute": "POST /api/agents/solana-confirm"
+    },
+    {
+      "name": "confirm_swap",
+      "exposed": false,
+      "inputSchemaSha256": "8405d6d69ad9175342e46ef3fb06a27804e3ae096678a8f59012b92e552c262e",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "5420e71dedcdc68568cf391ef90e6069e65f1a0ed041724a3952515341403fef",
+      "annotations": {
+        "title": "FarmDash confirm_swap",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "reconciliation",
+      "risk": "stateful",
+      "authority": [
+        "authenticated_session"
+      ],
+      "availability": "server_verified",
+      "tier": "session_bound",
+      "route": "/api/agents/confirm",
+      "stage": "reconciliation",
+      "prerequisites": [
+        "execute_swap"
+      ],
+      "skills": [
+        "farmdash-signal-architect"
+      ],
+      "logicalProfiles": [
+        "spot",
+        "spot-trader"
+      ],
+      "modelFacingNameLength": 27,
+      "hostedProfiles": [
+        "full",
+        "spot-trader"
+      ],
+      "hostedRoute": "POST /api/agents/confirm"
+    },
+    {
+      "name": "create_intent",
+      "exposed": false,
+      "inputSchemaSha256": "13f1cc3283aa88529960963a49cfc84023de3986cc1627ba2624d56c3b2967b7",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "22f39c089bff50d501942e678e932a932dee15043a484390c983c7e103ad716f",
+      "annotations": {
+        "title": "FarmDash create_intent",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "planning_state",
+      "risk": "stateful",
+      "authority": [
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "session_bound",
+      "route": "/api/v1/agent/intents/create",
+      "stage": "planning",
+      "prerequisites": [
+        "sessionToken"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [
+        "intent-lifecycle"
+      ],
+      "modelFacingNameLength": 28,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "create_mee_intent",
+      "exposed": false,
+      "inputSchemaSha256": "4219a1fb07aaa5e3edc8a62bd689d42f43efb21e420c9d29016b7515ffbfe5bc",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "6b5bdbb2a5c1e275e82e158b8927e9de665101e5b0de300bbe9c16049842c79b",
+      "annotations": {
+        "title": "FarmDash create_mee_intent",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "financial_preparation",
+      "risk": "financial",
+      "authority": [
+        "preparation_only"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "syndicate",
+      "route": "/api/v1/agent/mee",
+      "stage": "preparation",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [],
+      "modelFacingNameLength": 32,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "create_session",
+      "exposed": false,
+      "inputSchemaSha256": "60f96f3901b146b9828edf21b5e5ef56ad7b3a9a2b2466b3a14c6a8f9e56967b",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "fe9959a565ed9450fd53176da6442d161044b405694e4e22bf49682dab9d3f6b",
+      "annotations": {
+        "title": "FarmDash create_session",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "planning_state",
+      "risk": "stateful",
+      "authority": [
+        "USER_SIGNED"
+      ],
+      "availability": "available",
+      "tier": "scout_plus",
+      "route": "/api/v1/agent/session",
+      "stage": "bootstrap",
+      "prerequisites": [
+        "fresh_session_signature",
+        "single_use_nonce"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [],
+      "modelFacingNameLength": 29,
+      "hostedProfiles": [
+        "full",
+        "futures-trader"
+      ],
+      "hostedRoute": "POST /api/v1/agent/session"
+    },
+    {
+      "name": "evaluate_virtuals_tender",
+      "exposed": false,
+      "inputSchemaSha256": "e5db0e7206cd171318a25faf2cea06b9e08abd131c539370fcc19a4a4ed5a95d",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "881f41995cf17fa2f57493e907565b0864123da98ff5046ef72fa77e55442162",
+      "annotations": {
+        "title": "FarmDash evaluate_virtuals_tender",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "reconciliation",
+      "risk": "stateful",
+      "authority": [
+        "authenticated_session",
+        "deployment_prerequisite"
+      ],
+      "availability": "available_when_deployment_prerequisites_are_met",
+      "tier": "x402_or_subscription_with_authenticated_session",
+      "route": "/api/v1/agent/virtuals-acp",
+      "stage": "reconciliation",
+      "prerequisites": [
+        "bind_virtuals_tender_job"
+      ],
+      "skills": [
+        "farmdash-signal-architect"
+      ],
+      "logicalProfiles": [
+        "acp"
+      ],
+      "modelFacingNameLength": 39,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "execute_approved_intent",
+      "exposed": false,
+      "inputSchemaSha256": "6be2e1c0dfb9b22a13ceea7ce145dc25ceb5baca520e5a7192ba695c23952288",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "c99b51341ef4dd51383d8f0d36fbb1a0b1bcb9a924e8c8e3bddcf9f69134ca50",
+      "annotations": {
+        "title": "FarmDash execute_approved_intent",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "sideEffect": "financial_submission",
+      "risk": "financial",
+      "authority": [
+        "deployment_prerequisite",
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "session_bound",
+      "route": "/api/v1/agent/intents/{intentId}/execute",
+      "stage": "submission",
+      "prerequisites": [
+        "prepare_intent"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [
+        "intent-lifecycle"
+      ],
+      "modelFacingNameLength": 38,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "execute_cycle_actions",
+      "exposed": false,
+      "inputSchemaSha256": "fe9eeb033603baa5370644126a01f55c7a327fa5ff7f79d4c2fef8fab190b5fd",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "8f82d8af4e9d1f06f1355a31e188d14fca8fd6a4d4efd1bff97ce21047aba2ac",
+      "annotations": {
+        "title": "FarmDash execute_cycle_actions",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "control_state",
+      "risk": "stateful",
+      "authority": [
+        "deployment_prerequisite",
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "syndicate",
+      "route": "/api/v1/agent/autopilot",
+      "stage": "submission",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [],
+      "modelFacingNameLength": 36,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "execute_perp_order",
+      "exposed": false,
+      "inputSchemaSha256": "da094f8dddc53b634bc114ac5474c3176999693afdbf55d2568a3f64e183b8a9",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "ff70b16a41e28dcf4278787df753d76c6d7d73dcb905ee8cf566a7fc0200ec33",
+      "annotations": {
+        "title": "FarmDash execute_perp_order",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "sideEffect": "financial_submission",
+      "risk": "financial",
+      "authority": [
+        "USER_SIGNED",
+        "BOUNDED_AUTONOMOUS"
+      ],
+      "availability": "available",
+      "tier": "scout_capacity_signature_gated",
+      "route": "/api/v1/agent/futures/execute-order",
+      "stage": "submission",
+      "prerequisites": [
+        "analyze_futures_strategy"
+      ],
+      "skills": [
+        "farmdash-futures-strategist"
+      ],
+      "logicalProfiles": [
+        "futures-trader"
+      ],
+      "modelFacingNameLength": 33,
+      "hostedProfiles": [
+        "full",
+        "futures-trader"
+      ],
+      "hostedRoute": "POST /api/v1/agent/futures/execute-order"
+    },
+    {
+      "name": "execute_swap",
+      "exposed": false,
+      "inputSchemaSha256": "0667007834bfcdf7f8205352c38b0d433cc28e493d618be09685834a4c2c0a9f",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": "2cf03d4d5265d8bbac821a7e6b23ac803db250bb2b4adeb325990d04f045d6e4",
+      "returnDescriptionSha256": "0e72d936d7a5a0be42bdc6c691bf0e31d6cf6f6b6b38ead0c08bf2bcc15659a9",
+      "annotations": {
+        "title": "FarmDash execute_swap",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "sideEffect": "financial_preparation",
+      "risk": "financial",
+      "authority": [
+        "USER_SIGNED",
+        "preparation_only"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "scout_capacity_signature_gated",
+      "route": "/api/agents/swap",
+      "stage": "preparation",
+      "prerequisites": [
+        "simulate_swap_execution"
+      ],
+      "skills": [
+        "farmdash-signal-architect"
+      ],
+      "logicalProfiles": [
+        "spot-trader"
+      ],
+      "modelFacingNameLength": 27,
+      "hostedProfiles": [
+        "full",
+        "spot-trader"
+      ],
+      "hostedRoute": "POST /api/agents/swap"
+    },
+    {
+      "name": "find_capital_route",
+      "exposed": false,
+      "inputSchemaSha256": "e0e0c0d44fab40a151e0853736647e96eaab5008e3e3bec5478f7aa4d7bf58e2",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": "16c564b5ea0b680037f4716d56f35ba41213b7f036351feed3390c7801c50e67",
+      "returnDescriptionSha256": "8006ac2dcf46effd6b26836786ac74e869145479b6d1a9ad538f617633ceac0c",
+      "annotations": {
+        "title": "FarmDash find_capital_route",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "scout_capacity_signature_gated",
+      "route": "/api/agents/quote",
+      "stage": "research",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-trail-intelligence"
+      ],
+      "logicalProfiles": [
+        "spot",
+        "spot-trader"
+      ],
+      "modelFacingNameLength": 33,
+      "hostedProfiles": [
+        "full",
+        "spot-trader"
+      ],
+      "hostedRoute": "GET /api/agents/quote"
+    },
+    {
+      "name": "get_agent_activity",
+      "exposed": false,
+      "inputSchemaSha256": "e7251d7dfa40c4d6b451b2d0cd6e7d85b1763ccb3e8bbb2394d343d32d6b54b2",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "10c2005fea8ea4573a5a51092447b33d44a7c308115e22b8e8c738f1264f9313",
+      "annotations": {
+        "title": "FarmDash get_agent_activity",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "session_bound",
+      "route": "/api/v1/agent/receipts",
+      "stage": "observation",
+      "prerequisites": [
+        "sessionToken"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator",
+        "farmdash-signal-architect"
+      ],
+      "logicalProfiles": [
+        "accounting",
+        "intent-lifecycle",
+        "autonomy-observe"
+      ],
+      "modelFacingNameLength": 33,
+      "hostedProfiles": [
+        "full"
+      ],
+      "hostedRoute": "GET /api/agents/history"
+    },
+    {
+      "name": "get_agent_events",
+      "exposed": false,
+      "inputSchemaSha256": "ea5c99bc874b1030baed4e1e49fc574c084231d0c9255c427a8241b3e66843a9",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "e74394a1081a112777a4a4fa12c7095d0eb7aaa0743720d6031549455009c0d1",
+      "annotations": {
+        "title": "FarmDash get_agent_events",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "authenticated_session"
+      ],
+      "availability": "available",
+      "tier": "pioneer_plus",
+      "route": "/api/v1/agent/events",
+      "stage": "observation",
+      "prerequisites": [
+        "create_session"
+      ],
+      "skills": [
+        "farmdash-signal-architect",
+        "farmdash-trail-intelligence"
+      ],
+      "logicalProfiles": [],
+      "modelFacingNameLength": 31,
+      "hostedProfiles": [
+        "full"
+      ],
+      "hostedRoute": "GET /api/v1/agent/events"
+    },
+    {
+      "name": "get_agent_performance",
+      "exposed": false,
+      "inputSchemaSha256": "98c42abb0932f77621af16f958363e94b2651d6863851512a26cef3afd7cf456",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "535038aa881ca59c48a2f6553e5eafb52ea69d4e80e0414648b918f5a2341848",
+      "annotations": {
+        "title": "FarmDash get_agent_performance",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "paid_ready",
+      "tier": "pioneer_plus_or_x402",
+      "route": "/api/v1/agent/performance",
+      "stage": "observation",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-futures-strategist"
+      ],
+      "logicalProfiles": [
+        "accounting"
+      ],
+      "modelFacingNameLength": 36,
+      "hostedProfiles": [
+        "full"
+      ],
+      "hostedRoute": "GET /api/v1/agent/performance"
+    },
+    {
+      "name": "get_approval_status",
+      "exposed": false,
+      "inputSchemaSha256": "2a96cbe78fceada8c2a575bcd8afa5e1d8e72fcc50b9c3d367da66891a270a39",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "d43037d813534868a72e589c4ac1f9b0c61eef14fd2338fcff87a81a75cab5c0",
+      "annotations": {
+        "title": "FarmDash get_approval_status",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "session_bound",
+      "route": "/api/v1/agent/intents/{intentId}",
+      "stage": "observation",
+      "prerequisites": [
+        "create_intent"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [
+        "intent-lifecycle"
+      ],
+      "modelFacingNameLength": 34,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "get_chain_breakdown",
+      "exposed": true,
+      "inputSchemaSha256": "d524fc36c744c689359988b3282e9edf2c1d6b15d27b78f172a5f951d27e9bd3",
+      "publicProfileSchemaSha256": "d524fc36c744c689359988b3282e9edf2c1d6b15d27b78f172a5f951d27e9bd3",
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "537b8366d6cc5e1a2aca245ed15bad414dcfb63f066088123ac75b6c82cde273",
+      "annotations": {
+        "title": "FarmDash get_chain_breakdown",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "available",
+      "tier": "scout_preview_pioneer_full",
+      "route": "/api/v1/agent/chain-breakdown",
+      "stage": "research",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-signal-architect",
+        "farmdash-trail-intelligence"
+      ],
+      "logicalProfiles": [
+        "research"
+      ],
+      "modelFacingNameLength": 34,
+      "hostedProfiles": [
+        "full",
+        "public-research",
+        "research"
+      ],
+      "hostedRoute": "GET /api/v1/agent/chain-breakdown"
+    },
+    {
+      "name": "get_cycle_status",
+      "exposed": false,
+      "inputSchemaSha256": "fe9eeb033603baa5370644126a01f55c7a327fa5ff7f79d4c2fef8fab190b5fd",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "ed0ca757a266a0fd397c8ab7cf7661a8e2a3aea3460402d708e715b0f0db5166",
+      "annotations": {
+        "title": "FarmDash get_cycle_status",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "syndicate",
+      "route": "/api/v1/agent/autopilot",
+      "stage": "observation",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [
+        "autonomy-observe"
+      ],
+      "modelFacingNameLength": 31,
+      "hostedProfiles": [
+        "full"
+      ],
+      "hostedRoute": "POST /api/v1/agent/autopilot"
+    },
+    {
+      "name": "get_event_stream_snapshot",
+      "exposed": false,
+      "inputSchemaSha256": "64b414a39fd38d592c30fbdf84744c8a55cfab05dcdf9f7861aafa8e21c1aeb7",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "0f96e2df5e9d49b17131aa49d1e99111406bc5665c4908809fbb46cec54793c3",
+      "annotations": {
+        "title": "FarmDash get_event_stream_snapshot",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "pioneer_plus",
+      "route": "/api/v1/agent/stream",
+      "stage": "observation",
+      "prerequisites": [
+        "sessionId"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [
+        "autonomy-observe"
+      ],
+      "modelFacingNameLength": 40,
+      "hostedProfiles": [
+        "full"
+      ],
+      "hostedRoute": "GET /api/v1/agent/stream"
+    },
+    {
+      "name": "get_execution_authority",
+      "exposed": false,
+      "inputSchemaSha256": "d917f5b167924ee4b9dc1c6beb585d7644a0c76a1e9f2d23d182fce21321e2ac",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed",
+      "annotations": {
+        "title": "FarmDash get_execution_authority",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none",
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "scout_plus",
+      "route": "/api/v1/agent/authority",
+      "stage": "observation",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [
+        "spot",
+        "futures",
+        "autonomy-observe",
+        "futures-trader",
+        "spot-trader"
+      ],
+      "modelFacingNameLength": 38,
+      "hostedProfiles": [
+        "full",
+        "spot-trader",
+        "futures-trader"
+      ],
+      "hostedRoute": "GET /api/v1/agent/authority"
+    },
+    {
+      "name": "get_farming_context",
+      "exposed": false,
+      "inputSchemaSha256": "a53cddc11d42582a73095cbd1bf8c31d338ad022975f0562a3cd82a3428c5dd7",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "482ec269220cd1f2fbdb1160f9182a56e9a211cbc788cb328de20e26c0a06c5c",
+      "annotations": {
+        "title": "FarmDash get_farming_context",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "pioneer_plus",
+      "route": "/api/v1/agent/context",
+      "stage": "observation",
+      "prerequisites": [
+        "sessionId"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [
+        "autonomy-observe"
+      ],
+      "modelFacingNameLength": 34,
+      "hostedProfiles": [
+        "full"
+      ],
+      "hostedRoute": "GET /api/v1/agent/context"
+    },
+    {
+      "name": "get_futures_account",
+      "exposed": false,
+      "inputSchemaSha256": "0be842ca34a944dd18d254a7bf76bb017b5118d8b6843b4f068a28ca65154747",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "4cc13d47458bca9a28a5688e582f90f31a119c82552c7728b79b5221781019bf",
+      "annotations": {
+        "title": "FarmDash get_futures_account",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "available",
+      "tier": "scout_plus",
+      "route": "/api/v1/agent/futures/account-state",
+      "stage": "observation",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-futures-strategist"
+      ],
+      "logicalProfiles": [
+        "futures",
+        "futures-trader"
+      ],
+      "modelFacingNameLength": 34,
+      "hostedProfiles": [
+        "full",
+        "futures-trader"
+      ],
+      "hostedRoute": "GET /api/v1/agent/futures/account-state"
+    },
+    {
+      "name": "get_historical_trailheat",
+      "exposed": false,
+      "inputSchemaSha256": "4602955b727c133fa4501e5a105c7441b81325ef701d74a4c8819727b2183d88",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "dc51327251e9eecd3b0059e9c5063d144c4ed99502af932b221b4fd6d12d89ae",
+      "annotations": {
+        "title": "FarmDash get_historical_trailheat",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "available",
+      "tier": "pioneer_plus",
+      "route": "/api/v1/agent/historical-trailheat",
+      "stage": "research",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-signal-architect",
+        "farmdash-trail-intelligence"
+      ],
+      "logicalProfiles": [
+        "research"
+      ],
+      "modelFacingNameLength": 39,
+      "hostedProfiles": [
+        "full",
+        "research"
+      ],
+      "hostedRoute": "GET /api/v1/agent/historical-trailheat"
+    },
+    {
+      "name": "get_idle_capital",
+      "exposed": false,
+      "inputSchemaSha256": "e09ab0c1f292c1ac0e16d9d0559b481d76a5b0037aceac165e0d2b493a88accb",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "7b12762770586f4d8ffbe4594eee137516bc4b5a0723c0abcc34eb8acb39e65a",
+      "annotations": {
+        "title": "FarmDash get_idle_capital",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "paid_ready",
+      "tier": "pioneer_plus",
+      "route": "/api/v1/agent/balances",
+      "stage": "observation",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-wagon-steward"
+      ],
+      "logicalProfiles": [
+        "portfolio"
+      ],
+      "modelFacingNameLength": 31,
+      "hostedProfiles": [
+        "full",
+        "research",
+        "spot-trader"
+      ],
+      "hostedRoute": "GET /api/v1/agent/balances"
+    },
+    {
+      "name": "get_mee_intent_status",
+      "exposed": false,
+      "inputSchemaSha256": "5339e37a3b0fc25f87992da82b07446167012f67b658d89a87561c6057b81488",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "b4b32134530ca9763b14e5caa3fcbdf548d6c9f763965393d48dd6c65baa869d",
+      "annotations": {
+        "title": "FarmDash get_mee_intent_status",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "syndicate",
+      "route": "/api/v1/agent/mee",
+      "stage": "observation",
+      "prerequisites": [
+        "create_mee_intent"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [
+        "autonomy-observe"
+      ],
+      "modelFacingNameLength": 36,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "get_payments_bootstrap",
+      "exposed": false,
+      "inputSchemaSha256": "d524fc36c744c689359988b3282e9edf2c1d6b15d27b78f172a5f951d27e9bd3",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": "08d9597959aeb6f30b27d45ba493ab1d3aae8c49de2595acdd338daa8f4f64a2",
+      "returnDescriptionSha256": "5ba6c9a7c907ea65408145e368fc971fc778cc21bb0c6425c897283051c6af2e",
+      "annotations": {
+        "title": "FarmDash get_payments_bootstrap",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "available",
+      "tier": "scout",
+      "route": "/api/v1/payments/bootstrap",
+      "stage": "bootstrap",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-signal-architect"
+      ],
+      "logicalProfiles": [],
+      "modelFacingNameLength": 37,
+      "hostedProfiles": [
+        "full",
+        "research",
+        "spot-trader",
+        "futures-trader"
+      ],
+      "hostedRoute": "GET /api/v1/payments/bootstrap"
+    },
+    {
+      "name": "get_portfolio_summary",
+      "exposed": false,
+      "inputSchemaSha256": "e09ab0c1f292c1ac0e16d9d0559b481d76a5b0037aceac165e0d2b493a88accb",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "844009bfc5a9cc8ef979a4bff1ad4a5d3662691f07b513fa880ef9c0b0fb03d1",
+      "annotations": {
+        "title": "FarmDash get_portfolio_summary",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "paid_ready",
+      "tier": "pioneer_plus",
+      "route": "/api/v1/agent/balances",
+      "stage": "observation",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-wagon-steward"
+      ],
+      "logicalProfiles": [
+        "portfolio"
+      ],
+      "modelFacingNameLength": 36,
+      "hostedProfiles": [
+        "full",
+        "research"
+      ],
+      "hostedRoute": "GET /api/v1/agent/balances"
+    },
+    {
+      "name": "get_position_health",
+      "exposed": false,
+      "inputSchemaSha256": "5e4d8627cbacc71a340c906977f926543bb3762d0ab2f7cfc947863ee75a8125",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "6f9967dab5fc6e65cab42bf6d64d796b66be55bdff36aaf76d4c331f0d6b45a0",
+      "annotations": {
+        "title": "FarmDash get_position_health",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "paid_ready",
+      "tier": "pioneer_plus",
+      "route": "/api/v1/agent/performance",
+      "stage": "observation",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-wagon-steward"
+      ],
+      "logicalProfiles": [
+        "portfolio"
+      ],
+      "modelFacingNameLength": 34,
+      "hostedProfiles": [
+        "full",
+        "research"
+      ],
+      "hostedRoute": "GET /api/v1/agent/performance"
+    },
+    {
+      "name": "get_protocol_metadata",
+      "exposed": true,
+      "inputSchemaSha256": "118c1c5fa14674ba638dc5ca775e09d8ef1103e5834c4aed0857cb3549eced61",
+      "publicProfileSchemaSha256": "8ad433ad1256a8200e57b1c4b292a1213df50669bb99467736051ab532b593ed",
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "c330d9714a0f5f8e14d0f5f8232008b127ac60206db7a3e4e8305184519e1c3f",
+      "annotations": {
+        "title": "FarmDash get_protocol_metadata",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "available",
+      "tier": "scout_preview_pioneer_full",
+      "route": "/api/v1/agent/protocols",
+      "stage": "research",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-trail-intelligence"
+      ],
+      "logicalProfiles": [
+        "research"
+      ],
+      "modelFacingNameLength": 36,
+      "hostedProfiles": [
+        "full",
+        "public-research",
+        "research",
+        "spot-trader"
+      ],
+      "hostedRoute": "GET /api/v1/agent/protocols"
+    },
+    {
+      "name": "get_protocol_risk_factors",
+      "exposed": false,
+      "inputSchemaSha256": "83250ec8bbe78256d521604cf82250cf3c31a0bfdf1b2b739e02bd6d647317c9",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": "1b419584ad63e04ef0f4ae487ca0cb1b58d37da152fec36e3226d9521a297da0",
+      "returnDescriptionSha256": "f9f1ddb17cdf1a38886add012a0e29183b121346857d5df48eec17fc136cc939",
+      "annotations": {
+        "title": "FarmDash get_protocol_risk_factors",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "available",
+      "tier": "scout_preview_pioneer_full",
+      "route": "/api/v1/agent/protocols",
+      "stage": "research",
+      "prerequisites": [
+        "get_protocol_metadata"
+      ],
+      "skills": [
+        "farmdash-trail-intelligence"
+      ],
+      "logicalProfiles": [
+        "risk"
+      ],
+      "modelFacingNameLength": 40,
+      "hostedProfiles": [
+        "full",
+        "research"
+      ],
+      "hostedRoute": "GET /api/v1/agent/protocols"
+    },
+    {
+      "name": "get_receipt",
+      "exposed": false,
+      "inputSchemaSha256": "146d6d5ed39f58a9eb08d2b2b8b2458b6e7c2704a7d68446b7575ca5000557be",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "ac54ff63f850ffae55d02b39155278f3ca4e6717d99f0d7fd8dcf01b6b5e489b",
+      "annotations": {
+        "title": "FarmDash get_receipt",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "session_bound",
+      "route": "/api/v1/agent/receipts/{receiptId}",
+      "stage": "observation",
+      "prerequisites": [
+        "execute_approved_intent"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [
+        "accounting",
+        "intent-lifecycle"
+      ],
+      "modelFacingNameLength": 26,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "get_solana_quote",
+      "exposed": false,
+      "inputSchemaSha256": "67fa41af80ead3f7939ad9e43dc28e083c9be46ac356449fae47ba2e60d6d502",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": "7be25bbf02131068f12eb00f2774131b89225a8dca56ee4d50d3e9f99cf6291b",
+      "returnDescriptionSha256": "38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed",
+      "annotations": {
+        "title": "FarmDash get_solana_quote",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "available",
+      "tier": "scout_capacity_signature_gated",
+      "route": "/api/agents/solana-quote",
+      "stage": "research",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-signal-architect"
+      ],
+      "logicalProfiles": [
+        "spot-trader"
+      ],
+      "modelFacingNameLength": 31,
+      "hostedProfiles": [
+        "full",
+        "spot-trader"
+      ],
+      "hostedRoute": "GET /api/agents/solana-quote"
+    },
+    {
+      "name": "get_swap_quote",
+      "exposed": false,
+      "inputSchemaSha256": "8821a7f40270c42a40f8c06670add118411e0e7f17b4f95c157467fb4a8ea2b3",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": "3359c2cf45b1fbc9d9ffad47d5f9c06afcbff28800da07ad09070303e3411efa",
+      "returnDescriptionSha256": "797ad21f56ad85afb3ea0f125c74ee251d3cb3611917fc46bf08a65ddaf8de17",
+      "annotations": {
+        "title": "FarmDash get_swap_quote",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "control_state",
+      "risk": "stateful",
+      "authority": [
+        "none",
+        "BOUNDED_AUTONOMOUS",
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "scout_capacity_signature_gated",
+      "route": "/api/v1/agent/quote-intent",
+      "stage": "research",
+      "prerequisites": [
+        "find_capital_route"
+      ],
+      "skills": [
+        "farmdash-signal-architect"
+      ],
+      "logicalProfiles": [
+        "spot",
+        "spot-trader"
+      ],
+      "modelFacingNameLength": 29,
+      "hostedProfiles": [
+        "full",
+        "spot-trader"
+      ],
+      "hostedRoute": "GET /api/agents/quote"
+    },
+    {
+      "name": "get_token_prices",
+      "exposed": true,
+      "inputSchemaSha256": "24780e6323fc08af90f815f9504aeafe3b616bb42cda788565d1685af4a216f8",
+      "publicProfileSchemaSha256": "d74c26b804cfb4cf28bf91023538d0da6c2dc02ae24a8093544281db6465b2b0",
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "239e5ed12b4aee53ac179b4308298c80e78638dde3d16b1d39ba26d803bc8e90",
+      "annotations": {
+        "title": "FarmDash get_token_prices",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "available",
+      "tier": "scout_preview_pioneer_full",
+      "route": "/api/v1/agent/prices",
+      "stage": "research",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-trail-intelligence"
+      ],
+      "logicalProfiles": [
+        "research",
+        "portfolio",
+        "spot-trader"
+      ],
+      "modelFacingNameLength": 31,
+      "hostedProfiles": [
+        "full",
+        "public-research",
+        "research",
+        "spot-trader"
+      ],
+      "hostedRoute": "GET /api/v1/agent/prices"
+    },
+    {
+      "name": "get_trail_heat",
+      "exposed": true,
+      "inputSchemaSha256": "ad82dfff736116f27f9a3416b1beea458b20f4e8a59328d2b8ee05a7dd40b578",
+      "publicProfileSchemaSha256": "a82f7dbd55a9d9ad97aa92cdd30e8f08269ba47dad874cc474b57deb286a7378",
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "c3de2a395919b47d4277fc514db2cb0ca6c09889670deb39c747ccd56a74c0cc",
+      "annotations": {
+        "title": "FarmDash get_trail_heat",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "available",
+      "tier": "scout_preview_pioneer_full",
+      "route": "/api/v1/trail-heat",
+      "stage": "research",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-signal-architect",
+        "farmdash-trail-intelligence"
+      ],
+      "logicalProfiles": [
+        "research",
+        "risk"
+      ],
+      "modelFacingNameLength": 29,
+      "hostedProfiles": [
+        "full",
+        "public-research",
+        "research",
+        "spot-trader"
+      ],
+      "hostedRoute": "GET /api/v1/trail-heat"
+    },
+    {
+      "name": "get_virtuals_tender",
+      "exposed": false,
+      "inputSchemaSha256": "e5db0e7206cd171318a25faf2cea06b9e08abd131c539370fcc19a4a4ed5a95d",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "bc372849299e2f613a0b07466c676b2c85bdb43acad0977d7ceaf3ec26aca192",
+      "annotations": {
+        "title": "FarmDash get_virtuals_tender",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "authenticated_session",
+        "deployment_prerequisite"
+      ],
+      "availability": "available_when_deployment_prerequisites_are_met",
+      "tier": "x402_or_subscription_with_authenticated_session",
+      "route": "/api/v1/agent/virtuals-acp",
+      "stage": "observation",
+      "prerequisites": [
+        "sessionToken"
+      ],
+      "skills": [
+        "farmdash-signal-architect"
+      ],
+      "logicalProfiles": [
+        "acp"
+      ],
+      "modelFacingNameLength": 34,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "get_wallet_balances",
+      "exposed": false,
+      "inputSchemaSha256": "bf10cce1be1d1dcb463de91e26c63b2cf45937a7d8fe996bb0c895d50d72b345",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": "0ff477852312b3eaade793ab99ef41c520a1a5cf2c69c9d0ab8f73575bee7634",
+      "returnDescriptionSha256": "b639047c4a59d19d18d40c8416cc827f6ed26162d67668385deb17cd078827cd",
+      "annotations": {
+        "title": "FarmDash get_wallet_balances",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "paid_ready",
+      "tier": "pioneer_plus",
+      "route": "/api/v1/agent/balances",
+      "stage": "observation",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-trail-intelligence"
+      ],
+      "logicalProfiles": [
+        "portfolio",
+        "spot-trader"
+      ],
+      "modelFacingNameLength": 34,
+      "hostedProfiles": [
+        "full",
+        "research",
+        "spot-trader"
+      ],
+      "hostedRoute": "GET /api/v1/agent/balances"
+    },
+    {
+      "name": "get_workflow_status",
+      "exposed": false,
+      "inputSchemaSha256": "71897659c27306fa24be6855ec0c9c88642a0b63907abb4ccb977c6b44aa6be5",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "79ee802f9195c24caff45a2229c47c950669452ea87f959204bf50d9c7e8546b",
+      "annotations": {
+        "title": "FarmDash get_workflow_status",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "scout_catalog_pioneer_runs",
+      "route": "/api/v1/agent/orchestrator",
+      "stage": "observation",
+      "prerequisites": [
+        "run_workflow"
+      ],
+      "skills": [
+        "farmdash-trail-marshal"
+      ],
+      "logicalProfiles": [
+        "workflows"
+      ],
+      "modelFacingNameLength": 34,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "grant_session_key",
+      "exposed": false,
+      "inputSchemaSha256": "35f0c154ab2de9fe88150e85ce2362d25cba6f5dad684c281a6125bfc692ea26",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "7788eb5a27e340f5ccc9ee840015287281c53ac07e3a5162d1a145e9c82cea77",
+      "annotations": {
+        "title": "FarmDash grant_session_key",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "sideEffect": "control_state",
+      "risk": "authority",
+      "authority": [
+        "USER_SIGNED",
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "syndicate",
+      "route": "/api/v1/agent/autopilot",
+      "stage": "authority",
+      "prerequisites": [
+        "create_session"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [],
+      "modelFacingNameLength": 32,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "hire_virtuals_specialist",
+      "exposed": false,
+      "inputSchemaSha256": "bd48dc0e4dec9903b1f9281f1293dc99ed8064b931f3ba7c94159cd4e5a587b4",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "33a191889da096abc14a9759836f45d7c724ee8872c7775bc7abeeea0dbebd41",
+      "annotations": {
+        "title": "FarmDash hire_virtuals_specialist",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "sideEffect": "financial_preparation",
+      "risk": "financial",
+      "authority": [
+        "deployment_prerequisite",
+        "preparation_only",
+        "authenticated_session"
+      ],
+      "availability": "available_when_deployment_prerequisites_are_met",
+      "tier": "x402_or_subscription_with_authenticated_session",
+      "route": "/api/v1/agent/virtuals-acp",
+      "stage": "preparation",
+      "prerequisites": [
+        "sessionToken",
+        "authoritative_swap_simulation",
+        "explicit_V1_creation_enablement"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [],
+      "modelFacingNameLength": 39,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "ledger_realized_pnl",
+      "exposed": false,
+      "inputSchemaSha256": "7ca8781a5d7fa59d395941703437b90b24d6bc370bb02e5d21656d3752ff70b6",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "0ee3af4305021673e9518eaa7c9e65abbb4643ae6fff5853735705f38a1947ca",
+      "annotations": {
+        "title": "FarmDash ledger_realized_pnl",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "paid_ready",
+      "tier": "pioneer_plus",
+      "route": "/api/v1/agent/ledger",
+      "stage": "observation",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-ledger-keeper"
+      ],
+      "logicalProfiles": [
+        "accounting"
+      ],
+      "modelFacingNameLength": 34,
+      "hostedProfiles": [
+        "full"
+      ],
+      "hostedRoute": "POST /api/v1/agent/ledger"
+    },
+    {
+      "name": "ledger_tax_export",
+      "exposed": false,
+      "inputSchemaSha256": "bd7451b22497c5d97170ba0f6ca2b389a43327461c4a4b18ac60ed36e4916aca",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "bb4b653064678e273557d7a8263aafcce83884df95b1960a7f6c99b2adf1192b",
+      "annotations": {
+        "title": "FarmDash ledger_tax_export",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "authenticated_session"
+      ],
+      "availability": "paid_ready",
+      "tier": "pioneer_plus",
+      "route": "/api/v1/agent/ledger",
+      "stage": "observation",
+      "prerequisites": [
+        "ledger_realized_pnl"
+      ],
+      "skills": [
+        "farmdash-ledger-keeper"
+      ],
+      "logicalProfiles": [
+        "accounting"
+      ],
+      "modelFacingNameLength": 32,
+      "hostedProfiles": [
+        "full"
+      ],
+      "hostedRoute": "POST /api/v1/agent/ledger"
+    },
+    {
+      "name": "list_workflows",
+      "exposed": false,
+      "inputSchemaSha256": "3981c991478f42a596a3bd49b90a196d4ee34acb6ff3891e315a8da283640cbb",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "045f5de06019431e894102045a1c9fb95a8564ee6bc13aab0ea7f2e9abe1ff43",
+      "annotations": {
+        "title": "FarmDash list_workflows",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "scout_catalog_pioneer_runs",
+      "route": "/api/v1/agent/workflows",
+      "stage": "research",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-trail-marshal"
+      ],
+      "logicalProfiles": [
+        "workflows"
+      ],
+      "modelFacingNameLength": 29,
+      "hostedProfiles": [
+        "full",
+        "research"
+      ],
+      "hostedRoute": "GET /api/v1/agent/workflows"
+    },
+    {
+      "name": "optimize_portfolio",
+      "exposed": false,
+      "inputSchemaSha256": "2510d1f81cf14603a19c66c7a8ee5f8d4637a5ca1ae03666d9f7bd2d7787923b",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "65429fdd2270f4d4952a2aae411da94845bb76ccea0f061f68a00516393c4c21",
+      "annotations": {
+        "title": "FarmDash optimize_portfolio",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "paid_ready",
+      "tier": "pioneer_plus",
+      "route": "/api/v1/agent/optimize-portfolio",
+      "stage": "research",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-signal-architect",
+        "farmdash-trail-intelligence"
+      ],
+      "logicalProfiles": [
+        "portfolio"
+      ],
+      "modelFacingNameLength": 33,
+      "hostedProfiles": [
+        "full",
+        "research"
+      ],
+      "hostedRoute": "POST /api/v1/agent/optimize-portfolio"
+    },
+    {
+      "name": "patch_farming_context",
+      "exposed": false,
+      "inputSchemaSha256": "a839c1fe4c30e1e97543247acd193303d1767744d8c589247606237b623945d5",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "1e2835099dc70e4232120c87bcb981db4a420907be25e5e8c7c5a12e5a86ee3c",
+      "annotations": {
+        "title": "FarmDash patch_farming_context",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "planning_state",
+      "risk": "stateful",
+      "authority": [
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "pioneer_plus",
+      "route": "/api/v1/agent/context",
+      "stage": "planning",
+      "prerequisites": [
+        "get_farming_context"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [],
+      "modelFacingNameLength": 36,
+      "hostedProfiles": [
+        "full"
+      ],
+      "hostedRoute": "PATCH /api/v1/agent/context"
+    },
+    {
+      "name": "pause_autopilot",
+      "exposed": false,
+      "inputSchemaSha256": "a53cddc11d42582a73095cbd1bf8c31d338ad022975f0562a3cd82a3428c5dd7",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "ab3135a337ce19a48c1d8ac985b34301e068dd0b067fca5330713a489ed0e07c",
+      "annotations": {
+        "title": "FarmDash pause_autopilot",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "sideEffect": "control_state",
+      "risk": "stateful",
+      "authority": [
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "pioneer_plus",
+      "route": "/api/v1/agent/autopilot",
+      "stage": "control",
+      "prerequisites": [
+        "autopilot_cycle"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [],
+      "modelFacingNameLength": 30,
+      "hostedProfiles": [
+        "full",
+        "futures-trader"
+      ],
+      "hostedRoute": "POST /api/v1/agent/autopilot"
+    },
+    {
+      "name": "plan_workflow",
+      "exposed": false,
+      "inputSchemaSha256": "27460d65201a39da76633a829dfc7a23c5cd3ad3761da9af0d7a3439151913f6",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "243bc78962a2302e6eaca2ccc97d73a81edba49c2db97d4f48d72e64ea52baed",
+      "annotations": {
+        "title": "FarmDash plan_workflow",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "scout_catalog_pioneer_runs",
+      "route": "/api/v1/agent/orchestrator",
+      "stage": "planning",
+      "prerequisites": [
+        "list_workflows"
+      ],
+      "skills": [
+        "farmdash-trail-marshal"
+      ],
+      "logicalProfiles": [
+        "workflows"
+      ],
+      "modelFacingNameLength": 28,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "policy_check_intent",
+      "exposed": false,
+      "inputSchemaSha256": "3e175da5e7b960500fa504e64b4377dccf62a0ef7cbd1c484fd14b464e28b33f",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "4cd98e439502eb376a9b939d739e71c0ee46d0b8039d10a12011a040f1c5a4a0",
+      "annotations": {
+        "title": "FarmDash policy_check_intent",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "control_state",
+      "risk": "stateful",
+      "authority": [
+        "deployment_prerequisite",
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "session_bound",
+      "route": "/api/v1/agent/intents/{intentId}/policy-check",
+      "stage": "policy",
+      "prerequisites": [
+        "create_intent"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [
+        "intent-lifecycle"
+      ],
+      "modelFacingNameLength": 34,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "prepare_autonomous_swap",
+      "exposed": false,
+      "inputSchemaSha256": "1b59527bdbf6f445037260e12974579ca38b8af50306d0e9ca3331a1b9d4deee",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed",
+      "annotations": {
+        "title": "FarmDash prepare_autonomous_swap",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "sideEffect": "financial_preparation",
+      "risk": "financial",
+      "authority": [
+        "BOUNDED_AUTONOMOUS",
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "scout_plus",
+      "route": "/api/v1/agent/authority",
+      "stage": "preparation",
+      "prerequisites": [
+        "register_execution_delegation"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [],
+      "modelFacingNameLength": 38,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "prepare_intent",
+      "exposed": false,
+      "inputSchemaSha256": "b91684eb25d32308b38cf0c8f4e22614df65c218e005c90781dfd81d05127c61",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "02cd986e98a7562cdd73ca5510bc95b38d0cf13c722548eab39072111297186b",
+      "annotations": {
+        "title": "FarmDash prepare_intent",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "financial_preparation",
+      "risk": "financial",
+      "authority": [
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "session_bound",
+      "route": "/api/v1/agent/intents/{intentId}/prepare",
+      "stage": "preparation",
+      "prerequisites": [
+        "submit_signed_approval"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [
+        "intent-lifecycle"
+      ],
+      "modelFacingNameLength": 29,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "prepare_perp_order",
+      "exposed": false,
+      "inputSchemaSha256": "a11f924666a92d4002c04a2d8feb8a99ef91dc461511f57d1987122f6f30fa5b",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": "ac11a4be066b916f8ad57eaa4d4e2ce1a013a13e89b7c81914b2fef863351ed7",
+      "returnDescriptionSha256": "3b29e55c7923e3711190b77b135f6c8cd6b9eca0cf082de9ac68d08dc94111d7",
+      "annotations": {
+        "title": "FarmDash prepare_perp_order",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "financial_preparation",
+      "risk": "financial",
+      "authority": [
+        "preparation_only"
+      ],
+      "availability": "available",
+      "tier": "scout_capacity_signature_gated",
+      "route": "/api/v1/agent/futures/prepare-order",
+      "stage": "preparation",
+      "prerequisites": [
+        "analyze_futures_strategy"
+      ],
+      "skills": [
+        "farmdash-futures-strategist"
+      ],
+      "logicalProfiles": [
+        "futures-trader"
+      ],
+      "modelFacingNameLength": 33,
+      "hostedProfiles": [
+        "full",
+        "futures-trader"
+      ],
+      "hostedRoute": "POST /api/v1/agent/futures/prepare-order"
+    },
+    {
+      "name": "prepare_solana_swap",
+      "exposed": false,
+      "inputSchemaSha256": "e7566f6f67e6be0be1878b136cc5102934c0de3817e4a872b53668d4a72ed6bc",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": "514941c3ab0b9c2814eaebf94b7d1877e50660800e07c93da8ba7753a0494bf4",
+      "returnDescriptionSha256": "38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed",
+      "annotations": {
+        "title": "FarmDash prepare_solana_swap",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "financial_preparation",
+      "risk": "financial",
+      "authority": [
+        "preparation_only"
+      ],
+      "availability": "available",
+      "tier": "scout_capacity_signature_gated",
+      "route": "/api/agents/solana-swap",
+      "stage": "preparation",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-signal-architect"
+      ],
+      "logicalProfiles": [
+        "spot-trader"
+      ],
+      "modelFacingNameLength": 34,
+      "hostedProfiles": [
+        "full",
+        "spot-trader"
+      ],
+      "hostedRoute": "POST /api/agents/solana-swap"
+    },
+    {
+      "name": "prepare_virtuals_tender_v2",
+      "exposed": false,
+      "inputSchemaSha256": "34457d283403002d976a50c8e9980c7dac29de24c084d413f56a0869c4c86c69",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "46543030ccbc185045a8b7a088d7ff87bd7cf60cb53978d6b7ba07dfb6defe7c",
+      "annotations": {
+        "title": "FarmDash prepare_virtuals_tender_v2",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "financial_preparation",
+      "risk": "financial",
+      "authority": [
+        "authenticated_session",
+        "deployment_prerequisite"
+      ],
+      "availability": "available_when_deployment_prerequisites_are_met",
+      "tier": "x402_or_subscription_with_authenticated_session",
+      "route": "/api/v1/agent/virtuals-acp",
+      "stage": "preparation",
+      "prerequisites": [
+        "select_virtuals_provider_plan_v2"
+      ],
+      "skills": [
+        "farmdash-signal-architect"
+      ],
+      "logicalProfiles": [
+        "acp"
+      ],
+      "modelFacingNameLength": 41,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "query_trail_heat",
+      "exposed": false,
+      "inputSchemaSha256": "16f2296cddad7b898f43bed194978de7e9bb630a09898633d75900b476643cc2",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "4fb8af3c99591c3c756dc4b26aeb7d17a5e3855fcfaf28d5f8b72ff323a455c7",
+      "annotations": {
+        "title": "FarmDash query_trail_heat",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "available",
+      "tier": "scout_preview_pioneer_full",
+      "route": "/api/v1/agent/trail-heat-query",
+      "stage": "research",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-trail-intelligence"
+      ],
+      "logicalProfiles": [
+        "research"
+      ],
+      "modelFacingNameLength": 31,
+      "hostedProfiles": [
+        "full",
+        "research"
+      ],
+      "hostedRoute": "GET /api/v1/agent/trail-heat-query"
+    },
+    {
+      "name": "recommend_delta_hedge",
+      "exposed": false,
+      "inputSchemaSha256": "1cc9b387c2a2723257af4bdf58e591a4b138b4706c70bf0d75d06f5aa3d69f11",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "df424b38d4a0079f742942c3bfc9adc6e8e275f8ad7c7868a5ec7c11cd2d3df3",
+      "annotations": {
+        "title": "FarmDash recommend_delta_hedge",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "paid_ready",
+      "tier": "pioneer_plus",
+      "route": "/api/v1/agent/hedge",
+      "stage": "research",
+      "prerequisites": [
+        "get_position_health"
+      ],
+      "skills": [
+        "farmdash-hedge-warden"
+      ],
+      "logicalProfiles": [
+        "futures"
+      ],
+      "modelFacingNameLength": 36,
+      "hostedProfiles": [
+        "full",
+        "futures-trader"
+      ],
+      "hostedRoute": "POST /api/v1/agent/hedge"
+    },
+    {
+      "name": "reconcile_perp_order",
+      "exposed": false,
+      "inputSchemaSha256": "7d6eb55c121490f2eda1a7a890ada3bb66b823ab1a51b283a7916f6f887236bd",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed",
+      "annotations": {
+        "title": "FarmDash reconcile_perp_order",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "reconciliation",
+      "risk": "stateful",
+      "authority": [
+        "none"
+      ],
+      "availability": "available",
+      "tier": "scout_plus",
+      "route": "/api/v1/agent/futures/reconcile-order",
+      "stage": "reconciliation",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-futures-strategist"
+      ],
+      "logicalProfiles": [
+        "futures-trader"
+      ],
+      "modelFacingNameLength": 35,
+      "hostedProfiles": [
+        "full",
+        "futures-trader"
+      ],
+      "hostedRoute": "POST /api/v1/agent/futures/reconcile-order"
+    },
+    {
+      "name": "record_virtuals_tender_funding_v2",
+      "exposed": false,
+      "inputSchemaSha256": "16ac6e4f89061d448cbe4d455009c37a80832177dc402111dee08d4f6b2c4252",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "a21967ed67ca501f8f469d8a2a94c842717ae2ecae46074025c09547ac9252ca",
+      "annotations": {
+        "title": "FarmDash record_virtuals_tender_funding_v2",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "sideEffect": "reconciliation",
+      "risk": "stateful",
+      "authority": [
+        "authenticated_session",
+        "deployment_prerequisite"
+      ],
+      "availability": "available_when_deployment_prerequisites_are_met",
+      "tier": "x402_or_subscription_with_authenticated_session",
+      "route": "/api/v1/agent/virtuals-acp",
+      "stage": "reconciliation",
+      "prerequisites": [
+        "reserve_virtuals_tender_funding_v2"
+      ],
+      "skills": [
+        "farmdash-signal-architect"
+      ],
+      "logicalProfiles": [
+        "acp"
+      ],
+      "modelFacingNameLength": 48,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "register_execution_delegation",
+      "exposed": false,
+      "inputSchemaSha256": "6d5fdfb1569a45470b652a8d621fdd5743b4e525c9c0ca77a561ac81749a496a",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed",
+      "annotations": {
+        "title": "FarmDash register_execution_delegation",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "sideEffect": "control_state",
+      "risk": "authority",
+      "authority": [
+        "USER_SIGNED",
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "scout_plus",
+      "route": "/api/v1/agent/authority",
+      "stage": "authority",
+      "prerequisites": [
+        "request_execution_delegation"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [],
+      "modelFacingNameLength": 44,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "release_autonomous_reservation",
+      "exposed": false,
+      "inputSchemaSha256": "83a46af10631963e3f93d9a6d3281b58b242afe7b8db2a4473843dec74c43662",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed",
+      "annotations": {
+        "title": "FarmDash release_autonomous_reservation",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "control_state",
+      "risk": "stateful",
+      "authority": [
+        "BOUNDED_AUTONOMOUS",
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "scout_plus",
+      "route": "/api/v1/agent/authority",
+      "stage": "control",
+      "prerequisites": [
+        "prepare_autonomous_swap"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [],
+      "modelFacingNameLength": 45,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "request_approval_payload",
+      "exposed": false,
+      "inputSchemaSha256": "c9e848193bd1c823e8236fce76c41080026cbe91be8b2ff90ab6f36c100c38ab",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "09a636b00c80d4ce37db3a3dc2dc06ea9b6d0be99fe4c92ca55239ce9e9a9c88",
+      "annotations": {
+        "title": "FarmDash request_approval_payload",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "session_bound",
+      "route": "/api/v1/agent/intents/{intentId}/approval-payload",
+      "stage": "approval",
+      "prerequisites": [
+        "simulate_intent"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [
+        "intent-lifecycle"
+      ],
+      "modelFacingNameLength": 39,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "request_execution_delegation",
+      "exposed": false,
+      "inputSchemaSha256": "26b20ed83365745d01d27be5b1ed839607ddf73927f65131dba6e497ac141997",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed",
+      "annotations": {
+        "title": "FarmDash request_execution_delegation",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "authority",
+      "authority": [
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "scout_plus",
+      "route": "/api/v1/agent/authority",
+      "stage": "authority",
+      "prerequisites": [
+        "create_session"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [],
+      "modelFacingNameLength": 43,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "request_human_approval",
+      "exposed": false,
+      "inputSchemaSha256": "85e92610cc19df11432a1d31fb020bca3ec47f7c7f3ad13d81d86eb1e9b7951a",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "72e611c763a5d768eac5ce6539085c45059bcacb8ec34d5c329c3eb520074ebf",
+      "annotations": {
+        "title": "FarmDash request_human_approval",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "control_state",
+      "risk": "authority",
+      "authority": [
+        "USER_SIGNED",
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "session_bound",
+      "route": "/api/v1/agent/intents/{intentId}/approve",
+      "stage": "approval",
+      "prerequisites": [
+        "request_approval_payload"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [
+        "intent-lifecycle"
+      ],
+      "modelFacingNameLength": 37,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "reserve_virtuals_tender_funding_v2",
+      "exposed": false,
+      "inputSchemaSha256": "a35194ff299322a487c30e5cf098612f17f0e80d1daf09d1fe8210e56f215cef",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "50c30a747101bdac99345cb733b173f91492db6c61d90cdd2962778c6c2e0708",
+      "annotations": {
+        "title": "FarmDash reserve_virtuals_tender_funding_v2",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "sideEffect": "financial_preparation",
+      "risk": "financial",
+      "authority": [
+        "authenticated_session",
+        "deployment_prerequisite"
+      ],
+      "availability": "available_when_deployment_prerequisites_are_met",
+      "tier": "x402_or_subscription_with_authenticated_session",
+      "route": "/api/v1/agent/virtuals-acp",
+      "stage": "preparation",
+      "prerequisites": [
+        "authorize_virtuals_tender_v2",
+        "bind_virtuals_tender_job"
+      ],
+      "skills": [
+        "farmdash-signal-architect"
+      ],
+      "logicalProfiles": [
+        "acp"
+      ],
+      "modelFacingNameLength": 49,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "resolve_defi_intent",
+      "exposed": false,
+      "inputSchemaSha256": "0768bcd96537c3e5c06204080cefc985371b88991a5954fa30759feda53b04ce",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "278f017a22df0aa6ebe02e9e1be19e79e52273bb10cbf13d75e25774907637be",
+      "annotations": {
+        "title": "FarmDash resolve_defi_intent",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "paid_ready",
+      "tier": "pioneer_plus",
+      "route": "/api/v1/agent/intent",
+      "stage": "research",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [
+        "workflows"
+      ],
+      "modelFacingNameLength": 34,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "resume_autopilot",
+      "exposed": false,
+      "inputSchemaSha256": "a53cddc11d42582a73095cbd1bf8c31d338ad022975f0562a3cd82a3428c5dd7",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "ab3135a337ce19a48c1d8ac985b34301e068dd0b067fca5330713a489ed0e07c",
+      "annotations": {
+        "title": "FarmDash resume_autopilot",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "sideEffect": "control_state",
+      "risk": "stateful",
+      "authority": [
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "pioneer_plus",
+      "route": "/api/v1/agent/autopilot",
+      "stage": "control",
+      "prerequisites": [
+        "pause_autopilot"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [],
+      "modelFacingNameLength": 31,
+      "hostedProfiles": [
+        "full",
+        "futures-trader"
+      ],
+      "hostedRoute": "POST /api/v1/agent/autopilot"
+    },
+    {
+      "name": "revoke_execution_authority",
+      "exposed": false,
+      "inputSchemaSha256": "8ad79bae0fe6ef0b359b5f72e0bead109fbe58bb91a37af0a7c3c7e8f1beb464",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed",
+      "annotations": {
+        "title": "FarmDash revoke_execution_authority",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "control_state",
+      "risk": "authority",
+      "authority": [
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "scout_plus",
+      "route": "/api/v1/agent/authority",
+      "stage": "authority",
+      "prerequisites": [
+        "register_execution_delegation"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [],
+      "modelFacingNameLength": 41,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "revoke_session_key",
+      "exposed": false,
+      "inputSchemaSha256": "25444330dcc399e65c0964fc3be1508d1f11110381364bc659d100ab79aa0a94",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "548d4cf125a429e4d133f105e6542d91bc4b8dd88442f6b1c6a14e2dc03f3ace",
+      "annotations": {
+        "title": "FarmDash revoke_session_key",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "sideEffect": "control_state",
+      "risk": "authority",
+      "authority": [
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "syndicate",
+      "route": "/api/v1/agent/autopilot",
+      "stage": "authority",
+      "prerequisites": [
+        "create_session"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [],
+      "modelFacingNameLength": 33,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "run_risk_sentinel",
+      "exposed": false,
+      "inputSchemaSha256": "52b6d8c74a87821c4d9952fba88a39bfffdfc34d8c10c644b269b31650a6e72e",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "2c66b0809f965f5be766714d29171cd4fbe870c9a6a87ffcf99a304fb4591aa3",
+      "annotations": {
+        "title": "FarmDash run_risk_sentinel",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "paid_ready",
+      "tier": "pioneer_plus",
+      "route": "/api/v1/agent/risk-sentinel",
+      "stage": "research",
+      "prerequisites": [
+        "create_intent"
+      ],
+      "skills": [
+        "farmdash-camp-guard"
+      ],
+      "logicalProfiles": [
+        "risk",
+        "spot",
+        "spot-trader"
+      ],
+      "modelFacingNameLength": 32,
+      "hostedProfiles": [
+        "full",
+        "futures-trader"
+      ],
+      "hostedRoute": "POST /api/v1/agent/risk-sentinel"
+    },
+    {
+      "name": "run_workflow",
+      "exposed": false,
+      "inputSchemaSha256": "4be227fafeccd9dec26cd33a9c87db280a294990eb8e35a5043f43ca347960c2",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "ae7d8eb179d1e8fb39556f8f23296cc71a0c1b48a6468ff874707eb9c1be8473",
+      "annotations": {
+        "title": "FarmDash run_workflow",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "sideEffect": "planning_state",
+      "risk": "stateful",
+      "authority": [
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "scout_catalog_pioneer_runs",
+      "route": "/api/v1/agent/orchestrator",
+      "stage": "planning",
+      "prerequisites": [
+        "plan_workflow"
+      ],
+      "skills": [
+        "farmdash-trail-marshal"
+      ],
+      "logicalProfiles": [
+        "workflows"
+      ],
+      "modelFacingNameLength": 27,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "scan_funding_rates",
+      "exposed": false,
+      "inputSchemaSha256": "d524fc36c744c689359988b3282e9edf2c1d6b15d27b78f172a5f951d27e9bd3",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": "1103136521c793e89db8d117c304e3b55685fdf4a2ba650d81d427119267d88f",
+      "returnDescriptionSha256": "777bd8b72fd816cb8f0a4bccdc8fbf4ed1bb51c6d9d30ccd86a437f67fe21dcf",
+      "annotations": {
+        "title": "FarmDash scan_funding_rates",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "available",
+      "tier": "scout_plus",
+      "route": "/api/v1/agent/futures/scan-funding",
+      "stage": "research",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-futures-strategist"
+      ],
+      "logicalProfiles": [
+        "futures",
+        "futures-trader"
+      ],
+      "modelFacingNameLength": 33,
+      "hostedProfiles": [
+        "full",
+        "futures-trader"
+      ],
+      "hostedRoute": "GET /api/v1/agent/futures/scan-funding"
+    },
+    {
+      "name": "scan_market_conditions",
+      "exposed": false,
+      "inputSchemaSha256": "b72fc449227fe6d7589b86ba9977d2196c01f4421fb264bc6385584fbeadfb16",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "992439e430d09c88f5d119737c02c0db056c96988c05663555d97782b64f56eb",
+      "annotations": {
+        "title": "FarmDash scan_market_conditions",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "available",
+      "tier": "scout_plus",
+      "route": "/api/v1/agent/futures/market-conditions",
+      "stage": "research",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-futures-strategist"
+      ],
+      "logicalProfiles": [
+        "futures",
+        "futures-trader"
+      ],
+      "modelFacingNameLength": 37,
+      "hostedProfiles": [
+        "full",
+        "futures-trader"
+      ],
+      "hostedRoute": "GET /api/v1/agent/futures/market-conditions"
+    },
+    {
+      "name": "select_execution_continuation",
+      "exposed": false,
+      "inputSchemaSha256": "cbb074666a1e936c523e21c2439380910c2e8a35aaab529721e328eee047fe91",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed",
+      "annotations": {
+        "title": "FarmDash select_execution_continuation",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "available",
+      "tier": "scout_preview_pioneer_full",
+      "route": "/api/v1/agent/continuation",
+      "stage": "observation",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-futures-strategist",
+        "farmdash-signal-architect"
+      ],
+      "logicalProfiles": [
+        "spot",
+        "workflows",
+        "spot-trader"
+      ],
+      "modelFacingNameLength": 44,
+      "hostedProfiles": [
+        "full",
+        "spot-trader"
+      ],
+      "hostedRoute": "POST /api/v1/agent/continuation"
+    },
+    {
+      "name": "select_virtuals_provider_plan_v2",
+      "exposed": false,
+      "inputSchemaSha256": "61ba4b9b8c54dea4279ad937f3bbb734dafb411e0f6b6cbdba5fb7d4ce4102af",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "00c973f43d57eda56a2607fa7592412e35fefa0fd39ea3ed5581a7c0ee1d9bc7",
+      "annotations": {
+        "title": "FarmDash select_virtuals_provider_plan_v2",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "sideEffect": "planning_state",
+      "risk": "stateful",
+      "authority": [
+        "authenticated_session",
+        "deployment_prerequisite"
+      ],
+      "availability": "available_when_deployment_prerequisites_are_met",
+      "tier": "x402_or_subscription_with_authenticated_session",
+      "route": "/api/v1/agent/virtuals-acp",
+      "stage": "planning",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-signal-architect"
+      ],
+      "logicalProfiles": [
+        "acp"
+      ],
+      "modelFacingNameLength": 47,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "session_heartbeat",
+      "exposed": false,
+      "inputSchemaSha256": "a53cddc11d42582a73095cbd1bf8c31d338ad022975f0562a3cd82a3428c5dd7",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "039f0c04f6c072e787746da07a9b7b30da928698c10aa3b1d3e2e10880b9884a",
+      "annotations": {
+        "title": "FarmDash session_heartbeat",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "control_state",
+      "risk": "stateful",
+      "authority": [
+        "authenticated_session"
+      ],
+      "availability": "available",
+      "tier": "scout_plus",
+      "route": "/api/v1/agent/session",
+      "stage": "control",
+      "prerequisites": [
+        "create_session"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [],
+      "modelFacingNameLength": 32,
+      "hostedProfiles": [
+        "full",
+        "futures-trader"
+      ],
+      "hostedRoute": "POST /api/v1/agent/session"
+    },
+    {
+      "name": "session_key_status",
+      "exposed": false,
+      "inputSchemaSha256": "25444330dcc399e65c0964fc3be1508d1f11110381364bc659d100ab79aa0a94",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "c4e9c0fdd1ef63eaa435757498b4f11782d64fbda69e5e3104c96f5036c09e80",
+      "annotations": {
+        "title": "FarmDash session_key_status",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "syndicate",
+      "route": "/api/v1/agent/autopilot",
+      "stage": "observation",
+      "prerequisites": [
+        "create_session"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [
+        "autonomy-observe"
+      ],
+      "modelFacingNameLength": 33,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "simulate_intent",
+      "exposed": false,
+      "inputSchemaSha256": "643e798328d9f92275ce25c334eb4eda031accf84f8823a965684c17e2c4235a",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "3379e6514e3ca6c1f5dc01059371484983d675df9c363ebcae268ea0c1170448",
+      "annotations": {
+        "title": "FarmDash simulate_intent",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "control_state",
+      "risk": "stateful",
+      "authority": [
+        "deployment_prerequisite",
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "session_bound",
+      "route": "/api/v1/agent/intents/{intentId}/simulate",
+      "stage": "simulation",
+      "prerequisites": [
+        "create_intent",
+        "policy_check_intent"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [
+        "intent-lifecycle"
+      ],
+      "modelFacingNameLength": 30,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "simulate_mee_intent",
+      "exposed": false,
+      "inputSchemaSha256": "5339e37a3b0fc25f87992da82b07446167012f67b658d89a87561c6057b81488",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "54511b680c8db88563be9c18ed2f11d2db7b644146233f1f4808b4e50a0a6190",
+      "annotations": {
+        "title": "FarmDash simulate_mee_intent",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "control_state",
+      "risk": "stateful",
+      "authority": [
+        "preparation_only"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "syndicate",
+      "route": "/api/v1/agent/mee",
+      "stage": "simulation",
+      "prerequisites": [
+        "create_mee_intent"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [],
+      "modelFacingNameLength": 34,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "simulate_points",
+      "exposed": false,
+      "inputSchemaSha256": "bfac42e00622bd0dfb7af74fa57480ea684d6fb0fd07c88b7775cb3e1c7a8d09",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "893c400647fc58496cfb337970e3cb1576ff0b0013653d9bdf8aa9c92efc7929",
+      "annotations": {
+        "title": "FarmDash simulate_points",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "available",
+      "tier": "pioneer_plus",
+      "route": "/api/v1/agent/simulate-points",
+      "stage": "research",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-signal-architect",
+        "farmdash-trail-intelligence"
+      ],
+      "logicalProfiles": [],
+      "modelFacingNameLength": 30,
+      "hostedProfiles": [
+        "full",
+        "research"
+      ],
+      "hostedRoute": "POST /api/v1/agent/simulate-points"
+    },
+    {
+      "name": "simulate_swap_execution",
+      "exposed": false,
+      "inputSchemaSha256": "7a4a771f84059c3c206651eff20dbb1a1d8a65790650186144611c2e3b92b7f2",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": "b30f2adeb54c68e38911069a036352c5540d1bf222a4a185504e34d786ac3b8b",
+      "returnDescriptionSha256": "70e0026209b41491c9cb39f0e33ca53729fd387dbdb630b59485ee6c902d3c67",
+      "annotations": {
+        "title": "FarmDash simulate_swap_execution",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "control_state",
+      "risk": "stateful",
+      "authority": [
+        "none"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "scout_capacity_signature_gated",
+      "route": "/api/v1/simulate",
+      "stage": "simulation",
+      "prerequisites": [
+        "get_swap_quote"
+      ],
+      "skills": [
+        "farmdash-signal-architect"
+      ],
+      "logicalProfiles": [
+        "spot",
+        "spot-trader"
+      ],
+      "modelFacingNameLength": 38,
+      "hostedProfiles": [
+        "full",
+        "spot-trader"
+      ],
+      "hostedRoute": "POST /api/v1/simulate"
+    },
+    {
+      "name": "simulate_transaction_risk",
+      "exposed": false,
+      "inputSchemaSha256": "9630e7ad2f77fcc0faa97d9b80d665674b9fa315cf6f756a442c96f45e7a7a77",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "2dfe24c824371e638c13ef5f14f50a398f10ad70b60ad6e545900f9773451140",
+      "annotations": {
+        "title": "FarmDash simulate_transaction_risk",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "available",
+      "tier": "scout_limited_pioneer_full",
+      "route": "/api/v1/agent/camp-guard",
+      "stage": "policy",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-camp-guard"
+      ],
+      "logicalProfiles": [
+        "risk"
+      ],
+      "modelFacingNameLength": 40,
+      "hostedProfiles": [
+        "full"
+      ],
+      "hostedRoute": "POST /api/v1/agent/camp-guard"
+    },
+    {
+      "name": "simulate_yield_strategy",
+      "exposed": false,
+      "inputSchemaSha256": "b4f2a2b4ab78821ad64e0729059726e5f8da36b56d2e44a7d508342d9ae7abb1",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "45a178fe14438e083c63b4dd9cc13afde6a3f4b4b73120a33ca3b2bfa5497206",
+      "annotations": {
+        "title": "FarmDash simulate_yield_strategy",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "sideEffect": "read_only",
+      "risk": "informational",
+      "authority": [
+        "none"
+      ],
+      "availability": "available",
+      "tier": "scout_preview_pioneer_full",
+      "route": "/api/v1/agent/simulate-yield",
+      "stage": "research",
+      "prerequisites": [],
+      "skills": [
+        "farmdash-trail-intelligence"
+      ],
+      "logicalProfiles": [
+        "research"
+      ],
+      "modelFacingNameLength": 38,
+      "hostedProfiles": [
+        "full",
+        "research"
+      ],
+      "hostedRoute": "POST /api/v1/agent/simulate-yield"
+    },
+    {
+      "name": "submit_mee_intent",
+      "exposed": false,
+      "inputSchemaSha256": "dcb0bfa8fb253b29d074ee6136e8ad8b6fe2f656a691d85ce9cd2a2c847ff15c",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "616f4579b0ed7d645da9e41dd09265942030b89a0ef7c5eb74a3788b18915eac",
+      "annotations": {
+        "title": "FarmDash submit_mee_intent",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "sideEffect": "financial_submission",
+      "risk": "financial",
+      "authority": [
+        "USER_SIGNED"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "syndicate",
+      "route": "/api/v1/agent/mee",
+      "stage": "submission",
+      "prerequisites": [
+        "simulate_mee_intent"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [],
+      "modelFacingNameLength": 32,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "submit_signed_approval",
+      "exposed": false,
+      "inputSchemaSha256": "41033ff957afb2b1547de0dae3cf3fdfbe5e976e8d3ee447a1b7a08ecf61cbb5",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "c5d8b56a3818520a4ef230a5896b0c415e9062dfef5ee3761b8b838f489951a8",
+      "annotations": {
+        "title": "FarmDash submit_signed_approval",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "sideEffect": "control_state",
+      "risk": "authority",
+      "authority": [
+        "USER_SIGNED",
+        "authenticated_session"
+      ],
+      "availability": "available_with_tier_gate",
+      "tier": "session_bound",
+      "route": "/api/v1/agent/intents/{intentId}/approve",
+      "stage": "approval",
+      "prerequisites": [
+        "request_approval_payload"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [
+        "intent-lifecycle"
+      ],
+      "modelFacingNameLength": 37,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    },
+    {
+      "name": "verify_delegation",
+      "exposed": false,
+      "inputSchemaSha256": "97b350fd7bc1a793b45d107aeba6a51066038ee2c8e277cfdf6fa66940a00dcc",
+      "publicProfileSchemaSha256": null,
+      "outputSchemaSha256": null,
+      "returnDescriptionSha256": "0cb78e7233c4624b294ae27f55675ef91c2f7f22d8818881b7a542e52ed4d6d8",
+      "annotations": {
+        "title": "FarmDash verify_delegation",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "sideEffect": "control_state",
+      "risk": "authority",
+      "authority": [
+        "USER_SIGNED",
+        "deployment_prerequisite"
+      ],
+      "availability": "unavailable_mcp_signature_inputs",
+      "tier": "syndicate",
+      "route": "/api/v1/agent/delegation",
+      "stage": "authority",
+      "prerequisites": [
+        "owner_signature",
+        "fresh_nonce",
+        "MCP_signature_input_unavailable"
+      ],
+      "skills": [
+        "farmdash-autonomous-operator"
+      ],
+      "logicalProfiles": [],
+      "modelFacingNameLength": 32,
+      "hostedProfiles": [],
+      "hostedRoute": null
+    }
+  ],
+  "hostedOnly": [
+    {
+      "name": "get_composer_quote",
+      "exposed": false,
+      "reason": "wallet-bound financial preparation with approval calldata",
+      "route": "POST /api/v1/agent/composer-quote",
+      "hostedProfiles": [
+        "full",
+        "spot-trader"
+      ],
+      "featureStatusId": "swap.compatibility_evm",
+      "tier": "scout_plus",
+      "availability": "available_with_tier_gate",
+      "sideEffectClass": "financial_preparation",
+      "riskClass": "financial",
+      "lifecycleStage": "preparation",
+      "authorityModel": [
+        "none",
+        "USER_SIGNED"
+      ],
+      "readinessCapabilityId": "spot.composer_quote",
+      "requiredConfig": [
+        "LIFI_INTEGRATOR_ID"
+      ],
+      "skillAffinity": [
+        "farmdash-signal-architect"
+      ],
+      "commercialNote": "Scout/Pioneer/Syndicate or x402 API capacity; supports fail-closed dry_run without upstream calls. Requires LIFI_INTEGRATOR_ID (optional LIFI_API_KEY). Returns unsigned exact-amount approval and atomic bundle calldata only; customer wallet signs and broadcasts locally."
+    },
+    {
+      "name": "get_discovery_heuristic_report",
+      "exposed": false,
+      "reason": "commercial report purchase or recovery with a secret recovery key",
+      "route": "GET /api/v1/reports/trail-heat-full",
+      "hostedProfiles": [
+        "full",
+        "research"
+      ],
+      "featureStatusId": "reports.one_off",
+      "tier": "x402_or_subscription",
+      "availability": "deployment_prerequisites_required",
+      "sideEffectClass": "commercial_payment_and_recovery",
+      "riskClass": "financial",
+      "lifecycleStage": "commercial_fulfillment",
+      "authorityModel": [
+        "x402_recovery_key",
+        "paid_subscription"
+      ],
+      "readinessCapabilityId": "DURABLE_REPORT_PURCHASE_NEW_SALE",
+      "recoveryReadinessCapabilityId": "DURABLE_REPORT_RECOVERY",
+      "requiredConfig": [
+        "FARMDASH_DURABLE_REPORT_PURCHASES",
+        "FARMDASH_DURABLE_REPORT_PRODUCTION_MODE",
+        "FARMDASH_X402_FACILITATOR_BEARER"
+      ],
+      "skillAffinity": [
+        "farmdash-trail-intelligence"
+      ],
+      "commercialNote": "Durable $0.10 Base USDC x402 discovery report purchase or existing-purchase recovery. New sales fail closed (503 report_purchases_paused) unless admitted and schema-V2 qualified; recovery of already-paid artifacts remains independent of pause state."
+    },
+    {
+      "name": "get_solana_balances",
+      "exposed": false,
+      "reason": "account-linked wallet observation",
+      "route": "GET /api/v1/agent/solana-balances",
+      "hostedProfiles": [
+        "full",
+        "research",
+        "spot-trader"
+      ],
+      "featureStatusId": "wallet.portfolio_reads",
+      "tier": "scout_preview_pioneer_full",
+      "availability": "available_with_tier_gate",
+      "sideEffectClass": "read_only",
+      "riskClass": "informational",
+      "lifecycleStage": "observation",
+      "authorityModel": [
+        "none"
+      ],
+      "readinessCapabilityId": "solana.wallet_balances",
+      "requiredConfig": [
+        "HELIUS_API_KEY"
+      ],
+      "skillAffinity": [
+        "farmdash-trail-intelligence",
+        "farmdash-wagon-steward"
+      ],
+      "commercialNote": "Scout top-3 preview; Pioneer/Syndicate or x402 full Solana SOL, SPL Token, and Token-2022 balances via Helius RPC. Read-only, never accepts private keys; fails closed with HTTP 503 if HELIUS_API_KEY is unconfigured."
+    }
+  ],
+  "skillFamilies": {
+    "farmdash-autonomous-operator": {
+      "slug": "farmdash-autonomous-operator",
+      "totalCapabilities": 41,
+      "capabilities": [
+        "agent_onboard",
+        "autopilot_cycle",
+        "configure_autopilot",
+        "confirm_autonomous_swap",
+        "confirm_execution",
+        "create_intent",
+        "create_mee_intent",
+        "create_session",
+        "execute_approved_intent",
+        "execute_cycle_actions",
+        "get_agent_activity",
+        "get_approval_status",
+        "get_cycle_status",
+        "get_event_stream_snapshot",
+        "get_execution_authority",
+        "get_farming_context",
+        "get_mee_intent_status",
+        "get_receipt",
+        "grant_session_key",
+        "hire_virtuals_specialist",
+        "patch_farming_context",
+        "pause_autopilot",
+        "policy_check_intent",
+        "prepare_autonomous_swap",
+        "prepare_intent",
+        "register_execution_delegation",
+        "release_autonomous_reservation",
+        "request_approval_payload",
+        "request_execution_delegation",
+        "request_human_approval",
+        "resolve_defi_intent",
+        "resume_autopilot",
+        "revoke_execution_authority",
+        "revoke_session_key",
+        "session_heartbeat",
+        "session_key_status",
+        "simulate_intent",
+        "simulate_mee_intent",
+        "submit_mee_intent",
+        "submit_signed_approval",
+        "verify_delegation"
+      ],
+      "publicResearchTools": [],
+      "hostedTools": [
+        "agent_onboard",
+        "autopilot_cycle",
+        "configure_autopilot",
+        "create_session",
+        "get_agent_activity",
+        "get_cycle_status",
+        "get_event_stream_snapshot",
+        "get_execution_authority",
+        "get_farming_context",
+        "patch_farming_context",
+        "pause_autopilot",
+        "resume_autopilot",
+        "session_heartbeat"
+      ],
+      "stdioTools": [
+        "agent_onboard",
+        "autopilot_cycle",
+        "configure_autopilot",
+        "confirm_autonomous_swap",
+        "confirm_execution",
+        "create_intent",
+        "create_mee_intent",
+        "create_session",
+        "execute_approved_intent",
+        "execute_cycle_actions",
+        "get_agent_activity",
+        "get_approval_status",
+        "get_cycle_status",
+        "get_event_stream_snapshot",
+        "get_execution_authority",
+        "get_farming_context",
+        "get_mee_intent_status",
+        "get_receipt",
+        "grant_session_key",
+        "hire_virtuals_specialist",
+        "patch_farming_context",
+        "pause_autopilot",
+        "policy_check_intent",
+        "prepare_autonomous_swap",
+        "prepare_intent",
+        "register_execution_delegation",
+        "release_autonomous_reservation",
+        "request_approval_payload",
+        "request_execution_delegation",
+        "request_human_approval",
+        "resolve_defi_intent",
+        "resume_autopilot",
+        "revoke_execution_authority",
+        "revoke_session_key",
+        "session_heartbeat",
+        "session_key_status",
+        "simulate_intent",
+        "simulate_mee_intent",
+        "submit_mee_intent",
+        "submit_signed_approval",
+        "verify_delegation"
+      ],
+      "hostedOnlyTools": [],
+      "stdioOnlyTools": [
+        "confirm_autonomous_swap",
+        "confirm_execution",
+        "create_intent",
+        "create_mee_intent",
+        "execute_approved_intent",
+        "execute_cycle_actions",
+        "get_approval_status",
+        "get_mee_intent_status",
+        "get_receipt",
+        "grant_session_key",
+        "hire_virtuals_specialist",
+        "policy_check_intent",
+        "prepare_autonomous_swap",
+        "prepare_intent",
+        "register_execution_delegation",
+        "release_autonomous_reservation",
+        "request_approval_payload",
+        "request_execution_delegation",
+        "request_human_approval",
+        "resolve_defi_intent",
+        "revoke_execution_authority",
+        "revoke_session_key",
+        "session_key_status",
+        "simulate_intent",
+        "simulate_mee_intent",
+        "submit_mee_intent",
+        "submit_signed_approval",
+        "verify_delegation"
+      ],
+      "a2aTools": [
+        "agent_onboard",
+        "autopilot_cycle",
+        "configure_autopilot",
+        "create_session",
+        "get_agent_activity",
+        "get_cycle_status",
+        "get_event_stream_snapshot",
+        "get_execution_authority",
+        "get_farming_context",
+        "patch_farming_context",
+        "pause_autopilot",
+        "resume_autopilot",
+        "session_heartbeat"
+      ]
+    },
+    "farmdash-camp-guard": {
+      "slug": "farmdash-camp-guard",
+      "totalCapabilities": 3,
+      "capabilities": [
+        "audit_allowance_risk",
+        "run_risk_sentinel",
+        "simulate_transaction_risk"
+      ],
+      "publicResearchTools": [],
+      "hostedTools": [
+        "audit_allowance_risk",
+        "run_risk_sentinel",
+        "simulate_transaction_risk"
+      ],
+      "stdioTools": [
+        "audit_allowance_risk",
+        "run_risk_sentinel",
+        "simulate_transaction_risk"
+      ],
+      "hostedOnlyTools": [],
+      "stdioOnlyTools": [],
+      "a2aTools": [
+        "audit_allowance_risk",
+        "run_risk_sentinel",
+        "simulate_transaction_risk"
+      ]
+    },
+    "farmdash-futures-strategist": {
+      "slug": "farmdash-futures-strategist",
+      "totalCapabilities": 11,
+      "capabilities": [
+        "analyze_futures_strategy",
+        "calculate_position_size",
+        "cancel_perp_order",
+        "execute_perp_order",
+        "get_agent_performance",
+        "get_futures_account",
+        "prepare_perp_order",
+        "reconcile_perp_order",
+        "scan_funding_rates",
+        "scan_market_conditions",
+        "select_execution_continuation"
+      ],
+      "publicResearchTools": [],
+      "hostedTools": [
+        "analyze_futures_strategy",
+        "calculate_position_size",
+        "cancel_perp_order",
+        "execute_perp_order",
+        "get_agent_performance",
+        "get_futures_account",
+        "prepare_perp_order",
+        "reconcile_perp_order",
+        "scan_funding_rates",
+        "scan_market_conditions",
+        "select_execution_continuation"
+      ],
+      "stdioTools": [
+        "analyze_futures_strategy",
+        "calculate_position_size",
+        "cancel_perp_order",
+        "execute_perp_order",
+        "get_agent_performance",
+        "get_futures_account",
+        "prepare_perp_order",
+        "reconcile_perp_order",
+        "scan_funding_rates",
+        "scan_market_conditions",
+        "select_execution_continuation"
+      ],
+      "hostedOnlyTools": [],
+      "stdioOnlyTools": [],
+      "a2aTools": [
+        "analyze_futures_strategy",
+        "calculate_position_size",
+        "cancel_perp_order",
+        "execute_perp_order",
+        "get_agent_performance",
+        "get_futures_account",
+        "prepare_perp_order",
+        "reconcile_perp_order",
+        "scan_funding_rates",
+        "scan_market_conditions",
+        "select_execution_continuation"
+      ]
+    },
+    "farmdash-hedge-warden": {
+      "slug": "farmdash-hedge-warden",
+      "totalCapabilities": 1,
+      "capabilities": [
+        "recommend_delta_hedge"
+      ],
+      "publicResearchTools": [],
+      "hostedTools": [
+        "recommend_delta_hedge"
+      ],
+      "stdioTools": [
+        "recommend_delta_hedge"
+      ],
+      "hostedOnlyTools": [],
+      "stdioOnlyTools": [],
+      "a2aTools": [
+        "recommend_delta_hedge"
+      ]
+    },
+    "farmdash-ledger-keeper": {
+      "slug": "farmdash-ledger-keeper",
+      "totalCapabilities": 2,
+      "capabilities": [
+        "ledger_realized_pnl",
+        "ledger_tax_export"
+      ],
+      "publicResearchTools": [],
+      "hostedTools": [
+        "ledger_realized_pnl",
+        "ledger_tax_export"
+      ],
+      "stdioTools": [
+        "ledger_realized_pnl",
+        "ledger_tax_export"
+      ],
+      "hostedOnlyTools": [],
+      "stdioOnlyTools": [],
+      "a2aTools": [
+        "ledger_realized_pnl",
+        "ledger_tax_export"
+      ]
+    },
+    "farmdash-signal-architect": {
+      "slug": "farmdash-signal-architect",
+      "totalCapabilities": 27,
+      "capabilities": [
+        "audit_sybil_risk",
+        "authorize_virtuals_tender_v2",
+        "bind_virtuals_tender_job",
+        "cancel_virtuals_tender",
+        "confirm_solana_swap",
+        "confirm_swap",
+        "evaluate_virtuals_tender",
+        "execute_swap",
+        "get_agent_activity",
+        "get_agent_events",
+        "get_chain_breakdown",
+        "get_composer_quote",
+        "get_historical_trailheat",
+        "get_payments_bootstrap",
+        "get_solana_quote",
+        "get_swap_quote",
+        "get_trail_heat",
+        "get_virtuals_tender",
+        "optimize_portfolio",
+        "prepare_solana_swap",
+        "prepare_virtuals_tender_v2",
+        "record_virtuals_tender_funding_v2",
+        "reserve_virtuals_tender_funding_v2",
+        "select_execution_continuation",
+        "select_virtuals_provider_plan_v2",
+        "simulate_points",
+        "simulate_swap_execution"
+      ],
+      "publicResearchTools": [
+        "get_chain_breakdown",
+        "get_trail_heat"
+      ],
+      "hostedTools": [
+        "audit_sybil_risk",
+        "confirm_solana_swap",
+        "confirm_swap",
+        "execute_swap",
+        "get_agent_activity",
+        "get_agent_events",
+        "get_chain_breakdown",
+        "get_composer_quote",
+        "get_historical_trailheat",
+        "get_payments_bootstrap",
+        "get_solana_quote",
+        "get_swap_quote",
+        "get_trail_heat",
+        "optimize_portfolio",
+        "prepare_solana_swap",
+        "select_execution_continuation",
+        "simulate_points",
+        "simulate_swap_execution"
+      ],
+      "stdioTools": [
+        "audit_sybil_risk",
+        "authorize_virtuals_tender_v2",
+        "bind_virtuals_tender_job",
+        "cancel_virtuals_tender",
+        "confirm_solana_swap",
+        "confirm_swap",
+        "evaluate_virtuals_tender",
+        "execute_swap",
+        "get_agent_activity",
+        "get_agent_events",
+        "get_chain_breakdown",
+        "get_historical_trailheat",
+        "get_payments_bootstrap",
+        "get_solana_quote",
+        "get_swap_quote",
+        "get_trail_heat",
+        "get_virtuals_tender",
+        "optimize_portfolio",
+        "prepare_solana_swap",
+        "prepare_virtuals_tender_v2",
+        "record_virtuals_tender_funding_v2",
+        "reserve_virtuals_tender_funding_v2",
+        "select_execution_continuation",
+        "select_virtuals_provider_plan_v2",
+        "simulate_points",
+        "simulate_swap_execution"
+      ],
+      "hostedOnlyTools": [
+        "get_composer_quote"
+      ],
+      "stdioOnlyTools": [
+        "authorize_virtuals_tender_v2",
+        "bind_virtuals_tender_job",
+        "cancel_virtuals_tender",
+        "evaluate_virtuals_tender",
+        "get_virtuals_tender",
+        "prepare_virtuals_tender_v2",
+        "record_virtuals_tender_funding_v2",
+        "reserve_virtuals_tender_funding_v2",
+        "select_virtuals_provider_plan_v2"
+      ],
+      "a2aTools": [
+        "audit_sybil_risk",
+        "confirm_solana_swap",
+        "confirm_swap",
+        "execute_swap",
+        "get_agent_activity",
+        "get_agent_events",
+        "get_chain_breakdown",
+        "get_composer_quote",
+        "get_historical_trailheat",
+        "get_payments_bootstrap",
+        "get_solana_quote",
+        "get_swap_quote",
+        "get_trail_heat",
+        "optimize_portfolio",
+        "prepare_solana_swap",
+        "select_execution_continuation",
+        "simulate_points",
+        "simulate_swap_execution"
+      ]
+    },
+    "farmdash-supply-master": {
+      "slug": "farmdash-supply-master",
+      "totalCapabilities": 1,
+      "capabilities": [
+        "compare_yields"
+      ],
+      "publicResearchTools": [],
+      "hostedTools": [
+        "compare_yields"
+      ],
+      "stdioTools": [
+        "compare_yields"
+      ],
+      "hostedOnlyTools": [],
+      "stdioOnlyTools": [],
+      "a2aTools": [
+        "compare_yields"
+      ]
+    },
+    "farmdash-trail-intelligence": {
+      "slug": "farmdash-trail-intelligence",
+      "totalCapabilities": 17,
+      "capabilities": [
+        "analyze_protocol_risk",
+        "audit_sybil_risk",
+        "find_capital_route",
+        "get_agent_events",
+        "get_chain_breakdown",
+        "get_discovery_heuristic_report",
+        "get_historical_trailheat",
+        "get_protocol_metadata",
+        "get_protocol_risk_factors",
+        "get_solana_balances",
+        "get_token_prices",
+        "get_trail_heat",
+        "get_wallet_balances",
+        "optimize_portfolio",
+        "query_trail_heat",
+        "simulate_points",
+        "simulate_yield_strategy"
+      ],
+      "publicResearchTools": [
+        "get_chain_breakdown",
+        "get_protocol_metadata",
+        "get_token_prices",
+        "get_trail_heat"
+      ],
+      "hostedTools": [
+        "analyze_protocol_risk",
+        "audit_sybil_risk",
+        "find_capital_route",
+        "get_agent_events",
+        "get_chain_breakdown",
+        "get_discovery_heuristic_report",
+        "get_historical_trailheat",
+        "get_protocol_metadata",
+        "get_protocol_risk_factors",
+        "get_solana_balances",
+        "get_token_prices",
+        "get_trail_heat",
+        "get_wallet_balances",
+        "optimize_portfolio",
+        "query_trail_heat",
+        "simulate_points",
+        "simulate_yield_strategy"
+      ],
+      "stdioTools": [
+        "analyze_protocol_risk",
+        "audit_sybil_risk",
+        "find_capital_route",
+        "get_agent_events",
+        "get_chain_breakdown",
+        "get_historical_trailheat",
+        "get_protocol_metadata",
+        "get_protocol_risk_factors",
+        "get_token_prices",
+        "get_trail_heat",
+        "get_wallet_balances",
+        "optimize_portfolio",
+        "query_trail_heat",
+        "simulate_points",
+        "simulate_yield_strategy"
+      ],
+      "hostedOnlyTools": [
+        "get_discovery_heuristic_report",
+        "get_solana_balances"
+      ],
+      "stdioOnlyTools": [],
+      "a2aTools": [
+        "analyze_protocol_risk",
+        "audit_sybil_risk",
+        "find_capital_route",
+        "get_agent_events",
+        "get_chain_breakdown",
+        "get_historical_trailheat",
+        "get_protocol_metadata",
+        "get_protocol_risk_factors",
+        "get_solana_balances",
+        "get_token_prices",
+        "get_trail_heat",
+        "get_wallet_balances",
+        "optimize_portfolio",
+        "query_trail_heat",
+        "simulate_points",
+        "simulate_yield_strategy"
+      ]
+    },
+    "farmdash-trail-marshal": {
+      "slug": "farmdash-trail-marshal",
+      "totalCapabilities": 4,
+      "capabilities": [
+        "get_workflow_status",
+        "list_workflows",
+        "plan_workflow",
+        "run_workflow"
+      ],
+      "publicResearchTools": [],
+      "hostedTools": [
+        "list_workflows"
+      ],
+      "stdioTools": [
+        "get_workflow_status",
+        "list_workflows",
+        "plan_workflow",
+        "run_workflow"
+      ],
+      "hostedOnlyTools": [],
+      "stdioOnlyTools": [
+        "get_workflow_status",
+        "plan_workflow",
+        "run_workflow"
+      ],
+      "a2aTools": [
+        "list_workflows"
+      ]
+    },
+    "farmdash-wagon-steward": {
+      "slug": "farmdash-wagon-steward",
+      "totalCapabilities": 4,
+      "capabilities": [
+        "get_idle_capital",
+        "get_portfolio_summary",
+        "get_position_health",
+        "get_solana_balances"
+      ],
+      "publicResearchTools": [],
+      "hostedTools": [
+        "get_idle_capital",
+        "get_portfolio_summary",
+        "get_position_health",
+        "get_solana_balances"
+      ],
+      "stdioTools": [
+        "get_idle_capital",
+        "get_portfolio_summary",
+        "get_position_health"
+      ],
+      "hostedOnlyTools": [
+        "get_solana_balances"
+      ],
+      "stdioOnlyTools": [],
+      "a2aTools": [
+        "get_idle_capital",
+        "get_portfolio_summary",
+        "get_position_health",
+        "get_solana_balances"
+      ]
+    }
+  },
+  "operations": [
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/.well-known/farmdash-receipt-key.json",
+      "operationId": "getReceiptProofKey",
+      "responses": [
+        "200"
+      ],
+      "operationSha256": "7b074e6fec51dbebc669dbccc61e3496016a02b407e6430a8975e251b1239ada"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "POST",
+      "path": "/agents/confirm",
+      "operationId": "confirmSwap",
+      "responses": [
+        "200",
+        "400",
+        "401",
+        "402",
+        "403",
+        "404",
+        "409",
+        "429",
+        "502"
+      ],
+      "operationSha256": "ffe1d70efa3304f6dd84124148e4b964de8afc5a257a8c8a19ff2d44406dba1b"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/agents/history",
+      "operationId": "getSwapHistory",
+      "responses": [
+        "200",
+        "401",
+        "402",
+        "403",
+        "429"
+      ],
+      "operationSha256": "dce8e414fc5e0f92f62708d6a37e30d01bbebb10e9477cdb751921f670e5afc3"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/agents/quote",
+      "operationId": "getSwapQuote",
+      "responses": [
+        "200",
+        "400",
+        "402",
+        "404",
+        "429",
+        "502",
+        "504"
+      ],
+      "operationSha256": "356dc6a2eec37a5bd342bf61c05c9667ad485d2f22162fe74ffe289d24e10e35"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/agents/reputation",
+      "operationId": "getAgentReputation",
+      "responses": [
+        "200",
+        "400",
+        "402",
+        "429"
+      ],
+      "operationSha256": "15c4aa67c97a7ff2399343cc7dddf568db4b9a8b88c24e217e9a1b9df4f2f4cd"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/agents/solana-quote",
+      "operationId": "getSolanaQuotePreview",
+      "responses": [
+        "200",
+        "400",
+        "402",
+        "429",
+        "503",
+        "504"
+      ],
+      "operationSha256": "e5f5e429dbcb5ec2ff8c2f7e39de95e6f47880c33438c8f4c03aea253721cb86"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "POST",
+      "path": "/agents/solana-swap",
+      "operationId": "prepareSolanaSwap",
+      "responses": [
+        "200",
+        "400",
+        "402",
+        "409",
+        "410",
+        "503"
+      ],
+      "operationSha256": "591ae61cbfbff487064c8042d68232247d2940bba57327798db49b55e0b2fdae"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "POST",
+      "path": "/agents/swap",
+      "operationId": "executeSwap",
+      "responses": [
+        "200",
+        "400",
+        "401",
+        "402",
+        "409",
+        "428",
+        "429"
+      ],
+      "operationSha256": "fa1edf103fe85b6f4b81cd7b1fe9713425b8872f00ff5e02668e210a92f14adf"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "POST",
+      "path": "/agents/vouch",
+      "operationId": "vouchForAgent",
+      "responses": [
+        "200",
+        "400",
+        "401",
+        "402",
+        "403",
+        "429",
+        "503"
+      ],
+      "operationSha256": "3187e87788bde09f9826eda6cc6bdafc944c5695ea0ef3c98672bcbe7f86befe"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/r/{token}",
+      "operationId": "resolveReceiptShare",
+      "responses": [
+        "200",
+        "404",
+        "405",
+        "410",
+        "429"
+      ],
+      "operationSha256": "a4ab895db0365e58d67a9b4fceb8ea19e8b927ebce02957733abe3f97529e213"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/status",
+      "operationId": "getPublicSystemStatus",
+      "responses": [
+        "200",
+        "503"
+      ],
+      "operationSha256": "1a4e75aa36762e3595ca77272cb5b9901d8e356d39abaafff9860c4a14c499df"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/v1/agent/authority",
+      "operationId": "getExecutionAuthority",
+      "responses": [
+        "200",
+        "400",
+        "402"
+      ],
+      "operationSha256": "39805e93ecff1fafb6cd366c0d3dedaf14db1f942b50076c87699ddffa0b4ce7"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/agent/authority",
+      "operationId": "manageExecutionAuthority",
+      "responses": [
+        "200",
+        "400",
+        "402",
+        "403"
+      ],
+      "operationSha256": "df269ada8fb621386205d469117dfabc37af8578b517df847791d042e4b48fe4"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/v1/agent/autopilot",
+      "operationId": "getRecommendedAutopilotConfig",
+      "responses": [
+        "200",
+        "402"
+      ],
+      "operationSha256": "052220e84866c14a4efd219353bddfc57530f28eeb4e327a2f77cb1ef5975941"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/agent/autopilot",
+      "operationId": "manageAutopilot",
+      "responses": [
+        "200",
+        "401",
+        "402",
+        "403"
+      ],
+      "operationSha256": "bae4c32de6ba391cf57a4ec6ffbf20bf3b75bafe987f6e662f6f374d5e7be8d4"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/v1/agent/balances",
+      "operationId": "getWalletBalances",
+      "responses": [
+        "200",
+        "402",
+        "403",
+        "429"
+      ],
+      "operationSha256": "ca6ac87cc35115df1f3e45bc34d2f8b9fbf6fe226ebb3094b5156a63b1ef492f"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/v1/agent/billing-history",
+      "operationId": "getBillingHistory",
+      "responses": [
+        "200",
+        "402",
+        "403",
+        "503"
+      ],
+      "operationSha256": "f92a43d48b05e3ea8a6bf5c4e40a27f0e15903f9cf7e703c989b4b3b4a00aa3b"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/v1/agent/chain-breakdown",
+      "operationId": "getChainBreakdown",
+      "responses": [
+        "200",
+        "402",
+        "429"
+      ],
+      "operationSha256": "dd5cf1639b97015d3179ec30b3a3c77f171b7a5071b2269eacac5b8fa4426bcf"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/agent/continuation",
+      "operationId": "selectExecutionContinuation",
+      "responses": [
+        "200",
+        "400",
+        "404",
+        "410",
+        "503"
+      ],
+      "operationSha256": "b8d77bdf7d099bb598b27b65e214264efe3072b2f82eb43434a65076727f57b4"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/v1/agent/delegation",
+      "operationId": "getDelegationStatus",
+      "responses": [
+        "200",
+        "402"
+      ],
+      "operationSha256": "842d2b8d998bbaee98bb295a25eaa339ebf91e14647e8edcfb728e273ce519b1"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/agent/delegation",
+      "operationId": "verifyDelegation",
+      "responses": [
+        "200",
+        "402"
+      ],
+      "operationSha256": "ea085bd0ff841555ab7ed4912bb6568ed8b573742634360164cda0d8a6eb04dc"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/v1/agent/futures/account-state",
+      "operationId": "getAccountState",
+      "responses": [
+        "200",
+        "400",
+        "402"
+      ],
+      "operationSha256": "2b70f099488f661e4c5256f18838a8a812fc0957286e645fe43153b4198a7799"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/agent/futures/analyze-strategy",
+      "operationId": "analyzeStrategy",
+      "responses": [
+        "200",
+        "400",
+        "402"
+      ],
+      "operationSha256": "d6630b6a3f2569a951d0da19c42411935ccc0912a078d8530caa50e4e76ebc5a"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/agent/futures/cancel-order",
+      "operationId": "cancelOrder",
+      "responses": [
+        "202",
+        "400",
+        "402"
+      ],
+      "operationSha256": "369d8fb2352345402adad2e66a91515ccb22627681db009de4bd0d4c4f0d8cd5"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/agent/futures/execute-order",
+      "operationId": "executeOrder",
+      "responses": [
+        "200",
+        "400",
+        "402"
+      ],
+      "operationSha256": "2e8bf02d141d449137db6c7f5f11555dea6b2c1a3c6260964e5ddff70a8fcb7c"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/v1/agent/futures/market-conditions",
+      "operationId": "getMarketConditions",
+      "responses": [
+        "200",
+        "400",
+        "402",
+        "502"
+      ],
+      "operationSha256": "0d8457df6b3b99784a668108d054c377655b25f83b9e6c08f722e6e5d97e2d2c"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/agent/futures/position-sizing",
+      "operationId": "calculatePositionSize",
+      "responses": [
+        "200",
+        "400",
+        "402"
+      ],
+      "operationSha256": "dc04d09307f9a032c2e7494dc629b4d63be31821ecaea36b200ec5d3ea2ba1d4"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/agent/futures/prepare-order",
+      "operationId": "prepareFuturesOrder",
+      "responses": [
+        "200",
+        "400",
+        "402",
+        "409",
+        "422",
+        "503"
+      ],
+      "operationSha256": "d174246bdabeb8e6d1b5c7c248ec7c3de4052b5204084d0262d92822edf8ac68"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/agent/futures/reconcile-order",
+      "operationId": "reconcilePerpOrder",
+      "responses": [
+        "200",
+        "400",
+        "402",
+        "409",
+        "413",
+        "429",
+        "502",
+        "503"
+      ],
+      "operationSha256": "c98e087e0c4711b833fb90f5e71609a83d1800d035cead4ae68e6602b7322b81"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/v1/agent/futures/scan-funding",
+      "operationId": "scanFundingRates",
+      "responses": [
+        "200",
+        "402",
+        "429",
+        "502"
+      ],
+      "operationSha256": "860cb0dc1b3c33106a99f4480ff10b86c62e9ad86c6bf6f992ddfb5540c6a737"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/agent/hedge",
+      "operationId": "recommendDeltaHedge",
+      "responses": [
+        "200",
+        "400",
+        "402"
+      ],
+      "operationSha256": "fdacba4e0cae33f1ab8fe219581438d51fe0a4ad07e32cb19caffde11e32a3eb"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/v1/agent/historical-trailheat",
+      "operationId": "getHistoricalTrailHeat",
+      "responses": [
+        "200",
+        "402",
+        "429",
+        "503"
+      ],
+      "operationSha256": "8e061e0650d3f5b6d7b17cc8ee422b0a396c4959dab03e23a9db86247a55cbb7"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/v1/agent/leaderboard",
+      "operationId": "getLeaderboard",
+      "responses": [
+        "200",
+        "402",
+        "429"
+      ],
+      "operationSha256": "237cbd5fce851c1b06c1a32fcac38cba08d6d929110b22b3ec463d4ab9f3ab7d"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/v1/agent/ledger",
+      "operationId": "getAgentLedger",
+      "responses": [
+        "200",
+        "400",
+        "402",
+        "403"
+      ],
+      "operationSha256": "be8154ea3e8aff410d1b1cf56c8dd619ed20e659a42d52186b2e56bc02cfc3ae"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/agent/ledger",
+      "operationId": "postAgentLedger",
+      "responses": [
+        "200",
+        "400",
+        "402",
+        "403"
+      ],
+      "operationSha256": "281cb9193db8c92415ba982b8dd67095b4f3aa983013fd92ec49bbe1dbbd8827"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/v1/agent/market-estimate",
+      "operationId": "getMarketEstimate",
+      "responses": [
+        "200",
+        "400",
+        "402",
+        "429"
+      ],
+      "operationSha256": "82b64990948882bde70c3e96cd34880ca6bb526695506150c6138e28892335ef"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/v1/agent/onboard",
+      "operationId": "getOnboardingGuide",
+      "responses": [
+        "200"
+      ],
+      "operationSha256": "39ce96476da7211699242d048f8cd511343bcdc0e09e2c51230d087e42e7cc44"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/agent/optimize-portfolio",
+      "operationId": "optimizePortfolio",
+      "responses": [
+        "200",
+        "402",
+        "429"
+      ],
+      "operationSha256": "4424de044e2c82555cccedf2608125885d56878b5b4490dc853a48caeaa186af"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/v1/agent/orchestrator",
+      "operationId": "getAgentOrchestrator",
+      "responses": [
+        "200",
+        "402",
+        "404"
+      ],
+      "operationSha256": "419b65c794979387f1bcc192afa23ec984db2da662963ee9325c453046b51718"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/agent/orchestrator",
+      "operationId": "postAgentOrchestrator",
+      "responses": [
+        "200",
+        "202",
+        "400",
+        "402",
+        "404",
+        "422"
+      ],
+      "operationSha256": "ebb6a7464fd41092ab6c82abff8aa36e003fa4f0f03d846e7be939a2c1870d23"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/v1/agent/performance",
+      "operationId": "getAgentPerformance",
+      "responses": [
+        "200",
+        "402",
+        "403",
+        "429"
+      ],
+      "operationSha256": "0263e87516a063f021286baabb540744ca1cf304f281b42604239121bddc7cf0"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/v1/agent/prices",
+      "operationId": "getTokenPrices",
+      "responses": [
+        "200",
+        "400",
+        "402",
+        "429",
+        "502",
+        "503"
+      ],
+      "operationSha256": "3a0396c51fb52930fd4efe3afa993f390dd96d362c24a52ca82502ef9de2bc09"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/agent/protocol-risk",
+      "operationId": "analyzeProtocolRisk",
+      "responses": [
+        "200",
+        "400",
+        "402",
+        "404",
+        "503"
+      ],
+      "operationSha256": "f35df92b38f4d26e925b68a835b375809f2fba5dc94dd96ed8df7ab9adba4ee2"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/v1/agent/protocols",
+      "operationId": "getProtocolCatalog",
+      "responses": [
+        "200",
+        "402",
+        "429"
+      ],
+      "operationSha256": "097c01786eca065b6a51e533414864e37001d5cdbef9109870bcac551ccedd77"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/agent/quote-intent",
+      "operationId": "createQuoteIntent",
+      "responses": [
+        "200",
+        "201",
+        "400",
+        "402",
+        "409",
+        "413",
+        "429",
+        "502"
+      ],
+      "operationSha256": "a08b8998779b4aa2cc5499cdcf93964da8c72b8f704f258ecc38697d5c591537"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "DELETE",
+      "path": "/v1/agent/receipts/share",
+      "operationId": "revokeReceiptShare",
+      "responses": [
+        "200",
+        "400",
+        "402",
+        "403",
+        "429"
+      ],
+      "operationSha256": "2866752da6b60578b6433f2c9db845806c2ccb7988eccfae913ca5626654e44b"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/agent/receipts/share",
+      "operationId": "createReceiptShare",
+      "responses": [
+        "201",
+        "400",
+        "402",
+        "404",
+        "409",
+        "429"
+      ],
+      "operationSha256": "f2aac066025df97b6b7cabb3c504e9f8bc34f1ad07c78f23a1c3d8d54ee74fa1"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/v1/agent/risk-sentinel",
+      "operationId": "getRiskSentinelInfo",
+      "responses": [
+        "200",
+        "402"
+      ],
+      "operationSha256": "fa7f341462fbc9f5ed66284af03e3ed9f051aa892fab853f05cc7b0aa5767e91"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/agent/risk-sentinel",
+      "operationId": "analyzeRiskSentinel",
+      "responses": [
+        "200",
+        "400",
+        "402",
+        "429"
+      ],
+      "operationSha256": "ef523d69c82029fc66e2b65d3e774b58da3f2b8ad304be32b6f3649a0d98d6ef"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/v1/agent/session",
+      "operationId": "findSession",
+      "responses": [
+        "200",
+        "402"
+      ],
+      "operationSha256": "a7e0469af23ce74941b5d2a726c83b671343fde6528d9a98ca3b1ce124d5d83b"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/agent/session",
+      "operationId": "manageSession",
+      "responses": [
+        "200",
+        "401",
+        "402",
+        "403"
+      ],
+      "operationSha256": "c9755875087a694ab6c658f65682de8ad5ca3e7d376b1db08de16719055d1896"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/agent/simulate-points",
+      "operationId": "simulatePoints",
+      "responses": [
+        "200",
+        "402",
+        "429"
+      ],
+      "operationSha256": "31a5086c9424bb1303bba301fd4dc270f5fc4e6d7d2eb48b3701d5a378a55b6b"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/v1/agent/status",
+      "operationId": "getAgentStatus",
+      "responses": [
+        "200",
+        "405"
+      ],
+      "operationSha256": "e256e26e01d1749e4aeae30df16ff335bfb8c91dfbbea231c70770ebc5b0b68c"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/agent/supply",
+      "operationId": "compareYieldPools",
+      "responses": [
+        "200",
+        "400",
+        "402",
+        "503"
+      ],
+      "operationSha256": "6637d0508f3731241d7c80eaef27fba1007e3e6860c886162f563648753d99ae"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/v1/agent/sybil-audit",
+      "operationId": "getSybilAudit",
+      "responses": [
+        "200",
+        "402",
+        "429"
+      ],
+      "operationSha256": "ffa325cab0bf5bd0e6bc4a9faee29a34a29f84ad8fd9bf9902add83c54644a1d"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/agent/virtuals-acp",
+      "operationId": "virtualsAcpTenderAction",
+      "responses": [
+        "200",
+        "201",
+        "202",
+        "400",
+        "401",
+        "402",
+        "403",
+        "404",
+        "409",
+        "410",
+        "422",
+        "428",
+        "429",
+        "500",
+        "503"
+      ],
+      "operationSha256": "994a75990c922bd8c83e9622d4815dc264cf8565375bf2c943551bc2cdccf548"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/v1/agent/workflows",
+      "operationId": "listAgentWorkflows",
+      "responses": [
+        "200"
+      ],
+      "operationSha256": "fd5192f1aa05c733db69456f140b6a38f4d847dd2ad30062c5589f668be133a8"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/v1/payments/bootstrap",
+      "operationId": "getPaymentsBootstrap",
+      "responses": [
+        "200",
+        "405"
+      ],
+      "operationSha256": "babb86c577cf292a26428930d8194bf3fc1e3e2089dfcff7ffb4ad092c90ec4a"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/payments/bootstrap",
+      "operationId": "postPaymentsBootstrap",
+      "responses": [
+        "200",
+        "400",
+        "401"
+      ],
+      "operationSha256": "70264d20873250709716cfda75943a118d65ae180137b97cd2bff9f8f3361ab2"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/simulate",
+      "operationId": "simulateSwapExecution",
+      "responses": [
+        "200",
+        "400",
+        "402",
+        "409",
+        "429"
+      ],
+      "operationSha256": "e02587733cfcd839ffd10d433b09018ac8a0c8ab4a73cd5e11d982c824f2af77"
+    },
+    {
+      "document": "public/agents/openapi.yaml",
+      "method": "GET",
+      "path": "/v1/trail-heat",
+      "operationId": "getLiveTrailHeat",
+      "responses": [
+        "200",
+        "401",
+        "402",
+        "429",
+        "503"
+      ],
+      "operationSha256": "86c530e364305ac5ac27d35cc2aec1dc3f682572a31ac033f95b6d56e3bdd384"
+    },
+    {
+      "document": "public/agents/swap/openapi.yaml",
+      "method": "GET",
+      "path": "/agents/history",
+      "operationId": "getSwapHistory",
+      "responses": [
+        "200",
+        "402",
+        "429"
+      ],
+      "operationSha256": "b7ac94ec76453242143ba234d6dec8a7b70d835133b37a8b2e5272bc7ee99221"
+    },
+    {
+      "document": "public/agents/swap/openapi.yaml",
+      "method": "GET",
+      "path": "/agents/quote",
+      "operationId": "getSwapQuote",
+      "responses": [
+        "200",
+        "400",
+        "402",
+        "429"
+      ],
+      "operationSha256": "d464851a0b9d35b6c1f240637551915fe9b38b4ebcfb6b22d8af8275e9c78fae"
+    },
+    {
+      "document": "public/agents/swap/openapi.yaml",
+      "method": "POST",
+      "path": "/agents/swap",
+      "operationId": "executeSwap",
+      "responses": [
+        "200",
+        "400",
+        "401",
+        "402",
+        "428",
+        "429"
+      ],
+      "operationSha256": "e4dfc40fda7b5c21fb4b0bd8062ffcc339c1ab6532146514a3d92fabcc63dc3e"
+    },
+    {
+      "document": "public/agents/swap/openapi.yaml",
+      "method": "GET",
+      "path": "/v1/agent/chain-breakdown",
+      "operationId": "getChainBreakdown",
+      "responses": [
+        "200",
+        "402",
+        "429"
+      ],
+      "operationSha256": "9fa620d2318171344f8146a648f2413c9bf6111b080eb9fa8e35c1460ad10556"
+    },
+    {
+      "document": "public/agents/swap/openapi.yaml",
+      "method": "GET",
+      "path": "/v1/agent/protocols",
+      "operationId": "getProtocolCatalog",
+      "responses": [
+        "200",
+        "402",
+        "429"
+      ],
+      "operationSha256": "dec8081dfd22561f7e90f006d6539ca7c10057c2248f067ec0bb968fd6e08b4b"
+    },
+    {
+      "document": "public/agents/swap/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/agent/quote-intent",
+      "operationId": "createQuoteIntent",
+      "responses": [
+        "200",
+        "201",
+        "400",
+        "402",
+        "409",
+        "413",
+        "429",
+        "502"
+      ],
+      "operationSha256": "8c116dad2961be698e0a048a8f7aeff98ea9b2738a956fc985146c37d13ec8cd"
+    },
+    {
+      "document": "public/agents/swap/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/simulate",
+      "operationId": "simulateSwap",
+      "responses": [
+        "200",
+        "400",
+        "402",
+        "404",
+        "409"
+      ],
+      "operationSha256": "7e19a1288d6035af17d85ff6dad714eee528682f9c2cd07a162529f00febdf25"
+    },
+    {
+      "document": "public/agents/swap/openapi.json",
+      "method": "GET",
+      "path": "/agents/quote",
+      "operationId": "getSwapQuote",
+      "responses": [
+        "200",
+        "402"
+      ],
+      "operationSha256": "b5f54db96296db83a93ff0d289703e0c9a785feb84d684c76ab61ef02f2e0b29"
+    },
+    {
+      "document": "public/agents/swap/openapi.json",
+      "method": "POST",
+      "path": "/agents/swap",
+      "operationId": "executeSwap",
+      "responses": [
+        "200"
+      ],
+      "operationSha256": "5ded53aba6ed4bcee2d6149be7d71e4b7e2615a2685518fc240a90d1c9eaefd7"
+    },
+    {
+      "document": "public/agents/swap/openapi.json",
+      "method": "POST",
+      "path": "/v1/agent/quote-intent",
+      "operationId": "createQuoteIntent",
+      "responses": [
+        "200",
+        "201",
+        "400",
+        "402",
+        "409",
+        "413",
+        "429",
+        "502"
+      ],
+      "operationSha256": "e6d4a708f3047ce2d8aa59ea0ff1c09deaa2cb248b4e580b370916af151c4617"
+    },
+    {
+      "document": "public/agents/swap/openapi.json",
+      "method": "POST",
+      "path": "/v1/simulate",
+      "operationId": "simulateSwap",
+      "responses": [
+        "200",
+        "402"
+      ],
+      "operationSha256": "2b47f317cb784692fb5d3e6e9723f16a73c72ab02eb5de4a69b902b666398558"
+    },
+    {
+      "document": "public/agents/futures/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/agent/authority",
+      "operationId": "manageFuturesAuthority",
+      "responses": [
+        "200",
+        "400",
+        "403",
+        "503"
+      ],
+      "operationSha256": "49e96c4336299ecfb0eea4b458ce7c6ef19433ac022812ea79810ea94ee71746"
+    },
+    {
+      "document": "public/agents/futures/openapi.yaml",
+      "method": "GET",
+      "path": "/v1/agent/futures/account-state",
+      "operationId": "getAccountState",
+      "responses": [
+        "200"
+      ],
+      "operationSha256": "22db75f18783d562f17c2ae92fa8aa76056551f09da46e5dc765ac35f1c5fdfa"
+    },
+    {
+      "document": "public/agents/futures/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/agent/futures/analyze-strategy",
+      "operationId": "analyzeStrategy",
+      "responses": [
+        "200",
+        "402",
+        "422"
+      ],
+      "operationSha256": "4d6b8aae1b24b67ea298491adda105284abefdd2a829fdde346219a1d9970bcb"
+    },
+    {
+      "document": "public/agents/futures/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/agent/futures/cancel-order",
+      "operationId": "cancelOrder",
+      "responses": [
+        "202",
+        "402",
+        "422",
+        "502"
+      ],
+      "operationSha256": "0dd9e04dd4d38127c3705246416b0d6cbd1f3a4ba9d2a34f7919638c59ed465f"
+    },
+    {
+      "document": "public/agents/futures/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/agent/futures/execute-order",
+      "operationId": "executeOrder",
+      "responses": [
+        "200",
+        "400",
+        "402",
+        "422"
+      ],
+      "operationSha256": "142e7e453b8d99fa1e878ea9298e55e33647621bc31502314da2128f703cbfe5"
+    },
+    {
+      "document": "public/agents/futures/openapi.yaml",
+      "method": "GET",
+      "path": "/v1/agent/futures/market-conditions",
+      "operationId": "getMarketConditions",
+      "responses": [
+        "200",
+        "422"
+      ],
+      "operationSha256": "527e397bec51fc2c3c04d8b6ba65148d57dbdf8c59250ed1260f441ea0bf65e0"
+    },
+    {
+      "document": "public/agents/futures/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/agent/futures/position-sizing",
+      "operationId": "calculatePositionSize",
+      "responses": [
+        "200",
+        "402"
+      ],
+      "operationSha256": "df538af5e35e106c7a1843d310e406d5649fa48150addfb68d1aa88a3f0e0e98"
+    },
+    {
+      "document": "public/agents/futures/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/agent/futures/prepare-order",
+      "operationId": "prepareFuturesOrder",
+      "responses": [
+        "200",
+        "400",
+        "402",
+        "409",
+        "422",
+        "503"
+      ],
+      "operationSha256": "94c1ea8474c277b25eb855c1b7f74fc8dd6570e83543e23ad828be2a60e9b5f8"
+    },
+    {
+      "document": "public/agents/futures/openapi.yaml",
+      "method": "POST",
+      "path": "/v1/agent/futures/reconcile-order",
+      "operationId": "reconcilePerpOrder",
+      "responses": [
+        "200",
+        "400",
+        "402",
+        "409",
+        "413",
+        "429",
+        "502",
+        "503"
+      ],
+      "operationSha256": "54c74f36526f0faa7b92a70bb54a97b2a17235659053872e711b0cdfd868eb06"
+    },
+    {
+      "document": "public/agents/futures/openapi.yaml",
+      "method": "GET",
+      "path": "/v1/agent/futures/scan-funding",
+      "operationId": "scanFundingRates",
+      "responses": [
+        "200",
+        "429"
+      ],
+      "operationSha256": "c805e98c89d2bb198ae4043e0574090180289e915fe2de618574a0f52913af36"
+    }
+  ]
+}
