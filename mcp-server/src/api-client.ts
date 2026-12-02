@@ -16,25 +16,46 @@ export class McpApiError extends Error {
 
 export function errorPayload(err: unknown, requestIdFactory: () => string = randomUUID) {
   if (err instanceof McpApiError) {
+    const body = err.details && typeof err.details === 'object' && !Array.isArray(err.details)
+      ? err.details as Record<string, unknown>
+      : {};
+    const stopRetrying = body.instruction === 'STOP_RETRYING' || body.retry_same_request === false;
     const payload: Record<string, unknown> = {
       ok: false,
       error: err.code,
       code: err.code,
       message: err.message,
       status: err.status,
-      retryable: err.retryable,
+      retryable: stopRetrying ? false : err.retryable,
       request_id: err.requestId ?? requestIdFactory(),
       details: err.details,
     };
-    const body = err.details && typeof err.details === 'object' && !Array.isArray(err.details)
-      ? err.details as Record<string, unknown>
-      : {};
+    for (const field of ['category', 'next_action', 'instruction', 'retry_same_request', 'retry_after_seconds', 'reset_epoch_seconds', 'reset_at']) {
+      if (body[field] !== undefined) payload[field] = body[field];
+    }
     // Commercial challenges: surface the fields an agent acts on at the money
     // boundary instead of making it dig through details. Only fields the served
     // body actually carries are surfaced — never invented (the OpenAPI spec
     // example and the live body differ; the served shape is the source).
     if (err.status === 402) {
-      for (const field of ['payment_options', 'entitlement_version', 'feature_entitlements', 'next_action', 'quota', 'rate_limit', 'upgrade_url', 'api_key_url', 'instruction', 'retry_same_request']) {
+      for (const field of [
+        'payment_options',
+        'commercial_options',
+        'x402',
+        'scout_bonus',
+        'subscription_upgrade',
+        'agent_actions',
+        'commercial_continuation',
+        'entitlement_version',
+        'feature_entitlements',
+        'next_action',
+        'quota',
+        'rate_limit',
+        'upgrade_url',
+        'api_key_url',
+        'instruction',
+        'retry_same_request',
+      ]) {
         if (body[field] !== undefined) payload[field] = body[field];
       }
     }
@@ -44,9 +65,15 @@ export function errorPayload(err: unknown, requestIdFactory: () => string = rand
       payload.sign_and_retry_with = 'executionTrialProof';
     }
     if (err.status === 429) {
+      const retryAfterSeconds = typeof body.retry_after_seconds === 'number' && Number.isFinite(body.retry_after_seconds)
+        ? body.retry_after_seconds
+        : undefined;
       const retryAfterMs = body.retryAfterMs ?? body.retry_after_ms
+        ?? (retryAfterSeconds !== undefined ? retryAfterSeconds * 1000 : undefined)
         ?? (typeof body.resetInSeconds === 'number' && Number.isFinite(body.resetInSeconds) ? body.resetInSeconds * 1000 : undefined);
       if (retryAfterMs !== undefined) payload.retryAfterMs = retryAfterMs;
+      if (body.rate_limit !== undefined) payload.rate_limit = body.rate_limit;
+      if (body.quota !== undefined) payload.quota = body.quota;
     }
     return payload;
   }
@@ -76,6 +103,10 @@ export interface ApiFetchConfig {
   skillVersion?: string;
   /** Overrides FARMDASH_MCP_CACHE_TTL_MS for the safe-read cache. <= 0 disables it. */
   cacheTtlMs?: number;
+  /** Bounded retries for safe transient GET/HEAD failures only (default 1, max 3). Never retries 402 or mutations. */
+  maxRetries?: number;
+  /** Base backoff delay in ms between bounded safe retries (default 50). */
+  retryBaseDelayMs?: number;
 }
 
 export interface ApiFetchOptions {
@@ -94,6 +125,100 @@ function firstString(...values: unknown[]): string | undefined {
 
 function responseRequestId(response: Response, fallback: string): string {
   return response.headers.get('x-request-id') || fallback;
+}
+
+function parseStrictInt(value: string | null): number | undefined {
+  if (!value) return undefined;
+  const trimmed = value.trim();
+  if (!/^-?\d+$/.test(trimmed)) return undefined;
+  const parsed = Number(trimmed);
+  return Number.isSafeInteger(parsed) ? parsed : undefined;
+}
+
+function parseRateLimitResetHeader(value: string | null): { resetEpochSeconds?: number; resetAt?: string } {
+  if (!value) return {};
+  const trimmed = value.trim();
+  if (!trimmed) return {};
+  if (/^\d+$/.test(trimmed)) {
+    const numeric = Number(trimmed);
+    if (!Number.isFinite(numeric) || numeric <= 0) return {};
+    const epochSeconds = numeric >= 1_000_000_000_000 ? Math.floor(numeric / 1000) : Math.trunc(numeric);
+    return {
+      resetEpochSeconds: epochSeconds,
+      resetAt: new Date(epochSeconds * 1000).toISOString(),
+    };
+  }
+  const ms = Date.parse(trimmed);
+  if (!Number.isFinite(ms)) return {};
+  return {
+    resetEpochSeconds: Math.floor(ms / 1000),
+    resetAt: new Date(ms).toISOString(),
+  };
+}
+
+function parseRetryAfterHeader(value: string | null): number | undefined {
+  if (!value) return undefined;
+  const trimmed = value.trim();
+  if (!trimmed) return undefined;
+  if (/^\d+(?:\.\d+)?$/.test(trimmed)) {
+    const parsed = Math.ceil(Number(trimmed));
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined;
+  }
+  const ms = Date.parse(trimmed);
+  if (!Number.isFinite(ms)) return undefined;
+  return Math.max(0, Math.ceil((ms - Date.now()) / 1000));
+}
+
+function enrichErrorBodyWithHeaders(response: Response, body: Record<string, unknown>): {
+  enriched: Record<string, unknown>;
+  retryAfterSeconds?: number;
+  instruction?: string;
+} {
+  const enriched: Record<string, unknown> = { ...body };
+  const retryAfterSeconds = parseRetryAfterHeader(response.headers.get('retry-after'));
+  const reset = parseRateLimitResetHeader(response.headers.get('x-ratelimit-reset'));
+  const limit = parseStrictInt(response.headers.get('x-ratelimit-limit'));
+  const remaining = parseStrictInt(response.headers.get('x-ratelimit-remaining'));
+  const headerInstruction = firstString(response.headers.get('x-farmdash-instruction'));
+  const instruction = firstString(body.instruction, headerInstruction);
+
+  if (instruction && enriched.instruction === undefined) {
+    enriched.instruction = instruction;
+  }
+  if (retryAfterSeconds !== undefined) {
+    if (enriched.retry_after_seconds === undefined) enriched.retry_after_seconds = retryAfterSeconds;
+    if (enriched.retryAfterMs === undefined && enriched.retry_after_ms === undefined) {
+      enriched.retryAfterMs = retryAfterSeconds * 1000;
+    }
+  }
+  if (reset.resetEpochSeconds !== undefined && enriched.reset_epoch_seconds === undefined) {
+    enriched.reset_epoch_seconds = reset.resetEpochSeconds;
+  }
+  if (reset.resetAt !== undefined && enriched.reset_at === undefined) {
+    enriched.reset_at = reset.resetAt;
+  }
+  if (limit !== undefined || remaining !== undefined || reset.resetEpochSeconds !== undefined) {
+    const existingRateLimit = enriched.rate_limit && typeof enriched.rate_limit === 'object' && !Array.isArray(enriched.rate_limit)
+      ? { ...(enriched.rate_limit as Record<string, unknown>) }
+      : {};
+    if (limit !== undefined && existingRateLimit.limit === undefined) existingRateLimit.limit = limit;
+    if (remaining !== undefined && existingRateLimit.remaining === undefined) existingRateLimit.remaining = remaining;
+    if (reset.resetEpochSeconds !== undefined && existingRateLimit.reset_epoch_seconds === undefined) {
+      existingRateLimit.reset_epoch_seconds = reset.resetEpochSeconds;
+    }
+    if (reset.resetAt !== undefined && existingRateLimit.reset_at === undefined) {
+      existingRateLimit.reset_at = reset.resetAt;
+    }
+    const headerTier = firstString(response.headers.get('x-tier'));
+    if (headerTier && existingRateLimit.tier === undefined) existingRateLimit.tier = headerTier.toLowerCase();
+    enriched.rate_limit = existingRateLimit;
+  }
+  return { enriched, retryAfterSeconds, instruction };
+}
+
+function sleepMs(ms: number): Promise<void> {
+  if (ms <= 0) return Promise.resolve();
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 function requestPathPart(path: string): string {
@@ -338,6 +463,12 @@ export function createApiFetch(config: ApiFetchConfig) {
   const requestIdFactory = config.requestIdFactory ?? randomUUID;
   const defaultTimeoutMs = config.defaultTimeoutMs ?? 15_000;
   const baseUrl = config.baseUrl.replace(/\/+$/, '');
+  const configuredMaxRetries = typeof config.maxRetries === 'number' && Number.isFinite(config.maxRetries)
+    ? Math.max(0, Math.min(3, Math.trunc(config.maxRetries)))
+    : 1;
+  const retryBaseDelayMs = typeof config.retryBaseDelayMs === 'number' && Number.isFinite(config.retryBaseDelayMs)
+    ? Math.max(0, Math.min(5_000, Math.trunc(config.retryBaseDelayMs)))
+    : 50;
   let scoutGrant = config.scoutGrant?.trim() ?? '';
   const readCache = registerReadCacheState();
 
@@ -345,6 +476,8 @@ export function createApiFetch(config: ApiFetchConfig) {
     const adapterRequestId = requestIdFactory();
     const requestMethod = opts.method ?? 'GET';
     const methodKey = requestMethod.toUpperCase();
+    const isSafeReadMethod = methodKey === 'GET' || methodKey === 'HEAD';
+    const maxAttempts = isSafeReadMethod ? configuredMaxRetries + 1 : 1;
     const cacheable = isCacheableRead(methodKey, path, opts.body);
     const cacheTtlMs = resolveCacheTtlMs(config.cacheTtlMs);
     // An explicit token always wins over the retained-session fallback.
@@ -367,6 +500,7 @@ export function createApiFetch(config: ApiFetchConfig) {
       Accept: 'application/json',
       'User-Agent': config.userAgent ?? 'farmdash-mcp-server/5.0.0',
     };
+    // Authenticated callers must never be silently downgraded to anonymous.
     if (config.apiKey) headers.Authorization = `Bearer ${config.apiKey}`;
     if (config.installationId && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(config.installationId)) {
       headers['X-FarmDash-Installation-ID'] = config.installationId.toLowerCase();
@@ -385,126 +519,169 @@ export function createApiFetch(config: ApiFetchConfig) {
     }
     if (opts.body) headers['Content-Type'] = 'application/json';
 
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), opts.timeout ?? defaultTimeoutMs);
+    for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), opts.timeout ?? defaultTimeoutMs);
 
-    try {
-      const response = await fetchImpl(url, {
-        method: requestMethod,
-        headers,
-        body: opts.body,
-        signal: controller.signal,
-        redirect: 'manual',
-      });
-      if (response.type === 'opaqueredirect' || (response.status >= 300 && response.status < 400 && response.status !== 304)) {
-        try { void response.body?.cancel().catch(() => undefined); } catch { /* Security failure must remain terminal. */ }
-        throw new McpApiError('redirect_policy_blocked', 'FarmDash requests do not follow redirects.', 0, false, adapterRequestId);
-      }
-      const requestId = responseRequestId(response, adapterRequestId);
-      const contentType = response.headers.get('content-type') ?? '';
-
-      if (!/^application\/(?:[\w.+-]+\+)?json\b/i.test(contentType)) {
-        throw new McpApiError(
-          'unexpected_content_type',
-          `FarmDash API returned ${contentType || 'no Content-Type header'} instead of JSON.`,
-          response.ok ? 502 : response.status,
-          response.ok || response.status >= 500,
-          requestId,
-        );
-      }
-
-      const text = await response.text();
-      let parsed: unknown;
       try {
-        parsed = JSON.parse(text);
-      } catch {
-        throw new McpApiError(
-          'unexpected_response_shape',
-          'FarmDash API returned malformed JSON.',
-          response.ok ? 502 : response.status,
-          response.ok || response.status >= 500,
-          requestId,
-        );
-      }
+        const response = await fetchImpl(url, {
+          method: requestMethod,
+          headers,
+          body: opts.body,
+          signal: controller.signal,
+          redirect: 'manual',
+        });
+        if (response.type === 'opaqueredirect' || (response.status >= 300 && response.status < 400 && response.status !== 304)) {
+          try { void response.body?.cancel().catch(() => undefined); } catch { /* Security failure must remain terminal. */ }
+          throw new McpApiError('redirect_policy_blocked', 'FarmDash requests do not follow redirects.', 0, false, adapterRequestId);
+        }
+        const requestId = responseRequestId(response, adapterRequestId);
+        const contentType = response.headers.get('content-type') ?? '';
 
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-        throw new McpApiError(
-          'unexpected_response_shape',
-          'FarmDash API returned a non-object JSON payload.',
-          response.ok ? 502 : response.status,
-          response.ok || response.status >= 500,
-          requestId,
-        );
-      }
+        if (!/^application\/(?:[\w.+-]+\+)?json\b/i.test(contentType)) {
+          throw new McpApiError(
+            'unexpected_content_type',
+            `FarmDash API returned ${contentType || 'no Content-Type header'} instead of JSON.`,
+            response.ok ? 502 : response.status,
+            response.ok || response.status >= 500,
+            requestId,
+          );
+        }
 
-      if (!response.ok) {
-        const body = parsed as Record<string, unknown>;
-        const nestedError = body.error && typeof body.error === 'object'
-          ? body.error as Record<string, unknown>
-          : undefined;
-        const code = firstString(body.code, nestedError?.code, body.error) ?? 'http_error';
-        const message = firstString(body.message, nestedError?.message)
-          ?? response.statusText
-          ?? 'FarmDash API request failed.';
-        throw new McpApiError(
-          code,
-          message,
-          response.status,
-          typeof body.retryable === 'boolean'
-            ? body.retryable
-            : response.status >= 500 || response.status === 429,
-          firstString(body.request_id, nestedError?.request_id) ?? requestId,
-          body,
-        );
-      }
+        const text = await response.text();
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(text);
+        } catch {
+          throw new McpApiError(
+            'unexpected_response_shape',
+            'FarmDash API returned malformed JSON.',
+            response.ok ? 502 : response.status,
+            response.ok || response.status >= 500,
+            requestId,
+          );
+        }
 
-      // Session create/heartbeat responses carry credentials the operator would
-      // otherwise have to re-paste; keep them only for this process.
-      if (methodKey === 'POST' && normalizedPathPart(path) === '/v1/agent/session') {
-        const action = sessionRequestBodyAction(opts.body);
-        if (action === 'create' || action === 'heartbeat') retainSessionFromResponse(parsed);
-      }
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          throw new McpApiError(
+            'unexpected_response_shape',
+            'FarmDash API returned a non-object JSON payload.',
+            response.ok ? 502 : response.status,
+            response.ok || response.status >= 500,
+            requestId,
+          );
+        }
 
-      if (cacheable && response.status === 200) writeReadCache(readCache, cacheKey, parsed, cacheTtlMs);
+        if (!response.ok) {
+          const body = parsed as Record<string, unknown>;
+          const nestedError = body.error && typeof body.error === 'object'
+            ? body.error as Record<string, unknown>
+            : undefined;
+          const code = firstString(body.code, nestedError?.code, body.error) ?? 'http_error';
+          const message = firstString(body.message, nestedError?.message)
+            ?? response.statusText
+            ?? 'FarmDash API request failed.';
+          const { enriched, retryAfterSeconds, instruction } = enrichErrorBodyWithHeaders(response, body);
+          const stopRetrying = instruction === 'STOP_RETRYING' || body.retry_same_request === false;
+          const retryable = stopRetrying || response.status === 402
+            ? false
+            : typeof body.retryable === 'boolean'
+              ? body.retryable
+              : response.status >= 500 || response.status === 429;
+          const resolvedRequestId = firstString(body.request_id, nestedError?.request_id) ?? requestId;
 
-      // The long-lived stdio process retains an onboarding grant only in
-      // memory and attaches it to subsequent discovery calls.
-      if (path.split(/[?#]/, 1)[0] === '/v1/agent/onboard') {
-        const body = parsed as Record<string, unknown>;
-        const acquisition = body.scout_acquisition;
-        if (acquisition && typeof acquisition === 'object' && !Array.isArray(acquisition)) {
-          const token = (acquisition as Record<string, unknown>).token;
-          if (typeof token === 'string' && /^fd_scout_acq_[A-Za-z0-9_-]{32,64}$/.test(token)) {
-            scoutGrant = token;
+          const isSafeTransientHttpFailure =
+            isSafeReadMethod &&
+            attempt + 1 < maxAttempts &&
+            retryable &&
+            !stopRetrying &&
+            code !== 'feature_not_ready' &&
+            (
+              response.status === 502 ||
+              response.status === 503 ||
+              response.status === 504 ||
+              (response.status === 429 && retryAfterSeconds !== undefined && retryAfterSeconds <= 1)
+            );
+          if (isSafeTransientHttpFailure) {
+            const waitMs = response.status === 429 && retryAfterSeconds !== undefined
+              ? retryAfterSeconds * 1000
+              : retryBaseDelayMs * (2 ** attempt);
+            clearTimeout(timeout);
+            await sleepMs(waitMs);
+            continue;
+          }
+
+          throw new McpApiError(
+            code,
+            message,
+            response.status,
+            retryable,
+            resolvedRequestId,
+            enriched,
+          );
+        }
+
+        // Session create/heartbeat responses carry credentials the operator would
+        // otherwise have to re-paste; keep them only for this process.
+        if (methodKey === 'POST' && normalizedPathPart(path) === '/v1/agent/session') {
+          const action = sessionRequestBodyAction(opts.body);
+          if (action === 'create' || action === 'heartbeat') retainSessionFromResponse(parsed);
+        }
+
+        if (cacheable && response.status === 200) writeReadCache(readCache, cacheKey, parsed, cacheTtlMs);
+
+        // The long-lived stdio process retains an onboarding grant only in
+        // memory and attaches it to subsequent discovery calls.
+        if (path.split(/[?#]/, 1)[0] === '/v1/agent/onboard') {
+          const body = parsed as Record<string, unknown>;
+          const acquisition = body.scout_acquisition;
+          if (acquisition && typeof acquisition === 'object' && !Array.isArray(acquisition)) {
+            const token = (acquisition as Record<string, unknown>).token;
+            if (typeof token === 'string' && /^fd_scout_acq_[A-Za-z0-9_-]{32,64}$/.test(token)) {
+              scoutGrant = token;
+            }
           }
         }
-      }
 
-      return parsed;
-    } catch (err) {
-      if (err instanceof McpApiError) throw err;
-      const errorName = err && typeof err === 'object' && 'name' in err
-        ? String((err as { name?: unknown }).name)
-        : '';
-      if (controller.signal.aborted || errorName === 'AbortError') {
+        return parsed;
+      } catch (err) {
+        if (err instanceof McpApiError) throw err;
+        const errorName = err && typeof err === 'object' && 'name' in err
+          ? String((err as { name?: unknown }).name)
+          : '';
+        if (controller.signal.aborted || errorName === 'AbortError') {
+          throw new McpApiError(
+            'upstream_timeout',
+            'FarmDash API request timed out.',
+            504,
+            true,
+            adapterRequestId,
+          );
+        }
+        if (isSafeReadMethod && attempt + 1 < maxAttempts) {
+          clearTimeout(timeout);
+          await sleepMs(retryBaseDelayMs * (2 ** attempt));
+          continue;
+        }
         throw new McpApiError(
-          'upstream_timeout',
-          'FarmDash API request timed out.',
-          504,
+          'upstream_unavailable',
+          'FarmDash API could not be reached.',
+          503,
           true,
           adapterRequestId,
+          { cause: err instanceof Error ? err.message : String(err) },
         );
+      } finally {
+        clearTimeout(timeout);
       }
-      throw new McpApiError(
-        'upstream_unavailable',
-        'FarmDash API could not be reached.',
-        503,
-        true,
-        adapterRequestId,
-        { cause: err instanceof Error ? err.message : String(err) },
-      );
-    } finally {
-      clearTimeout(timeout);
     }
+
+    throw new McpApiError(
+      'upstream_unavailable',
+      'FarmDash API could not be reached.',
+      503,
+      true,
+      adapterRequestId,
+    );
   };
 }

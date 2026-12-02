@@ -405,8 +405,8 @@ export const MCP_TOOL_CAPABILITIES: Readonly<Record<string, McpToolCapability>> 
   "scan_funding_rates": {
     "api_route": "/api/v1/agent/futures/scan-funding",
     "feature_status_id": "futures.hyperliquid_guarded",
-    "availability": "available_with_tier_gate",
-    "tier": "scout_preview_pioneer_full",
+    "availability": "available",
+    "tier": "scout_plus",
     "commercial_model": "default_overage",
     "idempotent": true,
     "status_endpoint": "https://www.farmdash.one/api/v1/agent/status"
@@ -414,7 +414,7 @@ export const MCP_TOOL_CAPABILITIES: Readonly<Record<string, McpToolCapability>> 
   "scan_market_conditions": {
     "api_route": "/api/v1/agent/futures/market-conditions",
     "feature_status_id": "futures.hyperliquid_guarded",
-    "availability": "available_with_tier_gate",
+    "availability": "available",
     "tier": "scout_plus",
     "commercial_model": "default_overage",
     "idempotent": true,
@@ -423,17 +423,17 @@ export const MCP_TOOL_CAPABILITIES: Readonly<Record<string, McpToolCapability>> 
   "get_futures_account": {
     "api_route": "/api/v1/agent/futures/account-state",
     "feature_status_id": "futures.hyperliquid_guarded",
-    "availability": "available_with_tier_gate",
-    "tier": "pioneer_plus_or_x402",
-    "commercial_model": "wallet_portfolio",
+    "availability": "available",
+    "tier": "scout_plus",
+    "commercial_model": "default_overage",
     "idempotent": true,
     "status_endpoint": "https://www.farmdash.one/api/v1/agent/status"
   },
   "analyze_futures_strategy": {
     "api_route": "/api/v1/agent/futures/analyze-strategy",
     "feature_status_id": "futures.hyperliquid_guarded",
-    "availability": "available_with_tier_gate",
-    "tier": "pioneer_plus_or_x402",
+    "availability": "available",
+    "tier": "scout_plus",
     "commercial_model": "futures_strategy",
     "idempotent": true,
     "status_endpoint": "https://www.farmdash.one/api/v1/agent/status"
@@ -441,8 +441,8 @@ export const MCP_TOOL_CAPABILITIES: Readonly<Record<string, McpToolCapability>> 
   "calculate_position_size": {
     "api_route": "/api/v1/agent/futures/position-sizing",
     "feature_status_id": "futures.hyperliquid_guarded",
-    "availability": "available_with_tier_gate",
-    "tier": "pioneer_plus_or_x402",
+    "availability": "available",
+    "tier": "scout_plus",
     "commercial_model": "futures_strategy",
     "idempotent": true,
     "status_endpoint": "https://www.farmdash.one/api/v1/agent/status"
@@ -450,7 +450,7 @@ export const MCP_TOOL_CAPABILITIES: Readonly<Record<string, McpToolCapability>> 
   "prepare_perp_order": {
     "api_route": "/api/v1/agent/futures/prepare-order",
     "feature_status_id": "futures.hyperliquid_guarded",
-    "availability": "available_with_tier_gate",
+    "availability": "available",
     "tier": "scout_capacity_signature_gated",
     "commercial_model": "default_overage",
     "idempotent": true,
@@ -474,7 +474,7 @@ export const MCP_TOOL_CAPABILITIES: Readonly<Record<string, McpToolCapability>> 
   "execute_perp_order": {
     "api_route": "/api/v1/agent/futures/execute-order",
     "feature_status_id": "futures.hyperliquid_guarded",
-    "availability": "available_with_tier_gate",
+    "availability": "available",
     "tier": "scout_capacity_signature_gated",
     "commercial_model": "default_overage",
     "idempotent": false,
@@ -498,7 +498,7 @@ export const MCP_TOOL_CAPABILITIES: Readonly<Record<string, McpToolCapability>> 
   "cancel_perp_order": {
     "api_route": "/api/v1/agent/futures/cancel-order",
     "feature_status_id": "futures.hyperliquid_guarded",
-    "availability": "available_with_tier_gate",
+    "availability": "available",
     "tier": "scout_capacity_signature_gated",
     "commercial_model": "default_overage",
     "idempotent": false,
@@ -522,8 +522,8 @@ export const MCP_TOOL_CAPABILITIES: Readonly<Record<string, McpToolCapability>> 
   "reconcile_perp_order": {
     "api_route": "/api/v1/agent/futures/reconcile-order",
     "feature_status_id": "futures.hyperliquid_guarded",
-    "availability": "available_with_tier_gate",
-    "tier": "mixed_runtime_policy",
+    "availability": "available",
+    "tier": "scout_plus",
     "idempotent": true,
     "status_endpoint": "https://www.farmdash.one/api/v1/agent/status"
   },
@@ -571,16 +571,16 @@ export const MCP_TOOL_CAPABILITIES: Readonly<Record<string, McpToolCapability>> 
   "create_session": {
     "api_route": "/api/v1/agent/session",
     "feature_status_id": "autonomous_operator.sessions",
-    "availability": "available_with_tier_gate",
-    "tier": "pioneer_plus",
+    "availability": "available",
+    "tier": "scout_plus",
     "idempotent": true,
     "status_endpoint": "https://www.farmdash.one/api/v1/agent/status"
   },
   "session_heartbeat": {
     "api_route": "/api/v1/agent/session",
     "feature_status_id": "autonomous_operator.sessions",
-    "availability": "available_with_tier_gate",
-    "tier": "pioneer_plus",
+    "availability": "available",
+    "tier": "scout_plus",
     "idempotent": true,
     "status_endpoint": "https://www.farmdash.one/api/v1/agent/status"
   },

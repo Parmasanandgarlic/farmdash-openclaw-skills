@@ -1,0 +1,28 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "farmdash",
+  "version": "0.1.0",
+  "description": "DeFi market intelligence and risk research with scoped FarmDash workflows.",
+  "author": {
+    "name": "FarmDash",
+    "url": "https://www.farmdash.one"
+  },
+  "homepage": "https://www.farmdash.one",
+  "repository": "https://github.com/Parmasanandgarlic/farmdash-openclaw-skills",
+  "license": "MIT",
+  "keywords": [
+    "defi",
+    "research",
+    "risk",
+    "mcp"
+  ],
+  "extensions": {
+    "com.nousresearch.hermes": {
+      "servers": {
+        "farmdash": {
+          "trust": "untrusted"
+        }
+      }
+    }
+  }
+}

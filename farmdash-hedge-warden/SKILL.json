@@ -60,6 +60,12 @@
                   "minimum": 0,
                   "maximum": 1
                 },
+                "correlation": {
+                  "description": "Optional observed spot-to-perp correlation r in [-1, 1] required before claiming market neutrality.",
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 1
+                },
                 "existingShortNotionalUsd": {
                   "description": "Optional existing short perp notional in USD for delta-rebalance netting and 5% anti-churn deadband gating.",
                   "type": "number",
@@ -69,6 +75,62 @@
                   "description": "Optional expected spot farming APY (%) to compute carry-adjusted net hedged APY and breakeven spread.",
                   "type": "number",
                   "minimum": 0
+                },
+                "entryPrice": {
+                  "description": "Optional venue entry price in USD for modeled hedge margin and liquidation analysis.",
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "markPrice": {
+                  "description": "Optional venue mark price in USD for modeled hedge risk analysis.",
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "oraclePrice": {
+                  "description": "Optional venue oracle price in USD for modeled hedge risk analysis.",
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "assetMaxLeverage": {
+                  "description": "Optional Hyperliquid asset max leverage for modeled maintenance margin calculation.",
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "marginMode": {
+                  "description": "Optional margin mode (isolated or cross) for modeled hedge risk.",
+                  "type": "string",
+                  "enum": [
+                    "isolated",
+                    "cross"
+                  ]
+                },
+                "onlyIsolated": {
+                  "description": "Optional Hyperliquid onlyIsolated asset flag.",
+                  "type": "boolean"
+                },
+                "stopLossPrice": {
+                  "description": "Optional modeled stop-loss price in USD to test whether stop clears liquidation.",
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "marginTiers": {
+                  "description": "Optional tiered maintenance margin schedule [{ lowerBoundUsd, maxLeverage, maintenanceMarginRate?, maintenanceDeductionUsd? }].",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
+                  }
+                },
+                "existingPosition": {
+                  "description": "Optional venue-observed live perp position state evaluated strictly as observed (never conflated with modeled hedge plan).",
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
                 }
               },
               "required": [
@@ -130,6 +192,7 @@
     "canonicalSkill": "https://www.farmdash.one/agents/skills/farmdash-hedge-warden",
     "documentation": "https://www.farmdash.one/docs",
     "status": "https://www.farmdash.one/api/v1/agent/status",
+    "readinessV2": "https://www.farmdash.one/execution-truth-v2.json",
     "openApi": "https://www.farmdash.one/agents/openapi.yaml",
     "hostedMcp": "https://www.farmdash.one/api/mcp",
     "mcpDiscovery": "https://www.farmdash.one/.well-known/mcp.json",
@@ -216,7 +279,7 @@
     {
       "slug": "farmdash-trail-marshal",
       "stage": "Workflow Orchestration",
-      "role": "18-recipe multi-skill catalog (list/plan/run/status) across all FarmDash skills",
+      "role": "19-recipe multi-skill catalog (list/plan/run/status) across all FarmDash skills",
       "manual": "https://www.farmdash.one/agents/skills/farmdash-trail-marshal"
     },
     {

@@ -56,6 +56,60 @@
             "description": "Active FarmDash session token proving ownership of agentAddress when authenticating without a wallet-bound API key.",
             "type": "string",
             "minLength": 1
+          },
+          "action": {
+            "description": "Ledger action: realized_pnl (default recorded activity and cost summary) or portfolio_attribution (authoritative lot-level attribution with isolated callerReportedAnalysis).",
+            "type": "string",
+            "enum": [
+              "realized_pnl",
+              "portfolio_attribution"
+            ]
+          },
+          "costBasisMethod": {
+            "description": "Cost-basis accounting method for portfolio_attribution (fifo default, or wac).",
+            "type": "string",
+            "enum": [
+              "fifo",
+              "wac"
+            ]
+          },
+          "maxMarkAgeSeconds": {
+            "description": "Maximum mark age in seconds for portfolio_attribution currentMarks freshness checks (default: 3600).",
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "events": {
+            "description": "Optional caller-supplied attribution events for portfolio_attribution. Strictly isolated as caller_reported in callerReportedAnalysis; never promoted to authoritative observed performance.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "snapshots": {
+            "description": "Optional caller-supplied equity snapshots for portfolio_attribution TWR/MWR/drawdown preview. Strictly isolated as caller_reported; missing external cashflows are never coerced to 0.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "currentMarks": {
+            "description": "Optional caller-supplied current asset marks for portfolio_attribution unrealized PnL preview. Strictly isolated as caller_reported.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
           }
         },
         "required": [
@@ -132,6 +186,7 @@
     "canonicalSkill": "https://www.farmdash.one/agents/skills/farmdash-ledger-keeper",
     "documentation": "https://www.farmdash.one/docs",
     "status": "https://www.farmdash.one/api/v1/agent/status",
+    "readinessV2": "https://www.farmdash.one/execution-truth-v2.json",
     "openApi": "https://www.farmdash.one/agents/openapi.yaml",
     "hostedMcp": "https://www.farmdash.one/api/mcp",
     "mcpDiscovery": "https://www.farmdash.one/.well-known/mcp.json",
@@ -224,7 +279,7 @@
     {
       "slug": "farmdash-trail-marshal",
       "stage": "Workflow Orchestration",
-      "role": "18-recipe multi-skill catalog (list/plan/run/status) across all FarmDash skills",
+      "role": "19-recipe multi-skill catalog (list/plan/run/status) across all FarmDash skills",
       "manual": "https://www.farmdash.one/agents/skills/farmdash-trail-marshal"
     },
     {

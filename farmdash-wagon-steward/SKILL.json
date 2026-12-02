@@ -51,14 +51,22 @@
     },
     {
       "name": "get_position_health",
-      "description": "(compatibility alias; Pioneer)\r\n\r\nDespite its legacy name, the current MCP mapping calls `/api/v1/agent/performance`. It returns FarmDash activity metrics (swap count, volume, fees, average size, protocol diversity, active days), Trail Cred/ranking data, daily activity, and a timestamp.\r\n\r\nIt does **not** return farming positions, APR, unrealized or realized P&L, impermanent loss, collateral health, liquidation distance, or rebalance hints. Never use it to claim a DeFi position is healthy. For a real position review, obtain protocol-native position/debt data and authoritative prices; if those tools are unavailable, say position health is unavailable.\r\n\r\n---",
+      "description": "(Pioneer / x402 0.02 USDC; bounded Scout preview)\n\nInspects real read-only Aave V3 lending-position health across Ethereum (1), Optimism (10), Polygon (137), Base (8453), and Arbitrum (42161) via GET /api/v1/agent/performance?health=true. Returns block-pinned native Pool.getUserAccountData and eMode state, exact fixed-point collateral/debt/health factor (WAD), liquidation buffer, native reconciliation check, and deterministic stress scenarios. Unsupported lending protocols return an explicit unsupported_protocol limitation with null health factor. Use get_agent_performance for FarmDash swap activity and Trail Cred reputation.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "address": {
             "type": "string",
             "pattern": "^0x[a-fA-F0-9]{40}$",
-            "description": "0x-prefixed EVM wallet address to look up."
+            "description": "0x-prefixed EVM wallet address to inspect for lending positions."
+          },
+          "chains": {
+            "description": "Optional comma-separated numeric EVM chain IDs to inspect (default: 1,10,137,8453,42161).",
+            "type": "string"
+          },
+          "protocol": {
+            "description": "Optional lending protocol slug (default: aave-v3; unsupported protocols return an explicit limitation with null health factor).",
+            "type": "string"
           }
         },
         "required": [
@@ -95,7 +103,7 @@
   "operatingRules": [],
   "requiredEnv": {
     "FARMDASH_API_KEY": {
-      "description": "Optional Bearer token used for Pioneer-tier rate limits and full position depth. Scout tier (30 req / 24h, summary only) requires no key or can use the public fd_scout_free token. The token is sent only as an Authorization header to https://www.farmdash.one for tier identification.",
+      "description": "Optional Bearer token used for Pioneer-tier rate limits and full position depth. Scout tier (100 req / 24h, summary only) requires no key or can use the public fd_scout_free token. The token is sent only as an Authorization header to https://www.farmdash.one for tier identification.",
       "required": false
     }
   },
@@ -105,6 +113,7 @@
     "canonicalSkill": "https://www.farmdash.one/agents/skills/farmdash-wagon-steward",
     "documentation": "https://www.farmdash.one/docs",
     "status": "https://www.farmdash.one/api/v1/agent/status",
+    "readinessV2": "https://www.farmdash.one/execution-truth-v2.json",
     "openApi": "https://www.farmdash.one/agents/openapi.yaml",
     "hostedMcp": "https://www.farmdash.one/api/mcp",
     "mcpDiscovery": "https://www.farmdash.one/.well-known/mcp.json",
@@ -191,7 +200,7 @@
     {
       "slug": "farmdash-trail-marshal",
       "stage": "Workflow Orchestration",
-      "role": "18-recipe multi-skill catalog (list/plan/run/status) across all FarmDash skills",
+      "role": "19-recipe multi-skill catalog (list/plan/run/status) across all FarmDash skills",
       "manual": "https://www.farmdash.one/agents/skills/farmdash-trail-marshal"
     },
     {

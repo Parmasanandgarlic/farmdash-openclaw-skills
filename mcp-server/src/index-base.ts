@@ -47,6 +47,7 @@ const EVM_ADDRESS = /^0x[a-fA-F0-9]{40}$/;
 const TOKEN_CONTRACT_GUIDANCE = 'ERC-20 token contract address deployed on the corresponding chain. Do not pass a wallet/EOA; the token address and chain ID must match.';
 const HEX_SIGNATURE = /^0x[a-fA-F0-9]{130}$/;
 const BASE_UNIT_AMOUNT = /^[0-9]+$/;
+const POSITIVE_DECIMAL_STRING = /^(?:0\.\d*[1-9]\d*|[1-9]\d*(?:\.\d+)?)$/;
 // Base58 Solana account/mint addresses: rejects EVM hex shapes at the schema
 // boundary instead of forwarding them to the Jupiter routes.
 const SOLANA_BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
@@ -323,7 +324,7 @@ const ReceiptStatusSchema = z.enum(['SUBMITTED', 'CONFIRMED', 'FAILED', 'REJECTE
 
 server.tool(
   'create_intent',
-  'Plan: create a durable FarmDashIntent. This records what an agent wants to do; it never prepares, signs, broadcasts, or executes. COMMERCIAL GATE (Pioneer+ or 0.02 USDC x402): the intent lifecycle resolves to the session_control x402 policy (scoutFree: false, oneOffAllowed: true, 0.02 USDC on Base), so a Scout or keyless caller receives HTTP 402 payment_required with a payable x402 challenge. Do NOT sign an execution-trial challenge - this is a commercial wall, not a 401 identity challenge. Pay the route x402 challenge, upgrade to Pioneer at farmdash.one/agents, or call with a Pioneer API key. The separate 401 execution_trial_identity_required sign-and-retry recipe applies only to execution-trial acquisition (firm quote / futures analysis).',
+  'Plan: create a durable FarmDashIntent. This records what an agent wants to do; it never prepares, signs, broadcasts, or executes. COMMERCIAL GATE (Scout free within 100 req/24h quota, or Pioneer+ / 0.02 USDC x402 overage): the intent lifecycle resolves to the session_control x402 policy (scoutFree: true, oneOffAllowed: true, 0.02 USDC on Base). Pay the route x402 challenge if daily Scout discovery quota is exhausted, upgrade to Pioneer at farmdash.one/agents, or call with a Pioneer API key.',
   {
     ...SessionCredentialSchemas,
     intent: JsonRecordSchema.describe('FarmDashIntent create input. Must include actor, action, chain, protocol, wallet, params, constraints, and evidence.'),
@@ -629,7 +630,14 @@ server.tool(
   { protocolId: z.string().describe('Protocol ID (e.g. "hyperliquid")') },
   async (params) => {
     try {
-      const qs = new URLSearchParams({ protocolId: params.protocolId });
+      const protocolId = params.protocolId.trim();
+      if (!protocolId) {
+        return {
+          content: [{ type: 'text' as const, text: JSON.stringify({ ok: false, error: 'invalid_params', code: 'missing_protocol_id', message: 'protocolId must be a non-empty protocol slug.' }, null, 2) }],
+          isError: true,
+        };
+      }
+      const qs = new URLSearchParams({ protocolId });
       const data = await apiFetch(`/v1/agent/protocols?${qs}`);
       return { content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }] };
     } catch (err) {
@@ -645,7 +653,7 @@ server.tool(
   'get_protocol_risk_factors',
   'Read the catalog risk label, category, chains, status, and editorial discovery score for a protocol ID. Use analyze_protocol_risk for a source-backed assessment and get_trail_heat for canonical quantitative scores. The catalog provides background only.',
   {
-    protocolId: z.string().describe('Exact FarmDash catalog protocol ID, such as hyperliquid.'),
+    protocolId: z.string().min(1).describe('Exact FarmDash catalog protocol ID, such as hyperliquid.'),
   },
   async (params) => {
     try {
@@ -871,11 +879,17 @@ server.tool(
 
 server.tool(
   'get_position_health',
-  'Legacy alias for get_agent_performance. Returns FarmDash-recorded activity and fees for the supplied address, with a bounded Scout preview. Use get_agent_performance for new integrations. This tool cannot assess position APR, PnL, impermanent loss, or rebalance health.',
-  { address: z.string().regex(EVM_ADDRESS).describe('0x-prefixed EVM wallet address to look up.') },
+  'Inspect real read-only Aave V3 lending-position health across Ethereum, Optimism, Polygon, Base, and Arbitrum via GET /api/v1/agent/performance?health=true. Returns block-pinned native Pool.getUserAccountData and eMode state, exact fixed-point collateral/debt/health factor (WAD), liquidation buffer, and deterministic collateral/debt stress scenarios (full Pioneer/x402 access; bounded Scout preview). Unsupported lending protocols (e.g. Compound V3, Morpho Blue, Spark, Euler, Solana lenders) return an explicit unsupported_protocol limitation with null health factor — never a fabricated value. Use get_agent_performance for FarmDash swap activity and Trail Cred reputation.',
+  {
+    address: z.string().regex(EVM_ADDRESS).describe('0x-prefixed EVM wallet address to inspect for lending positions.'),
+    chains: z.string().optional().describe('Optional comma-separated numeric EVM chain IDs to inspect (default: 1,10,137,8453,42161).'),
+    protocol: z.string().optional().describe('Optional lending protocol slug (default: aave-v3; unsupported protocols return an explicit limitation with null health factor).'),
+  },
   async (params) => {
     try {
       const qs = new URLSearchParams({ address: params.address, health: 'true' });
+      if (params.chains) qs.set('chains', params.chains);
+      if (params.protocol) qs.set('protocol', params.protocol);
       const data = await apiFetch(`/v1/agent/performance?${qs}`);
       return { content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }] };
     } catch (err) {
@@ -958,19 +972,38 @@ server.tool(
 
 server.tool(
   'plan_workflow',
-  'Compile a recipe against tool contracts and installed skills before creating a run. Requires Pioneer or Syndicate. Returns blockers, required confirmations, and next actions. Records a planning event without creating a run or executing steps.',
+  'Compile a recipe against tool contracts and installed skills (`plan_strategy`, with optional `scenario`) or run a standalone hypothetical sequential conservation simulation (`simulate_plan`, `farmdash.multi-step-plan/v1`) before creating a run. Requires Pioneer or Syndicate. Returns blockers, confirmations, next actions, or sequential step conservation (`scenarioEvaluation`, `analysisOnly: true`, zero execution/signing authority). Does not create a run or execute steps.',
   {
-    workflowId: z.string().describe('Recipe ID returned by list_workflows.'),
+    action: z.enum(['plan_strategy', 'simulate_plan']).optional()
+      .describe('Orchestrator action: plan_strategy (default recipe compilation with optional scenario) or simulate_plan (standalone multi-step sequential conservation dry-run without workflowId).'),
+    workflowId: z.string().optional()
+      .describe('Recipe ID returned by list_workflows. Required for plan_strategy; omitted for standalone simulate_plan.'),
     installedSkills: z.array(z.string().max(128)).max(50).optional()
       .describe('Up to 50 installed skill slugs from the recipe steps, such as signal-architect. Each slug is at most 128 characters. Omit if installation is unknown or pass [] if none are installed.'),
     agentAddress: z.string().regex(EVM_ADDRESS).optional()
       .describe('0x-prefixed EVM wallet address to associate with the planning event. Omit for an unattributed plan.'),
+    initialState: JsonRecordSchema.optional()
+      .describe('Hypothetical initial wallet balances, gas reserves, allowances, and lending/yield/hedge positions for simulate_plan (farmdash.multi-step-plan/v1; modeled analysisOnly).'),
+    steps: z.array(JsonRecordSchema).optional()
+      .describe('Ordered hypothetical steps (approve, swap, bridge, settle_bridge_arrival, supply_collateral, borrow_debt, repay_debt, withdraw_collateral, yield_deposit, yield_withdraw, open_hedge) for simulate_plan.'),
+    scenario: z.object({
+      initialState: JsonRecordSchema.describe('Hypothetical initial state for sequential step evaluation alongside plan_strategy.'),
+      steps: z.array(JsonRecordSchema).describe('Ordered hypothetical steps for sequential conservation evaluation alongside plan_strategy.'),
+    }).optional().describe('Optional multi-step scenario payload attached to plan_strategy to evaluate sequential step conservation alongside workflow compilation.'),
   },
   async (params) => {
     try {
+      const action = params.action ?? 'plan_strategy';
+      const payload = action === 'simulate_plan'
+        ? {
+            action: 'simulate_plan',
+            initialState: params.initialState ?? params.scenario?.initialState,
+            steps: params.steps ?? params.scenario?.steps,
+          }
+        : { ...params, action: 'plan_strategy' };
       const data = await apiFetch('/v1/agent/orchestrator', {
         method: 'POST',
-        body: JSON.stringify({ action: 'plan_strategy', ...params }),
+        body: JSON.stringify(payload),
       });
       return { content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }] };
     } catch (err) {
@@ -986,10 +1019,10 @@ server.tool(
   'run_workflow',
   'Create a temporary dry-run record for a recipe and return run.runId for status lookup. Requires Pioneer or Syndicate and a valid session credential. Resolve compilation blockers before retrying. Each owning skill must perform its own authority checks and get explicit user confirmation before execution.',
   {
-    workflowId: z.string().describe('Recipe ID returned by list_workflows.'),
-    sessionId: z.string().describe('ID returned by create_session for the wallet starting this run.'),
+    workflowId: z.string().min(1).describe('Recipe ID returned by list_workflows.'),
+    sessionId: z.string().min(1).describe('ID returned by create_session for the wallet starting this run.'),
     agentAddress: z.string().regex(EVM_ADDRESS).describe('0x-prefixed EVM wallet address that owns the session.'),
-    sessionToken: z.string().describe('Secret token returned by create_session for this exact session and wallet. Keep it out of logs and user-visible output.'),
+    sessionToken: z.string().min(1).describe('Secret token returned by create_session for this exact session and wallet. Keep it out of logs and user-visible output.'),
     installedSkills: z.array(z.string().max(128)).max(50).optional()
       .describe('Up to 50 installed skill slugs from the recipe steps, such as signal-architect. Each slug is at most 128 characters. Omit if installation is unknown or pass [] if none are installed.'),
   },
@@ -1011,8 +1044,8 @@ server.tool(
 
 server.tool(
   'get_workflow_status',
-  'Check the current dry-run record after run_workflow. Requires Pioneer or Syndicate. Returns the stored plan and status without executing any step. A 404 means the temporary run is unavailable; use plan_workflow to reassess before creating a replacement.',
-  { runId: z.string().describe('UUID in run.runId returned by run_workflow. Keep this identifier private.') },
+  'Check the current dry-run record after run_workflow (POST /api/v1/agent/orchestrator action get_workflow_status or GET ?runId=...). Requires Pioneer or Syndicate. Returns the stored plan and status without executing any step. A 404 means the temporary run is unavailable; use plan_workflow (plan_strategy or simulate_plan) to reassess before creating a replacement.',
+  { runId: z.string().min(1).describe('UUID in run.runId returned by run_workflow. Keep this identifier private.') },
   async (params) => {
     try {
       const data = await apiFetch('/v1/agent/orchestrator', {
@@ -1173,11 +1206,11 @@ server.tool(
     fromAmount: z.string().regex(BASE_UNIT_AMOUNT),
     agentAddress: z.string().regex(EVM_ADDRESS),
     toAddress: z.string().regex(EVM_ADDRESS),
-    nonce: z.string(),
-    signature: z.string(),
+    nonce: z.string().min(1),
+    signature: z.string().min(1),
     simulationId: z.string().min(1),
     intentId: z.string().optional(),
-    slippage: z.number().optional(),
+    slippage: z.number().min(0.01).max(5).optional().describe('Maximum allowed swap slippage in percentage points (0.01-5; e.g., 0.5 = 0.5% = 50 bps; normalized fraction = slippage / 100).'),
     protocol: z.enum(['lifi', 'relay']).optional(),
   },
   async (params) => {
@@ -1196,7 +1229,7 @@ server.tool(
 server.tool(
   'confirm_swap',
   'Confirm settlement of a FarmDash fee event for a compatibility swap the customer-controlled wallet has already broadcast. Requires the owning session; independently verifies the canonical-chain receipt, the exact committed fee asset, payer, recipient, amount and required finality before durably marking the fee event confirmed. FarmDash never broadcasts this transaction, and a caller-supplied transaction hash alone is not confirmation.',
-  { sessionId: z.string(), agentAddress: z.string().regex(EVM_ADDRESS), sessionToken: z.string(), feeEventId: z.string(), txHash: z.string() },
+  { sessionId: z.string().min(1), agentAddress: z.string().regex(EVM_ADDRESS), sessionToken: z.string().min(1), feeEventId: z.string().min(1), txHash: z.string().min(1) },
   async (params) => {
     try {
       // The session token is an ambient caller credential: send it as the
@@ -1221,8 +1254,8 @@ server.tool(
   {
     inputMint: z.string().regex(SOLANA_BASE58).describe('Base58 SPL mint address being sold. Native SOL uses So11111111111111111111111111111111111111112.'),
     outputMint: z.string().regex(SOLANA_BASE58).describe('Base58 SPL mint address being bought.'),
-    amount: z.string().regex(BASE_UNIT_AMOUNT).describe('Input amount in the input mint base units.'),
-    slippageBps: z.number().int().min(1).max(500).optional().describe('Slippage tolerance in basis points (default provider value when omitted).'),
+    amount: z.string().regex(BASE_UNIT_AMOUNT).describe('Input amount in the input mint base units (integer smallest-denomination string; no decimals).'),
+    slippageBps: z.number().int().min(1).max(500).optional().describe('Slippage tolerance in integer basis points (1-500 bps; e.g., 50 = 0.50% = 0.005 fraction; default provider value when omitted).'),
   },
   async (params) => {
     try {
@@ -1250,8 +1283,8 @@ server.tool(
     wallet: z.string().regex(SOLANA_BASE58).describe('Base58 Solana public key of the paying/owning wallet. Must not be an EVM address.'),
     inputMint: z.string().regex(SOLANA_BASE58).describe('Base58 SPL mint address being sold.'),
     outputMint: z.string().regex(SOLANA_BASE58).describe('Base58 SPL mint address being bought.'),
-    amount: z.string().regex(BASE_UNIT_AMOUNT).describe('Input amount in the input mint base units.'),
-    slippageBps: z.number().int().min(1).max(500).optional(),
+    amount: z.string().regex(BASE_UNIT_AMOUNT).describe('Input amount in the input mint base units (integer smallest-denomination string; no decimals).'),
+    slippageBps: z.number().int().min(1).max(500).optional().describe('Maximum allowed Solana swap slippage in integer basis points (1-500 bps; e.g., 50 = 0.50% = 0.005 fraction).'),
     minAmountOut: z.string().regex(BASE_UNIT_AMOUNT).optional().describe('Optional explicit minimum output in base units; overrides the slippage-derived floor when supplied.'),
     idempotencyKey: z.string().min(1).max(128).describe('Stable replay key for this exact preparation. Reuse it only for a retryable failure of the SAME request.'),
     continuationId: z.string().uuid().optional().describe('Optional server-issued execution continuation to bind this preparation to.'),
@@ -1324,12 +1357,12 @@ server.tool(
   'Build unsigned compatibility steps for a typed DeFi action on supported EVM chains. Returns intent, execution steps, and supportedProtocols. The resolver may record estimated fee telemetry. API access follows route terms and gives no signing or broadcast authority. Use create_intent for the durable lifecycle.',
   {
     action: z.enum(['swap', 'deposit', 'stake', 'provide_liquidity', 'withdraw', 'claim']).describe('Requested financial operation. Availability depends on the protocol and chain combination.'),
-    protocolId: z.string().describe('Canonical protocol ID supported by this legacy resolver.'),
+    protocolId: z.string().min(1).describe('Canonical protocol ID supported by this legacy resolver.'),
     chainId: z.union([z.number().int().positive(), z.literal('solana-mainnet')]).describe('Source EVM chain ID: 1, 10, 137, 8453, 42161, or 59144. The route rejects Solana.'),
     toChainId: z.union([z.number().int().positive(), z.literal('solana-mainnet')]).optional().describe('Optional destination EVM chain ID from the same supported set.'),
-    tokenIn: z.string().describe('Source token contract address or ETH for native Ethereum token.'),
+    tokenIn: z.string().min(1).describe('Source token contract address or ETH for native Ethereum token.'),
     amountIn: z.string().regex(BASE_UNIT_AMOUNT).describe('Nonzero integer string in source-token base units.'),
-    userAddress: z.string().describe('Public 0x-prefixed EVM address that would sign the steps locally.'),
+    userAddress: z.string().min(1).describe('Public 0x-prefixed EVM address that would sign the steps locally.'),
     tokenOut: z.string().optional().describe('Destination token contract address or ETH for native Ethereum token.'),
     amountOut: z.string().regex(BASE_UNIT_AMOUNT).optional().describe('Nonzero integer string in destination-token base units.'),
     slippage: z.number().min(0.01).max(5).optional().describe('Price tolerance in percentage points (0.5 means 0.5%).'),
@@ -1397,7 +1430,7 @@ server.tool(
 
 server.tool(
   'scan_funding_rates',
-  'Scan supported Hyperliquid perpetual markets for funding signals. Keyless Scout returns up to the top three arbOpportunities. Pioneer, Syndicate, or eligible per-call x402 adds the full opportunity list, highFunding, and timestamp. Rates are research evidence and do not establish executable arbitrage.',
+  'Scan supported Hyperliquid perpetual markets for funding signals. Scout, Pioneer, and Syndicate receive the full arbOpportunities, highFunding, totalScanned, and timestamp dataset within route limits. Rates are research evidence and do not establish executable arbitrage.',
   {},
   async () => {
     try {
@@ -1416,7 +1449,7 @@ server.tool(
   'scan_market_conditions',
   'Read timestamped Hyperliquid technical indicators and a strategyHint for one supported perpetual market. Scout is eligible within route limits. HIP-3 namespaced markets are unsupported. A strategy hint conveys no trading authority.',
   {
-    coin: z.string().describe('Hyperliquid native perpetual symbol, such as ETH. Omit any perp-DEX namespace.'),
+    coin: z.string().min(1).describe('Hyperliquid native perpetual symbol, such as ETH. Omit any perp-DEX namespace.'),
   },
   async (params) => {
     try {
@@ -1434,7 +1467,7 @@ server.tool(
 
 server.tool(
   'get_futures_account',
-  'Read Hyperliquid equity, margin, positions, and drawdown state with Pioneer, Syndicate, or eligible route x402 access. Identify the API signer and equity owner separately for delegated wallets. Hyperliquid verifies the venue relationship and ambiguous history fails closed. Daily and weekly values measure loss-pressure, a subset of performance evidence.',
+  'Read Hyperliquid equity, margin, positions, and drawdown state with Pioneer, Syndicate, or eligible route x402 access (`marginModel: venue_observed`, `crossMaintenanceMarginUsed`, `maintenanceMarginRatioPct`, `maintenanceMarginHeadroomUsd`, and per-position 6-state `liquidationState`, tiered MMR, and `marginTruth`). Identify the API signer and equity owner separately for delegated wallets. Hyperliquid verifies the venue relationship and ambiguous history fails closed. Daily and weekly values measure loss-pressure, a subset of performance evidence.',
   {
     agentAddress: z.string().regex(EVM_ADDRESS).describe('Public EVM address of the direct signer or delegated Hyperliquid API wallet.'),
     accountAddress: z.string().regex(EVM_ADDRESS).optional().describe('Public EVM address of the master or subaccount owning the equity. Omit only for a direct signer.'),
@@ -1456,9 +1489,9 @@ server.tool(
 
 server.tool(
   'analyze_futures_strategy',
-  'Analyze a supported Hyperliquid market against venue-verified account state. Returns strategy, simulation, and researchGate. Use an execution-ready gate within 60 seconds for new-risk preparation. Access follows Pioneer, Syndicate, or route-specific x402 and eligible trial terms. Bounded mode requires an active owner-signed grant. The call does not sign or submit orders.',
+  'Analyze a supported Hyperliquid market against venue-verified account state. Returns strategy, simulation (modeled strategy scenarios strictly separated from venue-observed margin/liquidation truth), and researchGate. Use an execution-ready gate within 60 seconds for new-risk preparation. Access follows Pioneer, Syndicate, or route-specific x402 and eligible trial terms. Bounded mode requires an active owner-signed grant. The call does not sign or submit orders.',
   {
-    coin: z.string().describe('Hyperliquid native perpetual symbol, such as ETH. Namespaced HIP-3 symbols are unsupported.'),
+    coin: z.string().min(1).describe('Hyperliquid native perpetual symbol, such as ETH. Namespaced HIP-3 symbols are unsupported.'),
     agentAddress: z.string().regex(EVM_ADDRESS).describe('Public EVM address of the direct signer or delegated Hyperliquid API wallet.'),
     accountAddress: z.string().regex(EVM_ADDRESS).optional().describe('Public EVM address of the master or subaccount owning the equity. Omit only for a direct signer.'),
     riskMultiplier: z.number().min(0.1).max(1).optional().describe('Scale the allowed risk from 0.1 to 1. Defaults to 1.'),
@@ -1492,7 +1525,7 @@ server.tool(
     equity: z.number().positive().describe('Total account equity in USD.'),
     entryPrice: z.number().positive().describe('Proposed entry price in USD per unit.'),
     stopPrice: z.number().positive().describe('Stop price in USD per unit, different from entry. Below entry implies long, above implies short.'),
-    riskPercent: z.number().positive().optional().describe('Fraction of equity to risk. Use 0.01 for 1%. Defaults to the 2% cap before applying riskMultiplier.'),
+    riskPercent: z.number().positive().max(1).optional().describe('Decimal fraction of equity to risk in (0, 1] (NOT percentage points: use 0.01 for 1% = 100 bps, 0.02 for 2% cap before applying riskMultiplier).'),
     targetPrice: z.number().positive().optional().describe('Optional target price in USD per unit used for reward/risk diagnostics.'),
     riskMultiplier: z.number().min(0.1).max(1).optional().describe('Scale the requested fraction from 0.1 to 1. Defaults to 1.'),
   },
@@ -1515,10 +1548,10 @@ server.tool(
   {
     agentAddress: z.string().regex(EVM_ADDRESS),
     accountAddress: z.string().regex(EVM_ADDRESS).optional(),
-    coin: z.string(),
+    coin: z.string().min(1),
     isBuy: z.boolean(),
-    size: z.string(),
-    price: z.string(),
+    size: z.string().regex(POSITIVE_DECIMAL_STRING).describe('Perpetual order size in base-asset contract units as a positive decimal string (e.g., "0.25", NOT base-unit wei).'),
+    price: z.string().regex(POSITIVE_DECIMAL_STRING).describe('Limit price in USD per base-asset unit as a positive decimal string (e.g., "3250.5").'),
     orderType: z.enum(['limit_gtc', 'limit_ioc', 'limit_alo', 'market_ioc', 'stop_loss', 'take_profit']),
     reduceOnly: z.boolean().optional(),
     leverage: z.number().positive().max(5).optional(),
@@ -1541,10 +1574,10 @@ server.tool(
   {
     agentAddress: z.string().regex(EVM_ADDRESS),
     accountAddress: z.string().regex(EVM_ADDRESS).optional(),
-    coin: z.string(),
+    coin: z.string().min(1),
     isBuy: z.boolean(),
-    size: z.string(),
-    price: z.string(),
+    size: z.string().regex(POSITIVE_DECIMAL_STRING).describe('Perpetual order size in base-asset contract units as a positive decimal string (e.g., "0.25", NOT base-unit wei).'),
+    price: z.string().regex(POSITIVE_DECIMAL_STRING).describe('Limit price in USD per base-asset unit as a positive decimal string (e.g., "3250.5").'),
     orderType: z.enum(['limit_gtc', 'limit_ioc', 'limit_alo', 'market_ioc', 'stop_loss', 'take_profit']),
     signature: SIGNATURE_SCHEMA,
     reduceOnly: z.boolean().optional(),
@@ -1553,7 +1586,7 @@ server.tool(
     executionTrialId: z.string().min(1).optional(),
     nonce: z.number().int().positive(),
     expiresAt: z.number().int().positive(),
-    intentHash: z.string(),
+    intentHash: z.string().min(1),
     executionMode: z.enum(['USER_SIGNED', 'BOUNDED_AUTONOMOUS']).default('USER_SIGNED'),
     grantId: z.string().optional(), sessionId: z.string().optional(), sessionToken: z.string().optional(),
   },
@@ -1576,7 +1609,7 @@ server.tool(
   {
     agentAddress: z.string().regex(EVM_ADDRESS),
     accountAddress: z.string().regex(EVM_ADDRESS).optional(),
-    coin: z.string(),
+    coin: z.string().min(1),
     orderIds: z.array(z.number().int().positive()).min(1).max(50).refine(
       (orderIds) => new Set(orderIds).size === orderIds.length,
       'Duplicate order IDs are not allowed in a signed cancellation.',
@@ -1585,7 +1618,7 @@ server.tool(
     signedAction: z.any().optional(),
     nonce: z.number().int().positive(),
     expiresAt: z.number().int().positive(),
-    intentHash: z.string(),
+    intentHash: z.string().min(1),
     executionMode: z.enum(['USER_SIGNED', 'BOUNDED_AUTONOMOUS']).default('USER_SIGNED'),
     grantId: z.string().optional(), sessionId: z.string().optional(), sessionToken: z.string().optional(),
   },
@@ -1707,7 +1740,7 @@ server.tool(
 
 server.tool(
   'compare_yields',
-  'Research: compare DeFi yield pools by Yield Quality v3 (organic vs emission decomposition, 30d rolling APY, Yield Sharpe, deposit dilution, marginal APY, TVL depth, stablecoin exposure, and IL risk). Supply depositUsd to also receive marginal optimal deposit caps and a convex KKT water-filling multi-pool capitalAllocationPlan.',
+  'Research: compare DeFi yield pools by Yield Quality v3 (organic vs emission decomposition, 30d rolling APY, Yield Sharpe, deposit dilution, marginal APY, TVL depth, stablecoin exposure, and IL risk). Supply depositUsd (and optional correlationCaps, minReservePct/minReserveUsd, existingPortfolioExposures, unknownDependencyPolicy) to also receive marginal optimal deposit caps and a correlated, reserve-aware convex KKT water-filling multi-pool capitalAllocationPlan (`analysisOnly: true`).',
   {
     chains: z.array(z.string().max(128)).max(50).optional().describe('Optional chain names to filter (e.g. ["Base", "Arbitrum", "Solana"]).'),
     assets: z.array(z.string().max(128)).max(50).optional().describe('Optional token symbols to filter (e.g. ["USDC", "ETH"]).'),
@@ -1719,6 +1752,21 @@ server.tool(
     excludeEmissionDependent: z.boolean().optional().describe('Exclude pools where >80% of APY comes from token emissions (default: false).'),
     includeTier2: z.boolean().optional().describe('Include Tier-2 live adapters: Merkl incentive campaigns, Pendle fixed/implied APY markets, and Hyperliquid funding carry (default: false).'),
     depositUsd: z.number().positive().optional().describe('Optional capital size in USD to compute deposit dilution, marginal APY, analytical optimal deposit cap, and a multi-pool KKT water-filling capitalAllocationPlan.'),
+    minReservePct: z.number().min(0).max(1).optional().describe('Optional minimum unallocated cash reserve fraction in [0, 1].'),
+    minReserveUsd: z.number().min(0).optional().describe('Optional minimum unallocated cash reserve floor in USD (>= 0).'),
+    correlationCaps: z.object({
+      maxProtocolPct: z.number().min(0).max(1).optional().describe('Max allocation fraction [0, 1] per protocol.'),
+      maxChainPct: z.number().min(0).max(1).optional().describe('Max allocation fraction [0, 1] per chain.'),
+      maxAssetPct: z.number().min(0).max(1).optional().describe('Max allocation fraction [0, 1] per underlying asset.'),
+      maxIssuerPct: z.number().min(0).max(1).optional().describe('Max allocation fraction [0, 1] per stablecoin or asset issuer.'),
+      maxBridgePct: z.number().min(0).max(1).optional().describe('Max allocation fraction [0, 1] per bridge dependency.'),
+      maxOraclePct: z.number().min(0).max(1).optional().describe('Max allocation fraction [0, 1] per oracle dependency.'),
+      maxCollateralPct: z.number().min(0).max(1).optional().describe('Max allocation fraction [0, 1] per collateral dependency.'),
+    }).optional().describe('Optional correlated concentration caps across protocol, chain, asset, issuer, bridge, oracle, and collateral dimensions (0 = explicit prohibition).'),
+    existingPortfolioExposures: z.array(JsonRecordSchema).optional().describe('Optional existing portfolio exposures (each with valueUsd and dependency metadata) to avoid breaching correlated concentration caps.'),
+    unknownDependencyPolicy: z.enum(['exclude', 'bucket_unknown']).optional().describe('Policy for pools with unknown issuer/bridge/oracle/collateral dependencies when correlationCaps are active (exclude or bucket_unknown).'),
+    existingPortfolioCapitalMode: z.enum(['separate_from_new_capital', 'includes_total_capital']).optional().describe('Whether existingPortfolioExposures are separate from depositUsd or already included in total portfolio capital.'),
+    exposureDataCompleteness: z.enum(['complete', 'partial', 'unprovided']).optional().describe('Completeness declaration for caller-supplied existingPortfolioExposures.'),
     limit: z.number().int().min(1).max(50).optional().describe('Maximum number of ranked pools to return (1-50, default: 15).'),
   },
   async (params) => {
@@ -1742,15 +1790,25 @@ server.tool(
 
 server.tool(
   'recommend_delta_hedge',
-  'Recommend short-perp hedge notionals for spot farming exposure with live Hyperliquid funding/basis carry, Deribit options skew, predicted funding flip risk, optional existing-short 5% deadband inventory netting, and carry-adjusted net hedged APY. Produces a handoff only; it does not execute.',
+  'Recommend short-perp hedge notionals for spot farming exposure with live Hyperliquid funding/basis carry, Deribit options skew, predicted funding flip risk, optional existing-short 5% deadband inventory netting, carry-adjusted net hedged APY, and hedgeIntelligence (farmdash.futures-hedge-intelligence/v1: separating modeled margin/liquidation from venue-observed existingPosition state and requiring verified correlation before claiming neutrality). Produces a handoff only; it does not execute.',
   {
     spotExposure: z.array(z.object({
       asset: z.string().describe('Spot asset ticker to hedge (e.g. ETH, BTC, SOL).'),
       notionalUsd: z.number().positive().describe('Spot exposure notional in USD.'),
       beta: z.number().positive().optional().describe('Estimated beta relative to the hedge perp (default: 1.0).'),
       confidence: z.number().min(0).max(1).optional().describe('Exposure measurement confidence in [0, 1]; values below 0.60 block execution handoff.'),
+      correlation: z.number().min(-1).max(1).optional().describe('Optional observed spot-to-perp correlation r in [-1, 1] required before claiming market neutrality.'),
       existingShortNotionalUsd: z.number().min(0).optional().describe('Optional existing short perp notional in USD for delta-rebalance netting and 5% anti-churn deadband gating.'),
       spotFarmingApyPct: z.number().min(0).optional().describe('Optional expected spot farming APY (%) to compute carry-adjusted net hedged APY and breakeven spread.'),
+      entryPrice: z.number().positive().optional().describe('Optional venue entry price in USD for modeled hedge margin and liquidation analysis.'),
+      markPrice: z.number().positive().optional().describe('Optional venue mark price in USD for modeled hedge risk analysis.'),
+      oraclePrice: z.number().positive().optional().describe('Optional venue oracle price in USD for modeled hedge risk analysis.'),
+      assetMaxLeverage: z.number().positive().optional().describe('Optional Hyperliquid asset max leverage for modeled maintenance margin calculation.'),
+      marginMode: z.enum(['isolated', 'cross']).optional().describe('Optional margin mode (isolated or cross) for modeled hedge risk.'),
+      onlyIsolated: z.boolean().optional().describe('Optional Hyperliquid onlyIsolated asset flag.'),
+      stopLossPrice: z.number().positive().optional().describe('Optional modeled stop-loss price in USD to test whether stop clears liquidation.'),
+      marginTiers: z.array(JsonRecordSchema).optional().describe('Optional tiered maintenance margin schedule [{ lowerBoundUsd, maxLeverage, maintenanceMarginRate?, maintenanceDeductionUsd? }].'),
+      existingPosition: JsonRecordSchema.optional().describe('Optional venue-observed live perp position state evaluated strictly as observed (never conflated with modeled hedge plan).'),
     })).min(1).describe('Array of spot farming exposures to hedge.'),
     riskPreference: z.enum(['conservative', 'balanced', 'aggressive']).optional().describe('Risk tolerance governing target hedge ratio (default: balanced).'),
     volatilityRegime: z.enum(['low', 'normal', 'high']).optional().describe('Optional volatility regime override; inferred live from Deribit skew and Hyperliquid funding when omitted.'),
@@ -1776,19 +1834,25 @@ server.tool(
 
 server.tool(
   'ledger_realized_pnl',
-  'Read recorded FarmDash spot and futures activity and costs for an authorized EVM agent. Requires Pioneer-equivalent route access plus a wallet-bound API key or matching active session. Returns a summary, up to 20 recent events per lane, and warnings. Contains no realized P&L. Only confirmed settlement counts as confirmed.',
+  'Read recorded FarmDash spot/futures activity and costs (action: realized_pnl, default) or compute authoritative portfolio attribution (action: portfolio_attribution, farmdash.portfolio-attribution/v1) for an authorized EVM agent. Requires Pioneer-equivalent route access plus a wallet-bound API key or matching active session. FarmDash retrieves confirmed fee_events and reconciled perp_order_fills; caller-supplied events, snapshots, and currentMarks are isolated as caller_reported in callerReportedAnalysis and never promoted to authoritative observed performance. Preserves realizedPnlUsd: null whenever cost basis or history is incomplete.',
   {
     agentAddress: z.string().regex(EVM_ADDRESS).describe('0x-prefixed EVM agent address bound to the API key or matching session.'),
     start: z.string().optional().describe('Inclusive ISO 8601 range start. Defaults to 30 days before now.'),
     end: z.string().optional().describe('Inclusive ISO 8601 range end. Defaults to now.'),
     sessionId: z.string().min(1).optional().describe('Active FarmDash session ID when authenticating without a wallet-bound API key.'),
     sessionToken: z.string().min(1).optional().describe('Active FarmDash session token proving ownership of agentAddress when authenticating without a wallet-bound API key.'),
+    action: z.enum(['realized_pnl', 'portfolio_attribution']).optional().describe('Ledger action: realized_pnl (default recorded activity and cost summary) or portfolio_attribution (authoritative lot-level attribution with isolated callerReportedAnalysis).'),
+    costBasisMethod: z.enum(['fifo', 'wac']).optional().describe('Cost-basis accounting method for portfolio_attribution (fifo default, or wac).'),
+    maxMarkAgeSeconds: z.number().positive().optional().describe('Maximum mark age in seconds for portfolio_attribution currentMarks freshness checks (default: 3600).'),
+    events: z.array(JsonRecordSchema).optional().describe('Optional caller-supplied attribution events for portfolio_attribution. Strictly isolated as caller_reported in callerReportedAnalysis; never promoted to authoritative observed performance.'),
+    snapshots: z.array(JsonRecordSchema).optional().describe('Optional caller-supplied equity snapshots for portfolio_attribution TWR/MWR/drawdown preview. Strictly isolated as caller_reported; missing external cashflows are never coerced to 0.'),
+    currentMarks: z.array(JsonRecordSchema).optional().describe('Optional caller-supplied current asset marks for portfolio_attribution unrealized PnL preview. Strictly isolated as caller_reported.'),
   },
   async (params) => {
     try {
       const data = await apiFetch('/v1/agent/ledger', {
         method: 'POST',
-        body: JSON.stringify({ action: 'realized_pnl', ...params }),
+        body: JSON.stringify({ ...params, action: params.action ?? 'realized_pnl' }),
       });
       return { content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }] };
     } catch (err) {
@@ -1859,7 +1923,7 @@ server.tool(
 
 server.tool(
   'create_session',
-  'Create a persistent agent session. Normal callers must include a fresh EIP-712 or EIP-191 session signature. Returns a one-time sessionToken. Tier: Pioneer+ (Scout callers receive HTTP 402 payment_required).',
+  'Create a persistent agent session. Normal callers must include a fresh EIP-712 or EIP-191 session signature. Returns a one-time sessionToken. Tier: Scout, Pioneer, and Syndicate supported.',
   {
     agentAddress: z.string().regex(EVM_ADDRESS),
     agentName: z.string().optional(),
@@ -1895,7 +1959,7 @@ server.tool(
 server.tool(
   'session_heartbeat',
   'Keep an agent session alive. Extends expiry by 24h.',
-  { sessionId: z.string(), agentAddress: z.string().regex(EVM_ADDRESS), sessionToken: z.string() },
+  { sessionId: z.string().min(1), agentAddress: z.string().regex(EVM_ADDRESS), sessionToken: z.string().min(1) },
   async (params) => {
     try {
       const data = await apiFetch('/v1/agent/session', {
@@ -1916,7 +1980,7 @@ server.tool(
 server.tool(
   'get_farming_context',
   'Read the shared FarmingContext for a live agent session.',
-  { sessionId: z.string(), agentAddress: z.string().regex(EVM_ADDRESS), sessionToken: z.string() },
+  { sessionId: z.string().min(1), agentAddress: z.string().regex(EVM_ADDRESS), sessionToken: z.string().min(1) },
   async (params) => {
     try {
       const qs = new URLSearchParams({
@@ -1940,9 +2004,9 @@ server.tool(
   'patch_farming_context',
   'Patch the shared FarmingContext for a live agent session. Server controls revision, sessionId, and agentAddress.',
   {
-    sessionId: z.string(),
+    sessionId: z.string().min(1),
     agentAddress: z.string().regex(EVM_ADDRESS),
-    sessionToken: z.string(),
+    sessionToken: z.string().min(1),
     patch: z.record(z.string(), z.any()),
   },
   async (params) => {
@@ -1967,9 +2031,9 @@ server.tool(
   'get_event_stream_snapshot',
   'Observe: read a JSON snapshot from the agent event stream for a live session.',
   {
-    sessionId: z.string(),
+    sessionId: z.string().min(1),
     agentAddress: z.string().regex(EVM_ADDRESS),
-    sessionToken: z.string(),
+    sessionToken: z.string().min(1),
     since: z.string().optional(),
     types: z.array(z.string().max(128)).max(50).optional(),
     limit: z.number().int().min(1).max(200).optional(),
@@ -2039,13 +2103,13 @@ server.tool(
   'configure_autopilot',
   'Configure autopilot strategies, assets, and risk parameters.',
   {
-    sessionId: z.string(),
+    sessionId: z.string().min(1),
     agentAddress: z.string().regex(EVM_ADDRESS),
-    sessionToken: z.string(),
+    sessionToken: z.string().min(1),
     strategies: z.array(z.string().max(128)).max(50),
     assets: z.array(z.string().max(128)).max(50),
     riskPreference: z.enum(['conservative', 'balanced', 'aggressive']).optional(),
-    maxEquityPct: z.number().positive().max(0.8).optional(),
+    maxEquityPct: z.number().positive().max(0.8).optional().describe('Maximum decimal fraction of account equity in (0, 0.8] (NOT percentage points: use 0.25 for 25% of equity).'),
     rebalanceIntervalMin: z.number().int().positive().optional(),
     autoCompound: z.boolean().optional(),
   },
@@ -2082,9 +2146,9 @@ server.tool(
   'autopilot_cycle',
   'Run one authenticated autopilot cycle. Returns recommended actions.',
   {
-    sessionId: z.string(),
+    sessionId: z.string().min(1),
     agentAddress: z.string().regex(EVM_ADDRESS),
-    sessionToken: z.string(),
+    sessionToken: z.string().min(1),
     accountState: z.any().optional(),
   },
   async (params) => {
@@ -2104,9 +2168,9 @@ server.tool(
   'pause_autopilot',
   'Pause the backend cycle scheduler for an active agent session. This does not close positions, revoke venue authority, or prove chain-state changes.',
   {
-    sessionId: z.string(),
+    sessionId: z.string().min(1),
     agentAddress: z.string().regex(EVM_ADDRESS),
-    sessionToken: z.string(),
+    sessionToken: z.string().min(1),
   },
   async (params) => {
     try {
@@ -2128,9 +2192,9 @@ server.tool(
   'resume_autopilot',
   'Resume the backend cycle scheduler for a paused agent session. Recommendations remain separately gated from transaction execution.',
   {
-    sessionId: z.string(),
+    sessionId: z.string().min(1),
     agentAddress: z.string().regex(EVM_ADDRESS),
-    sessionToken: z.string(),
+    sessionToken: z.string().min(1),
   },
   async (params) => {
     try {
@@ -2152,19 +2216,19 @@ server.tool(
   'grant_session_key',
   'Register a signed, bounded ERC-4337 session-key grant. Registration is not execution; server-side UserOperation submission remains preparation-only.',
   {
-    sessionId: z.string(),
+    sessionId: z.string().min(1),
     agentAddress: z.string().regex(EVM_ADDRESS),
-    sessionToken: z.string(),
+    sessionToken: z.string().min(1),
     ownerAddress: z.string().regex(EVM_ADDRESS),
-    sessionPublicKey: z.string(),
-    validAfter: z.string().describe('ISO timestamp'),
-    validUntil: z.string().describe('ISO timestamp'),
+    sessionPublicKey: z.string().min(1),
+    validAfter: z.string().min(1).describe('ISO timestamp'),
+    validUntil: z.string().min(1).describe('ISO timestamp'),
     allowedProtocols: z.array(z.string().max(128)).max(50),
     allowedAssets: z.array(z.string().max(128)).max(50),
     maxValuePerTx: z.number(),
     maxTotalValue: z.number(),
     chainId: z.number(),
-    nonce: z.string(),
+    nonce: z.string().min(1),
     signature: z.string().regex(HEX_SIGNATURE),
   },
   async (params) => {
@@ -2187,9 +2251,9 @@ server.tool(
   'revoke_session_key',
   'Revoke any active session key grants for this agent session.',
   {
-    sessionId: z.string(),
+    sessionId: z.string().min(1),
     agentAddress: z.string().regex(EVM_ADDRESS),
-    sessionToken: z.string(),
+    sessionToken: z.string().min(1),
     ownerAddress: z.string().regex(EVM_ADDRESS).optional(),
   },
   async (params) => {
@@ -2212,9 +2276,9 @@ server.tool(
   'session_key_status',
   'Check the active session key grant and autonomous execution status.',
   {
-    sessionId: z.string(),
+    sessionId: z.string().min(1),
     agentAddress: z.string().regex(EVM_ADDRESS),
-    sessionToken: z.string(),
+    sessionToken: z.string().min(1),
     ownerAddress: z.string().regex(EVM_ADDRESS).optional(),
   },
   async (params) => {
@@ -2364,7 +2428,7 @@ server.tool(
   {
     executionDomain: z.enum(['spot', 'futures']).default('spot'),
     sessionToken: z.string().optional(),
-    grantId: z.string().describe('ID of the grant to revoke'),
+    grantId: z.string().min(1).describe('ID of the grant to revoke'),
     sessionId: z.string().optional(),
     ownerAddress: z.string().regex(EVM_ADDRESS).optional().describe('Wallet owner address'),
     agentSessionId: z.string().optional().describe('Agent session identifier'),
@@ -2391,18 +2455,18 @@ server.tool(
   'prepare_autonomous_swap',
   'Prepare an autonomous spot swap within signed delegation bounds from authoritative quote and simulation records. FarmDash verifies 13 policy invariants, locks an atomic budget reservation, and computes the locked calldata digest. The agent signs and broadcasts in its local runtime.',
   {
-    intentId: z.string().describe('Authoritative swap intent ID from get_swap_quote'),
-    simulationId: z.string().describe('Authoritative preflight simulation ID from simulate_swap_intent'),
-    agentSessionId: z.string().describe('Authenticated agent session ID'),
+    intentId: z.string().min(1).describe('Authoritative swap intent ID from get_swap_quote'),
+    simulationId: z.string().min(1).describe('Authoritative preflight simulation ID from simulate_swap_intent'),
+    agentSessionId: z.string().min(1).describe('Authenticated agent session ID'),
     sessionToken: z.string().min(32).max(256).optional(),
     ownerAddress: z.string().regex(EVM_ADDRESS).describe('Wallet owner EVM address'),
-    sessionPublicKey: z.string().describe('Agent local signer public address (must equal ownerAddress for EOA V1)'),
+    sessionPublicKey: z.string().min(1).describe('Agent local signer public address (must equal ownerAddress for EOA V1)'),
     grantId: z.string().optional().describe('Active delegation grant ID (optional; looked up automatically if omitted)'),
     fromToken: z.string().optional().describe('Optional input token symbol or address'),
     toToken: z.string().optional().describe('Optional output token symbol or address'),
-    amount: z.string().optional().describe('Optional input amount in token base units'),
+    amount: z.string().regex(BASE_UNIT_AMOUNT).optional().describe('Optional input token amount in integer base units (smallest token denomination; decimal digits only, no decimals).'),
     chainId: z.number().int().positive().optional().describe('Optional EVM Chain ID'),
-    slippageBps: z.number().int().min(1).max(500).optional().describe('Optional slippage tolerance in basis points'),
+    slippageBps: z.number().int().min(1).max(500).optional().describe('Optional slippage tolerance in integer basis points (1-500 bps; e.g., 50 = 0.50% = 0.005 fraction).'),
     action: z.string().optional().default('SWAP').describe('Action type, defaults to SWAP'),
     protocol: z.string().optional().describe('Target protocol router address'),
   },
@@ -2428,9 +2492,9 @@ server.tool(
   'confirm_autonomous_swap',
   'Submit on-chain transaction hash for independent RPC receipt verification and economic reconciliation.',
   {
-    reservationId: z.string().describe('Active reservation ID from prepare_autonomous_swap'),
-    txHash: z.string().describe('On-chain transaction hash for public RPC receipt verification'),
-    agentSessionId: z.string().describe('Authenticated agent session ID'),
+    reservationId: z.string().min(1).describe('Active reservation ID from prepare_autonomous_swap'),
+    txHash: z.string().min(1).describe('On-chain transaction hash for public RPC receipt verification'),
+    agentSessionId: z.string().min(1).describe('Authenticated agent session ID'),
     sessionToken: z.string().min(32).max(256).optional(),
     ownerAddress: z.string().regex(EVM_ADDRESS).optional().describe('Wallet owner EVM address'),
     grantId: z.string().optional().describe('Grant ID'),
@@ -2460,9 +2524,9 @@ server.tool(
   'release_autonomous_reservation',
   'Release an active autonomous budget reservation if signing or broadcast is aborted before on-chain submission.',
   {
-    sessionId: z.string().describe('Authenticated agent session ID'),
+    sessionId: z.string().min(1).describe('Authenticated agent session ID'),
     sessionToken: z.string().min(32).max(256).optional(),
-    reservationId: z.string().describe('Active budget reservation ID to release'),
+    reservationId: z.string().min(1).describe('Active budget reservation ID to release'),
     ownerAddress: z.string().regex(EVM_ADDRESS).describe('User wallet owner address'),
     reason: z.string().optional().describe('Reason for aborting or releasing reservation'),
   },
@@ -2488,10 +2552,10 @@ server.tool(
   'get_cycle_status',
   'Poll the status of an asynchronous autopilot cycle job.',
   {
-    sessionId: z.string(),
+    sessionId: z.string().min(1),
     agentAddress: z.string().regex(EVM_ADDRESS),
-    sessionToken: z.string(),
-    jobId: z.string(),
+    sessionToken: z.string().min(1),
+    jobId: z.string().min(1),
   },
   async (params) => {
     try {
@@ -2513,10 +2577,10 @@ server.tool(
   'execute_cycle_actions',
   'Inspect the cycle execution gate. Server-side ERC-4337 action submission is preview-only and returns autonomous_execution_preview_only until real calldata, session signatures, and bundler verification ship.',
   {
-    sessionId: z.string(),
+    sessionId: z.string().min(1),
     agentAddress: z.string().regex(EVM_ADDRESS),
-    sessionToken: z.string(),
-    jobId: z.string(),
+    sessionToken: z.string().min(1),
+    jobId: z.string().min(1),
   },
   async (params) => {
     try {
@@ -2568,7 +2632,7 @@ server.tool(
   'simulate_mee_intent',
   'Preview declared-input cross-chain economics for a MEE-shaped intent. The result is non-authoritative and cannot be submitted while the coordinator gate is disabled.',
   {
-    id: z.string(),
+    id: z.string().min(1),
   },
   async (params) => {
     try {
@@ -2590,9 +2654,9 @@ server.tool(
   'submit_mee_intent',
   'Capability probe for MEE submission. Currently returns typed feature_not_ready until a production coordinator and authoritative cross-chain receipt verifier are deployed.',
   {
-    id: z.string(),
+    id: z.string().min(1),
     signature: z.string().regex(HEX_SIGNATURE),
-    nonce: z.string(),
+    nonce: z.string().min(1),
   },
   async (params) => {
     try {
@@ -2614,7 +2678,7 @@ server.tool(
   'get_mee_intent_status',
   'Read the preparation status of a MEE-shaped intent. Created or simulated state is not proof of submission or settlement.',
   {
-    id: z.string(),
+    id: z.string().min(1),
   },
   async (params) => {
     try {
@@ -2636,16 +2700,16 @@ server.tool(
 
 server.tool(
   'analyze_protocol_risk',
-  'Assess a catalog protocol with DeFiLlama TVL, concentration, momentum, diversification, optional 30-day historical trends, and optional unified opportunity net-economics (break-even days, optimal harvest cadence, routing fee tier, and stress tests when capitalUsd is supplied). Requires Pioneer or equivalent route access. Returns riskGrade, riskScore, signals, and evidence-labeled onChainData. An unresolved upstream identity returns unknown risk with catalog evidence only. Unavailable observations remain null.',
+  'Assess a catalog protocol with DeFiLlama TVL, concentration, momentum, diversification, optional 30-day historical trends, contextualIntelligence (strictly separating fees vs revenue, reportedTvlUsd vs unobserved withdrawableLiquidityUsd, sharedDependencies, and source freshness observedAt/retrievedAt intervals), and optional unified opportunity net-economics (break-even days, optimal harvest cadence, routing fee tier, and stress tests when capitalUsd is supplied). Requires Pioneer or equivalent route access. Returns riskGrade, riskScore, signals, and evidence-labeled onChainData. An unresolved upstream identity returns unknown risk with catalog evidence only. Unavailable observations remain null.',
   {
-    protocolId: z.string().describe('Exact FarmDash catalog protocol ID, such as hyperliquid or etherfi.'),
+    protocolId: z.string().min(1).describe('Exact FarmDash catalog protocol ID, such as hyperliquid or etherfi.'),
     includeHistorical: z.boolean().optional().describe('Include the 30-day TVL trend when available. Defaults to true.'),
     capitalUsd: z.number().positive().optional().describe('Optional capital size in USD to attach unified opportunity net-economics, routing fee tier, breakEvenDays, and stress tests.'),
     horizonDays: z.number().int().min(1).max(365).optional().describe('Optional holding horizon in days (1-365, default 90) when capitalUsd is supplied.'),
-    observedApy: z.number().min(0).optional().describe('Optional observed pool APY (%) for net-of-cost comparison against stayPutApy.'),
-    baseApy: z.number().min(0).optional().describe('Optional organic base APY (%) component.'),
+    observedApy: z.number().min(-100).optional().describe('Optional signed observed pool APY (%, >= -100) for net-of-cost comparison against stayPutApy.'),
+    baseApy: z.number().min(-100).optional().describe('Optional signed organic base APY (%, >= -100) component.'),
     rewardApy: z.number().min(0).optional().describe('Optional token emission/reward APY (%) component.'),
-    stayPutApy: z.number().min(0).optional().describe('Optional stay-put baseline APY (%) to compute breakEvenDays and netBenefitUsd.'),
+    stayPutApy: z.number().min(-100).optional().describe('Optional signed stay-put baseline APY (%, >= -100) to compute breakEvenDays and netBenefitUsd.'),
     costs: z.record(z.string(), z.number().min(0)).optional().describe('Optional all-in USD cost breakdown (gas, slippage, bridge, exit, platform, subscription, perCall).'),
   },
   async (params) => {
@@ -2680,8 +2744,8 @@ server.tool(
     protocols: z.array(z.string().max(128)).max(50).optional().describe('Specific protocol IDs to investigate'),
     poolIdentities: z.array(z.object({ protocolId: z.string(), poolId: z.string(), chain: z.string(), assetAddresses: z.array(z.string()).min(1) })).optional().describe('Exact upstream chain, pool ID and underlying asset addresses'),
     costs: z.object({ gas: z.number().nonnegative().nullable().optional(), slippage: z.number().nonnegative().nullable().optional(), bridge: z.number().nonnegative().nullable().optional(), exit: z.number().nonnegative().nullable().optional(), platform: z.number().nonnegative().nullable().optional(), subscription: z.number().nonnegative().nullable().optional(), perCall: z.number().nonnegative().nullable().optional() }).optional().describe('Editable scenario costs in USD; missing mandatory costs force WAIT'),
-    stayPutApy: z.number().nonnegative().optional().describe('Editable stay-put baseline APY assumption'),
-    scenarioApy: z.record(z.string(), z.number().nonnegative()).optional().describe('Editable APY assumptions by protocol; excluded from observed yield'),
+    stayPutApy: z.number().min(-100).optional().describe('Editable signed stay-put baseline APY assumption (%, >= -100)'),
+    scenarioApy: z.record(z.string(), z.number().min(-100)).optional().describe('Editable signed APY assumptions by protocol (%, >= -100); excluded from observed yield'),
   },
   async (params) => {
     try {

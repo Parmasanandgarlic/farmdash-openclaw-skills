@@ -58,8 +58,8 @@ export const MCP_TOOL_DISCOVERY: Readonly<Record<string, DiscoveryTool>> = {
     ],
     "side_effect_class": "read_only",
     "risk_class": "informational",
-    "availability": "available_with_tier_gate",
-    "tier": "pioneer_plus_or_x402",
+    "availability": "available",
+    "tier": "scout_plus",
     "skill_affinity": [
       "farmdash-futures-strategist"
     ],
@@ -283,8 +283,8 @@ export const MCP_TOOL_DISCOVERY: Readonly<Record<string, DiscoveryTool>> = {
     ],
     "side_effect_class": "read_only",
     "risk_class": "informational",
-    "availability": "available_with_tier_gate",
-    "tier": "pioneer_plus_or_x402",
+    "availability": "available",
+    "tier": "scout_plus",
     "skill_affinity": [
       "farmdash-futures-strategist"
     ],
@@ -314,7 +314,7 @@ export const MCP_TOOL_DISCOVERY: Readonly<Record<string, DiscoveryTool>> = {
     ],
     "side_effect_class": "control_state",
     "risk_class": "stateful",
-    "availability": "available_with_tier_gate",
+    "availability": "available",
     "tier": "scout_capacity_signature_gated",
     "skill_affinity": [
       "farmdash-futures-strategist"
@@ -659,8 +659,8 @@ export const MCP_TOOL_DISCOVERY: Readonly<Record<string, DiscoveryTool>> = {
     ],
     "side_effect_class": "planning_state",
     "risk_class": "stateful",
-    "availability": "available_with_tier_gate",
-    "tier": "pioneer_plus",
+    "availability": "available",
+    "tier": "scout_plus",
     "skill_affinity": [
       "farmdash-autonomous-operator"
     ],
@@ -788,7 +788,7 @@ export const MCP_TOOL_DISCOVERY: Readonly<Record<string, DiscoveryTool>> = {
     ],
     "side_effect_class": "financial_submission",
     "risk_class": "financial",
-    "availability": "available_with_tier_gate",
+    "availability": "available",
     "tier": "scout_capacity_signature_gated",
     "skill_affinity": [
       "farmdash-futures-strategist"
@@ -1202,8 +1202,8 @@ export const MCP_TOOL_DISCOVERY: Readonly<Record<string, DiscoveryTool>> = {
     ],
     "side_effect_class": "read_only",
     "risk_class": "informational",
-    "availability": "available_with_tier_gate",
-    "tier": "pioneer_plus_or_x402",
+    "availability": "available",
+    "tier": "scout_plus",
     "skill_affinity": [
       "farmdash-futures-strategist"
     ],
@@ -1375,7 +1375,8 @@ export const MCP_TOOL_DISCOVERY: Readonly<Record<string, DiscoveryTool>> = {
     "primary_domain": "wallet",
     "intent_classes": [
       "positions",
-      "health"
+      "health",
+      "lending_health"
     ],
     "lifecycle_stage": "observation",
     "authority_model": [
@@ -1390,11 +1391,14 @@ export const MCP_TOOL_DISCOVERY: Readonly<Record<string, DiscoveryTool>> = {
     ],
     "search_intents": [
       "positions",
-      "health"
+      "health",
+      "lending health"
     ],
     "negative_intents": [],
     "prerequisites": [],
-    "next_lifecycle_tools": [],
+    "next_lifecycle_tools": [
+      "get_wallet_balances"
+    ],
     "profile_eligibility": [
       "portfolio"
     ]
@@ -1917,9 +1921,7 @@ export const MCP_TOOL_DISCOVERY: Readonly<Record<string, DiscoveryTool>> = {
       "optimization"
     ],
     "negative_intents": [],
-    "prerequisites": [
-      "get_portfolio_summary"
-    ],
+    "prerequisites": [],
     "next_lifecycle_tools": [],
     "profile_eligibility": [
       "portfolio"
@@ -2132,7 +2134,7 @@ export const MCP_TOOL_DISCOVERY: Readonly<Record<string, DiscoveryTool>> = {
     ],
     "side_effect_class": "financial_preparation",
     "risk_class": "financial",
-    "availability": "available_with_tier_gate",
+    "availability": "available",
     "tier": "scout_capacity_signature_gated",
     "skill_affinity": [
       "farmdash-futures-strategist"
@@ -2322,8 +2324,8 @@ export const MCP_TOOL_DISCOVERY: Readonly<Record<string, DiscoveryTool>> = {
     ],
     "side_effect_class": "reconciliation",
     "risk_class": "stateful",
-    "availability": "available_with_tier_gate",
-    "tier": "mixed_runtime_policy",
+    "availability": "available",
+    "tier": "scout_plus",
     "skill_affinity": [
       "farmdash-futures-strategist"
     ],
@@ -2775,8 +2777,8 @@ export const MCP_TOOL_DISCOVERY: Readonly<Record<string, DiscoveryTool>> = {
     ],
     "side_effect_class": "read_only",
     "risk_class": "informational",
-    "availability": "available_with_tier_gate",
-    "tier": "scout_preview_pioneer_full",
+    "availability": "available",
+    "tier": "scout_plus",
     "skill_affinity": [
       "farmdash-futures-strategist"
     ],
@@ -2805,7 +2807,7 @@ export const MCP_TOOL_DISCOVERY: Readonly<Record<string, DiscoveryTool>> = {
     ],
     "side_effect_class": "read_only",
     "risk_class": "informational",
-    "availability": "available_with_tier_gate",
+    "availability": "available",
     "tier": "scout_plus",
     "skill_affinity": [
       "farmdash-futures-strategist"
@@ -2905,8 +2907,8 @@ export const MCP_TOOL_DISCOVERY: Readonly<Record<string, DiscoveryTool>> = {
     ],
     "side_effect_class": "control_state",
     "risk_class": "stateful",
-    "availability": "available_with_tier_gate",
-    "tier": "pioneer_plus",
+    "availability": "available",
+    "tier": "scout_plus",
     "skill_affinity": [
       "farmdash-autonomous-operator"
     ],

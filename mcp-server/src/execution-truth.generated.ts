@@ -125,6 +125,40 @@ export const CAPABILITY_READINESS_V2 = Object.freeze({
       },
       "caveat": "Simulation preflight has zero side effects and never grants execution authority or proves settlement. Declared prerequisites: evm_simulation_rpc."
     },
+    "spot.composer_quote": {
+      "schema_version": "farmdash.capability-readiness/v2",
+      "capability_id": "spot.composer_quote",
+      "domain": "spot",
+      "subcapability": "lifi_composer_quote",
+      "legacy_implementation_status": "operational",
+      "implementation_status": "implemented",
+      "configuration_status": "unknown",
+      "verification_status": "not_run",
+      "effective_availability": "unknown",
+      "missing_prerequisites": [],
+      "required_authority": [
+        "none_for_quote_or_dry_run",
+        "customer_local_signature_and_broadcast_for_execution"
+      ],
+      "entitlement_scope": "scout_free_quota_or_x402_or_subscription",
+      "evidence": {
+        "scope": "static_build_artifact",
+        "observed_at": null,
+        "expires_at": null,
+        "source": "static-build-artifact",
+        "deployment_id": null,
+        "freshness_seconds": null,
+        "proves_funded_execution": false,
+        "proves_customer_authorization": false
+      },
+      "next_action": {
+        "code": "resolve_live_readiness",
+        "retryable": true,
+        "live_status_url": "https://www.farmdash.one/api/v1/agent/status",
+        "guidance": "Static artifact declares implementation only (implemented). Prerequisites: lifi_integrator_configuration. Verify live readiness at https://www.farmdash.one/api/v1/agent/status."
+      },
+      "caveat": "LI.FI Composer quote requires LIFI_INTEGRATOR_ID (optional LIFI_API_KEY) and returns unsigned bundle and exact-amount ERC-20 approval calldata only. Does not use the compatibility swap governor or durable intent store; dry_run=true validates locally without upstream calls; customer wallet signs and broadcasts. Declared prerequisites: lifi_integrator_configuration."
+    },
     "spot.preparation": {
       "schema_version": "farmdash.capability-readiness/v2",
       "capability_id": "spot.preparation",
@@ -434,6 +468,38 @@ export const CAPABILITY_READINESS_V2 = Object.freeze({
         "guidance": "Static artifact declares implementation only (implemented). Prerequisites: jupiter_quote_api. Verify live readiness at https://www.farmdash.one/api/v1/agent/status."
       },
       "caveat": "Solana quote preview is non-authoritative pricing intelligence and is never executable on the EVM compatibility router. Declared prerequisites: jupiter_quote_api."
+    },
+    "solana.wallet_balances": {
+      "schema_version": "farmdash.capability-readiness/v2",
+      "capability_id": "solana.wallet_balances",
+      "domain": "solana",
+      "subcapability": "wallet_balances",
+      "implementation_status": "implemented",
+      "configuration_status": "unknown",
+      "verification_status": "not_run",
+      "effective_availability": "unknown",
+      "missing_prerequisites": [],
+      "required_authority": [
+        "none"
+      ],
+      "entitlement_scope": "scout_free_quota_or_x402_or_subscription",
+      "evidence": {
+        "scope": "static_build_artifact",
+        "observed_at": null,
+        "expires_at": null,
+        "source": "static-build-artifact",
+        "deployment_id": null,
+        "freshness_seconds": null,
+        "proves_funded_execution": false,
+        "proves_customer_authorization": false
+      },
+      "next_action": {
+        "code": "resolve_live_readiness",
+        "retryable": true,
+        "live_status_url": "https://www.farmdash.one/api/v1/agent/status",
+        "guidance": "Static artifact declares implementation only (implemented). Prerequisites: solana_rpc_configuration. Verify live readiness at https://www.farmdash.one/api/v1/agent/status."
+      },
+      "caveat": "Helius-backed public Solana wallet balance reads require the approved RPC configuration, not the durable execution store. Configuration alone proves neither successful reads nor execution or settlement. Declared prerequisites: solana_rpc_configuration."
     },
     "solana.USER_SIGNED": {
       "schema_version": "farmdash.capability-readiness/v2",
