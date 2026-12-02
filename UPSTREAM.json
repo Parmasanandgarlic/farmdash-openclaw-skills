@@ -140,25 +140,25 @@
       "sha256": "2bb7a37e4483d0ea6c9b669902fb41c623d9af663ce16349761c0520209831b6",
       "source": "hermes-plugin/UPSTREAM.json"
     },
-    "hermes-plugin/contracts\\tool-inventory.json": {
+    "hermes-plugin/contracts/tool-inventory.json": {
       "sha256": "8044219e6560a1525336a4c808989badff2fd30067ce261e02b742f2556b0904",
-      "source": "hermes-plugin/contracts\\tool-inventory.json"
+      "source": "hermes-plugin/contracts/tool-inventory.json"
     },
-    "hermes-plugin/docs\\capabilities.md": {
+    "hermes-plugin/docs/capabilities.md": {
       "sha256": "c16f602a9188908e3eeb557360c49d56c1dae716b800b56a96fa56bee30be09c",
-      "source": "hermes-plugin/docs\\capabilities.md"
+      "source": "hermes-plugin/docs/capabilities.md"
     },
-    "hermes-plugin/docs\\data-and-costs.md": {
+    "hermes-plugin/docs/data-and-costs.md": {
       "sha256": "49579e4ec3f7de10482d6bcf879eed587af057ce4cbf79d4345401f2238b73fc",
-      "source": "hermes-plugin/docs\\data-and-costs.md"
+      "source": "hermes-plugin/docs/data-and-costs.md"
     },
-    "hermes-plugin/docs\\decision-protocol.md": {
+    "hermes-plugin/docs/decision-protocol.md": {
       "sha256": "03ae501b1fea1eaa5cdae3e49d14b9edc3762a8170bc3810bf89f9f3cd8d4320",
-      "source": "hermes-plugin/docs\\decision-protocol.md"
+      "source": "hermes-plugin/docs/decision-protocol.md"
     },
-    "hermes-plugin/docs\\troubleshooting.md": {
+    "hermes-plugin/docs/troubleshooting.md": {
       "sha256": "426b0825c630b51a251292bb4f10603cf346898938e77e9d3bce01d6c246e23d",
-      "source": "hermes-plugin/docs\\troubleshooting.md"
+      "source": "hermes-plugin/docs/troubleshooting.md"
     },
     "hermes-plugin/mcp.json": {
       "sha256": "c635bcf5d7c6a442fc2792693c57e2998b97000d2d697ff722cc920049cf122c",
@@ -168,45 +168,45 @@
       "sha256": "d771e7ada497b568d64ebf459d2660246bed1d89a7858b1aadccf72ae1b74d11",
       "source": "hermes-plugin/plugin.json"
     },
-    "hermes-plugin/skills\\farmdash-autonomous-operator\\SKILL.md": {
+    "hermes-plugin/skills/farmdash-autonomous-operator/SKILL.md": {
       "sha256": "3dd22bdfef9cd70819971c0e902fa914fe44fabdc2b9315875d1c2f635a2e238",
-      "source": "hermes-plugin/skills\\farmdash-autonomous-operator\\SKILL.md"
+      "source": "hermes-plugin/skills/farmdash-autonomous-operator/SKILL.md"
     },
-    "hermes-plugin/skills\\farmdash-camp-guard\\SKILL.md": {
+    "hermes-plugin/skills/farmdash-camp-guard/SKILL.md": {
       "sha256": "8d4cb1ed8dc072aa4ccdd9acf838bb32377506a3619f357b50120d45c313107c",
-      "source": "hermes-plugin/skills\\farmdash-camp-guard\\SKILL.md"
+      "source": "hermes-plugin/skills/farmdash-camp-guard/SKILL.md"
     },
-    "hermes-plugin/skills\\farmdash-futures-strategist\\SKILL.md": {
+    "hermes-plugin/skills/farmdash-futures-strategist/SKILL.md": {
       "sha256": "851285daa46f2fd93e94ba2f0e731caeeb401d868025c813921446f2e3054335",
-      "source": "hermes-plugin/skills\\farmdash-futures-strategist\\SKILL.md"
+      "source": "hermes-plugin/skills/farmdash-futures-strategist/SKILL.md"
     },
-    "hermes-plugin/skills\\farmdash-hedge-warden\\SKILL.md": {
+    "hermes-plugin/skills/farmdash-hedge-warden/SKILL.md": {
       "sha256": "4aa700fefa484d43b3e1d6f6835ca1cb17ca10f878aa7f669a46616f291d941b",
-      "source": "hermes-plugin/skills\\farmdash-hedge-warden\\SKILL.md"
+      "source": "hermes-plugin/skills/farmdash-hedge-warden/SKILL.md"
     },
-    "hermes-plugin/skills\\farmdash-ledger-keeper\\SKILL.md": {
+    "hermes-plugin/skills/farmdash-ledger-keeper/SKILL.md": {
       "sha256": "ec655a35c474f62bd58bc698c6206fca9afe903524a0d71129428d7c6c686da4",
-      "source": "hermes-plugin/skills\\farmdash-ledger-keeper\\SKILL.md"
+      "source": "hermes-plugin/skills/farmdash-ledger-keeper/SKILL.md"
     },
-    "hermes-plugin/skills\\farmdash-signal-architect\\SKILL.md": {
+    "hermes-plugin/skills/farmdash-signal-architect/SKILL.md": {
       "sha256": "89cbcdbd7f049ee89c85f01269fcb2f25aa3369d01192d8318f5874a7cfdac67",
-      "source": "hermes-plugin/skills\\farmdash-signal-architect\\SKILL.md"
+      "source": "hermes-plugin/skills/farmdash-signal-architect/SKILL.md"
     },
-    "hermes-plugin/skills\\farmdash-supply-master\\SKILL.md": {
+    "hermes-plugin/skills/farmdash-supply-master/SKILL.md": {
       "sha256": "2545d1a0e5d64cfea4e1f06f336c0d5b857846be298a037a6fd70a7ec2d20755",
-      "source": "hermes-plugin/skills\\farmdash-supply-master\\SKILL.md"
+      "source": "hermes-plugin/skills/farmdash-supply-master/SKILL.md"
     },
-    "hermes-plugin/skills\\farmdash-trail-intelligence\\SKILL.md": {
+    "hermes-plugin/skills/farmdash-trail-intelligence/SKILL.md": {
       "sha256": "59145cf69047069c506b205835e22cea78ac62bd692248c122f6f334a6dc5039",
-      "source": "hermes-plugin/skills\\farmdash-trail-intelligence\\SKILL.md"
+      "source": "hermes-plugin/skills/farmdash-trail-intelligence/SKILL.md"
     },
-    "hermes-plugin/skills\\farmdash-trail-marshal\\SKILL.md": {
+    "hermes-plugin/skills/farmdash-trail-marshal/SKILL.md": {
       "sha256": "7e8dc42f42d6bea95dea00edc70d9e0bd30f7700ab7ab1380fab5193836bfe6c",
-      "source": "hermes-plugin/skills\\farmdash-trail-marshal\\SKILL.md"
+      "source": "hermes-plugin/skills/farmdash-trail-marshal/SKILL.md"
     },
-    "hermes-plugin/skills\\farmdash-wagon-steward\\SKILL.md": {
+    "hermes-plugin/skills/farmdash-wagon-steward/SKILL.md": {
       "sha256": "d6581c129f70c9e31a72d28d1de56a479e8b60c62b876f40c9af3c1ef63f10f7",
-      "source": "hermes-plugin/skills\\farmdash-wagon-steward\\SKILL.md"
+      "source": "hermes-plugin/skills/farmdash-wagon-steward/SKILL.md"
     },
     "mcp-server/server.json": {
       "sha256": "68754ba30e53325fff210b91f6f5cf455300961db7f012540ad3dd2f9cc24014",
