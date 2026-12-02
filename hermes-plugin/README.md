@@ -1,6 +1,8 @@
 # FarmDash for Hermes
 
-Zero-custody DeFi market intelligence and evidence-based research for Hermes agents. Ten transport-aware FarmDash skill families share one reviewed, credential-free remote MCP research connection (`https://www.farmdash.one/api/mcp?profile=public-research`).
+Zero-custody DeFi market intelligence and evidence-based research for Hermes agents. Ten transport-aware FarmDash skill families share one reviewed, credential-free remote MCP research connection (`https://www.farmdash.one/api/mcp?profile=public-research`), scoped to activate only when the user explicitly requests FarmDash (or FarmDash Trail Heat).
+
+The FarmDash team publishing this package operates www.farmdash.one and its MCP server, and FarmDash may earn referral or routing fees from venues it links to.
 
 ## Supported scope (initial public release)
 
