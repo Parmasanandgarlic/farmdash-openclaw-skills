@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "farmdash": {
+      "url": "https://www.farmdash.one/api/mcp?profile=public-research",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "none"
+          }
+        }
+      }
+    }
+  }
+}

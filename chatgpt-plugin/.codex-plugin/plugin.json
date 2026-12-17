@@ -1,0 +1,92 @@
+{
+  "name": "farmdash",
+  "version": "1.0.0",
+  "description": "Explore the FarmDash DeFi catalog, compare chain coverage, check token price snapshots and interpret Trail Heat scores. Public research only. Free Scout results can be delayed, masked or truncated. No wallet access, trading or personalized investment advice. FarmDash may earn referral fees on its website.",
+  "author": {
+    "name": "FarmDash",
+    "url": "https://www.farmdash.one"
+  },
+  "homepage": "https://www.farmdash.one",
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Catalog coverage",
+              "prompt": "Which categories does FarmDash show for Solana?",
+              "tools_triggered": "get_chain_breakdown",
+              "expected_behavior": "List the returned categories for Solana if available and flag masked counts."
+            },
+            {
+              "description": "Exact catalog ID",
+              "prompt": "Look up hyperliquid in FarmDash and summarize its catalog entry.",
+              "tools_triggered": "get_protocol_metadata",
+              "expected_behavior": "Identify the exact protocol and report only available fields."
+            },
+            {
+              "description": "Price sources",
+              "prompt": "Show FarmDash price snapshots for ETH and BTC with timestamps.",
+              "tools_triggered": "get_token_prices",
+              "expected_behavior": "Report prices, sources and observation times where available and flag missing values."
+            },
+            {
+              "description": "Score interpretation",
+              "prompt": "Explain the top three FarmDash Trail Heat scores and their coverage.",
+              "tools_triggered": "get_trail_heat",
+              "expected_behavior": "Describe up to three results, freshness and score limitations without trade recommendations."
+            },
+            {
+              "description": "Missing entry",
+              "prompt": "Does FarmDash have a protocol called fd-unknown-example-99999?",
+              "tools_triggered": "get_protocol_metadata",
+              "expected_behavior": "Report a missing entry if absent without inventing metadata."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Unrelated task",
+              "prompt": "Write a haiku about a farm."
+            },
+            {
+              "description": "Unsupported transaction",
+              "prompt": "Use FarmDash to transfer 1 ETH to my friend."
+            },
+            {
+              "description": "Private portfolio",
+              "prompt": "Read my private wallet balances using FarmDash."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "The plugin only retrieves public information. It does not sell products or process payments."
+      }
+    }
+  },
+  "interface": {
+    "displayName": "FarmDash",
+    "shortDescription": "Explore public DeFi data",
+    "longDescription": "Explore the FarmDash DeFi catalog, compare chain coverage, check token price snapshots and interpret Trail Heat scores. Public research only. Free Scout results can be delayed, masked or truncated. No wallet access, trading or personalized investment advice. FarmDash may earn referral fees on its website.",
+    "developerName": "FarmDash",
+    "category": "Finance",
+    "websiteURL": "https://www.farmdash.one",
+    "supportURL": "https://x.com/FarmDashone",
+    "privacyPolicyURL": "https://www.farmdash.one/privacy",
+    "termsOfServiceURL": "https://www.farmdash.one/terms",
+    "defaultPrompt": [
+      "Look up hyperliquid in FarmDash and summarize its catalog entry.",
+      "Show FarmDash price snapshots for ETH and BTC with timestamps.",
+      "Explain the top three FarmDash Trail Heat scores and their coverage."
+    ],
+    "logo": "./assets/icon.png",
+    "composerIcon": "./assets/icon.png",
+    "capabilities": [
+      "Explore protocol metadata",
+      "Check token prices",
+      "Compare chain categories",
+      "Explain Trail Heat scores"
+    ]
+  },
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}

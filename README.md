@@ -1,5 +1,15 @@
 # FarmDash OpenClaw Skills
 
+## FarmDash for ChatGPT
+
+The [ChatGPT plugin](./chatgpt-plugin) is a public research package pending submission. It reads protocol metadata, chain categories, token price snapshots and Trail Heat scores. It has no wallet, swap, trade or payment tools. The separate MCP server below has a broader catalog.
+
+Build the upload ZIP from the repository root with `python3 build-chatgpt.py`. The build checks the Hermes research inventory and includes only the manifest, MCP connection, skill and icon. Keep the hidden files when copying the plugin.
+
+Public identifiers and ordinary network metadata reach FarmDash. Results can include masked or delayed data. See the [privacy policy](https://www.farmdash.one/privacy). Never supply wallet secrets or account credentials.
+
+Before directory review, check raw Scout results for upgrade links and promotional content, resolve any findings at the source, and record all eight cases in the plugin manifest in ChatGPT. Verify that the three unsupported prompts make no tool calls.
+
 ## Public FarmDash MCP server
 
 This repository includes the runnable MIT-licensed FarmDash stdio MCP adapter in [`mcp-server/`](./mcp-server). Its default tool catalog follows the pinned upstream revision in `UPSTREAM.json`. Compare the installed `tools/list` with the live discovery manifest before relying on availability. The adapter calls the FarmDash API without receiving customer private keys.
