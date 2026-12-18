@@ -4,7 +4,7 @@ This repository is the verified public distribution mirror of **FarmDash Agent O
 
 ## Running Locally
 
-Requires **Node.js 26.x** (`26.13.1` recommended):
+Requires **Node.js 26.x** (`26.15.1` or newer in the 26.x release line):
 
 ```bash
 cd mcp-server

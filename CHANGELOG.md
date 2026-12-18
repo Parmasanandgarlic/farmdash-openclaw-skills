@@ -2,6 +2,11 @@
 
 All notable changes to **FarmDash Agent OS** (`mcp-server` + OpenClaw skills + `hermes-plugin`) are documented here.
 
+## Unreleased
+
+- Upgraded MCP CI and both Docker stages to Node.js 26.15.1 for [CVE-2026-143945](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability). The standalone server now requires at least 26.15.1 on Node 26.
+- Corrected the public mirror provenance for the 12 Hermes files from the canonical explicit-activation update.
+
 ## [5.0.2] - 2026-12-02
 
 ### Converged
