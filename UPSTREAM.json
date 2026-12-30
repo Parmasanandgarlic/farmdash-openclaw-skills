@@ -1,5 +1,5 @@
 {
-  "$comment": "Allowlisted public mirror. The base source SHA is retained. Entries with historical_preview_patch carry only the Historical Trail Heat access wording from the indicated upstream commit.",
+  "$comment": "Allowlisted public mirror. The base source SHA is retained. Entries with historical_preview_patch carry only the Historical Trail Heat access wording from the indicated upstream commit. Per-file source_sha identifies the canonical commit for refreshed connection and workflow guides.",
   "source_repository": "hububstudio/farmdashbeta",
   "source_sha": "ec4204fce886967528c8528e5c5235d8e22a34d0",
   "sync_timestamp": "2026-12-02T08:27:52.000Z",
@@ -25,8 +25,9 @@
       "source": "public/openclaw-skills/farmdash-autonomous-operator/SKILL.json"
     },
     "farmdash-autonomous-operator/SKILL.md": {
-      "sha256": "e2987cd27f998004b0afb8cd246ff9d5c3b0f0f1ce00483385caeac7c383ed1f",
-      "source": "public/openclaw-skills/farmdash-autonomous-operator/SKILL.md"
+      "sha256": "a40eb7acd20b17be5cd19865f776ba5faa71de2e2c73477530e08f2f18549194",
+      "source": "public/openclaw-skills/farmdash-autonomous-operator/SKILL.md",
+      "source_sha": "ed2b5e2d2c4b9c5d7ddc2fb65b78d1ae8d14f804"
     },
     "farmdash-camp-guard/SKILL.json": {
       "sha256": "cf872bde32f700a2f1c295172cd9b3ea763a1527ab948f94c4b1b200ed7bc15c",
@@ -70,9 +71,10 @@
       "historical_preview_patch": "be056cfa5a861267f7d4ea0df692a4b9c0a22efe"
     },
     "farmdash-signal-architect/SKILL.md": {
-      "sha256": "d3912684b33ed3a051f59339e17d8b1693ba18db263249316f0b9fbf3a7ef352",
+      "sha256": "c6f4f2280067bec9d7fccf018935b7284eaedfe76974ff5cb8cfd877622d16ed",
       "source": "public/openclaw-skills/farmdash-signal-architect/SKILL.md",
-      "historical_preview_patch": "be056cfa5a861267f7d4ea0df692a4b9c0a22efe"
+      "historical_preview_patch": "be056cfa5a861267f7d4ea0df692a4b9c0a22efe",
+      "source_sha": "ed2b5e2d2c4b9c5d7ddc2fb65b78d1ae8d14f804"
     },
     "farmdash-signal-architect/openapi.yaml": {
       "sha256": "444ba701e244ec7cbb3b43c1aafb15b86c0dff3bd3a27e5d7ff897dc811e4968",
@@ -101,8 +103,9 @@
       "source": "public/openclaw-skills/farmdash-trail-marshal/SKILL.json"
     },
     "farmdash-trail-marshal/SKILL.md": {
-      "sha256": "634a9529a3723a82ce865fbe88d9b728d9dfab66600ba3fa104541f062ec6bba",
-      "source": "public/openclaw-skills/farmdash-trail-marshal/SKILL.md"
+      "sha256": "b49a765ccfaf2c9eb63649e5ecf41bd0013f197e78d199efb5a577df7d4d9b3c",
+      "source": "public/openclaw-skills/farmdash-trail-marshal/SKILL.md",
+      "source_sha": "ed2b5e2d2c4b9c5d7ddc2fb65b78d1ae8d14f804"
     },
     "farmdash-wagon-steward/SKILL.json": {
       "sha256": "abd6b9a10d115579ee9b4b1c8e183f5aa80c328752a450ccb03177e6079661f9",

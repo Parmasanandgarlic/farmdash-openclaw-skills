@@ -15,6 +15,14 @@ metadata: {"openclaw":{"homepage":"https://www.farmdash.one/agents","skillKey":"
 
 # FarmDash Trail Marshal
 
+## MCP connection
+
+Check `tools/list` on the selected connection before planning a workflow. These tools require the [local stdio server](https://github.com/Parmasanandgarlic/farmdash-openclaw-skills/tree/main/mcp-server) and are absent from the hosted MCP catalog. Tier, deployment and signing requirements still apply.
+
+- `plan_workflow`, `run_workflow`, `get_workflow_status`
+
+Use `list_workflows` on either connection to see the current catalog.
+
 ## Futures Execution Mode Contract
 
 - Select the execution domain and mode per execution step, not once for the entire workflow. **USER_SIGNED** requires fresh human approval for every order/cancel and a local Hyperliquid EIP-712 venue signature.
@@ -114,7 +122,7 @@ Reads a workflow run by `runId`. Use this after a long-running loop, after a con
 ### Which Recipe for Which Goal
 Idle stables or ladder intent: `stablecoin_yield_ladder`, then `idle_capital_deploy`. Existing-book review: `rebalance_portfolio`, `rotate_quarterly`, or `yield_optimization`. Risk or exit: `protect_portfolio` for scans, `emergency_exit` for unwinds. Post-trade: `post_trade_ledger_review` then `post_execution_quality_review`. Pre-trade validation: `pre_trade_edge_audit`, `funding_carry_break_even_audit`, `perps_liquidation_buffer_check`. Continuous sessions: `session_command_center`. Never use `sybil_dilution` for transactions.
 
-Eighteen recipes are published. Each is **orchestration metadata** — Trail Marshal never executes any state-changing step itself; the user's separately-installed sub-skills do, under their own ClawScan-reviewed contracts.
+The catalog includes 19 recipes. Each is **orchestration metadata** — Trail Marshal never executes any state-changing step itself; the user's separately-installed sub-skills do, under their own ClawScan-reviewed contracts.
 
 | ID | Goal | Tier | User confirmations |
 |---|---|---|---|
@@ -136,6 +144,7 @@ Eighteen recipes are published. Each is **orchestration metadata** — Trail Mar
 | `funding_carry_break_even_audit` | Validate funding trades after fees, slippage, margin pressure, and funding flip risk | Pioneer | 0 before execution handoff |
 | `session_command_center` | Coordinate context, event snapshots, workflow plans, and heartbeats | Pioneer | per execution handoff |
 | `hedged_airdrop_rotation` | Rotate into high-heat farms while planning hedge coverage | Syndicate | spot leg + hedge leg |
+| `daily_portfolio_review` | Review positions, idle capital, Trail Heat shifts and risk flags | Pioneer | 0 (read-only) |
 
 Each recipe's full step graph is returned at runtime by `list_workflows`. The runtime sequence references the user's own separately-installed sub-skills (e.g. *FarmDash Signal Architect* for spot routing, *FarmDash Futures Strategist* for perps); Trail Marshal does not bundle, invoke, or import them.
 

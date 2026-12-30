@@ -15,9 +15,25 @@ metadata: {"openclaw":{"homepage":"https://www.farmdash.one/agents","skillKey":"
 
 # FarmDash Autonomous Operator
 
-## Scout execution capacity is not autonomy
+## MCP connection
 
-Scout's independently configured daily pools cover spot and futures lifecycles per capital owner, shared with USER_SIGNED execution and reset at UTC midnight. Read `scout_trial.daily_limit` on a current continuation for its domain; this metadata is informational and admission remains authoritative. Forward a stable operation identity and the server-returned `executionTrialId` where applicable. Valid delegation, authenticated session, exact owner/signer/scope, local signatures, policy budgets and live readiness remain separate requirements. The allowance cannot bypass a closed runtime gate, missing venue delegation, or absent owner grant. It never waives trading fees or gives FarmDash keys. Unknown submission holds capacity until venue reconciliation. After exhaustion, Pioneer is the primary continuation; eligible x402 remains available, and authority-validated risk reduction/cancel/reconcile is not execution-trial paywalled.
+Check `tools/list` on the selected connection before planning a workflow. These tools require the [local stdio server](https://github.com/Parmasanandgarlic/farmdash-openclaw-skills/tree/main/mcp-server) and are absent from the hosted MCP catalog. Tier, deployment and signing requirements still apply.
+
+- `verify_delegation`, `request_execution_delegation`, `register_execution_delegation`, `revoke_execution_authority`
+- `prepare_autonomous_swap`, `confirm_autonomous_swap`, `resolve_defi_intent`, `create_intent`
+- `policy_check_intent`, `simulate_intent`, `request_approval_payload`, `request_human_approval`
+- `submit_signed_approval`, `get_approval_status`, `prepare_intent`, `execute_approved_intent`
+- `confirm_execution`, `get_receipt`, `hire_virtuals_specialist`, `grant_session_key`
+- `revoke_session_key`, `session_key_status`, `execute_cycle_actions`, `create_mee_intent`
+- `simulate_mee_intent`, `submit_mee_intent`, `get_mee_intent_status`, `release_autonomous_reservation`
+
+## Scout access and signing authority
+
+Keyless Scout includes 100 general discovery requests per IP per UTC day. Supported swaps and Hyperliquid trading have a separate technical burst limit of 60 requests per 60 seconds per IP. A 429 calls for waiting until reset. A 402 is a separate commercial challenge. Never pay automatically. Routing, network, builder and venue fees still apply.
+
+Check `capability_readiness_v2.capabilities[id].effective_availability` at `GET /api/v1/agent/status`, its evidence scope and expiry, then the account and signing authority. Neither a subscription nor a session authorizes a transaction. Treat any continuation trial metadata as informational. Use the current route response for admission.
+
+For Solana, inspect `get_execution_authority` with `executionDomain=solana`, `ownerPubkey` and `sessionId`. Use `POST /api/v1/agent/authority` for native policy actions. Request `request_solana_policy` with `policy`, register using `register_solana_policy` with `policy` and owner `signature`, inspect with `get_solana_authority` using `ownerPubkey` and `sessionId`, or revoke via `revoke_solana_policy` with `grantId`, `ownerPubkey` and `proof`. A policy cannot add the signer to the transaction.
 
 ## Futures Execution Mode Contract
 
@@ -72,7 +88,7 @@ The Autonomous Operator is no longer a simple linear state machine. It now opera
 * Use Trail Marshal to plan a workflow based on the oriented context.
 * `create_intent`: Formalize the exact parameters of the action.
 * `policy_check_intent`: Ensure the intent complies with user allowlists and global guardrails.
-* **Intent lifecycle commercial gate (Pioneer+ or x402 `session_control`):** `create_intent` and the rest of the intent lifecycle (`policy_check_intent`, `simulate_intent`, `request_approval_payload`, `prepare_intent`, `execute_approved_intent`, receipts) resolve to the `session_control` x402 policy, which is Pioneer tier (`scoutFree: false`, `oneOffAllowed: true`, `0.02 USDC` on Base per request under current defaults). A Scout or keyless caller receives **HTTP 402 `payment_required`** (tier `scout`) with the exact payable x402 challenge. Do **not** sign an execution-trial challenge — this is a commercial wall, not a 401 identity challenge. The remedy is to either pay the route's published `0.02 USDC` Base x402 one-off, upgrade to Pioneer ($39.99/mo) or Syndicate ($199/mo) at `https://www.farmdash.one/agents`, or call with a Pioneer/Syndicate API key. The separate 401 `execution_trial_identity_required` sign-and-retry recipe applies only to execution-trial acquisition (firm quote / futures analysis), never to intent creation.
+* The intent lifecycle uses `session_control`. Scout can use it within discovery quota. On exhaustion, follow the current challenge only after explicit payment approval.
 
 ### 4. Act (Execute & Observe)
 * Route the intent to Signal Architect (spot) or Futures Strategist (perps).
@@ -83,7 +99,7 @@ The Autonomous Operator is no longer a simple linear state machine. It now opera
 ## Tools
 
 ### `create_session`
-Creates a persistent agent session and returns a one-time `sessionToken`. Store it securely in the agent runtime. FarmDash stores only a hash. **Commercial gate (Pioneer+ or 0.02 USDC x402 `session_control`):** `create_session` and session-bound reads require Pioneer ($39.99/mo), Syndicate ($199/mo), or an eligible `session_control` Base x402 one-off (0.02 USDC); keyless Scout callers receive HTTP 402 `payment_required` with payment and upgrade options. A valid session is the prerequisite before registering any `BOUNDED_AUTONOMOUS` grant via `POST /api/v1/agent/authority`.
+Creates a persistent agent session and returns a one-time `sessionToken`. Store it securely in the agent runtime. FarmDash stores only a hash. Sessions are available on Scout, Pioneer and Syndicate. Creating a session requires an authenticated local signature and grants no execution authority.
 
 ### `session_heartbeat`
 
@@ -121,8 +137,8 @@ One-call setup guide and capability map for autonomous operation.
 ### First-Prompt Execution Mode Selection (Zero-Custody Default vs Opt-In Bounded Autonomy)
 
 Before configuring sessions, delegation grants, or autopilot loops, call `get_execution_authority` (or read `execution_mode_selection` on `GET /api/v1/agent/status`) and explicitly prompt the user to select their execution mode:
-1. **Standard FarmDash (`USER_SIGNED`, default):** Per-trade human approval and local wallet signing across EVM spot (Signal Architect), Solana (Signal Architect), and Hyperliquid perps (Futures Strategist). Requires no standing delegation grant and works on Scout trials, Pioneer, Syndicate, or x402.
-2. **Autonomous FarmDash (`BOUNDED_AUTONOMOUS`, opt-in):** Owner-signed, scoped, expiring, revocable delegation grant enforced per domain (`spot.BOUNDED_AUTONOMOUS`, `futures.BOUNDED_AUTONOMOUS`, `solana.BOUNDED_AUTONOMOUS`) with customer-local signing (`EOA_V1_OWNER_LOCAL_SIGNER`). Requires a valid FarmDash session (Pioneer+ or a 0.02 USDC Base `session_control` x402 one-off) and explicit grant registration; FarmDash never holds private keys.
+1. **Standard FarmDash (`USER_SIGNED`, default):** Per-trade human approval and local wallet signing across EVM spot (Signal Architect), Solana (Signal Architect), and Hyperliquid perps (Futures Strategist). Requires no standing delegation grant and works on Scout, Pioneer, Syndicate, or x402.
+2. **Autonomous FarmDash (`BOUNDED_AUTONOMOUS`, opt-in):** Owner-signed, scoped, expiring, revocable delegation grant enforced per domain (`spot.BOUNDED_AUTONOMOUS`, `futures.BOUNDED_AUTONOMOUS`, `solana.BOUNDED_AUTONOMOUS`) with customer-local signing (`EOA_V1_OWNER_LOCAL_SIGNER`). Requires a valid FarmDash session (Scout, Pioneer or Syndicate) and explicit grant registration; FarmDash never holds private keys.
 
 Always default to `USER_SIGNED` unless the user explicitly opts into `BOUNDED_AUTONOMOUS`.
 

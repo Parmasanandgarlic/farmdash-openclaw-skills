@@ -15,13 +15,21 @@ metadata: {"openclaw":{"homepage":"https://www.farmdash.one/agents","skillKey":"
 
 # FarmDash Signal Architect — Agent Execution Manual
 
-## Scout execution activation allowance
+## MCP connection
 
-Scout includes independently configured spot and futures execution-lifecycle pools per capital owner per UTC day. Read `scout_trial.daily_limit` on a current continuation for its domain; the value is informational, and current admission remains authoritative. USER_SIGNED and valid bounded agents share each pool; changing IP, API key, chain, signer, session or grant does not reset capacity.
+Check `tools/list` on the selected connection before planning a workflow. These tools require the [local stdio server](https://github.com/Parmasanandgarlic/farmdash-openclaw-skills/tree/main/mcp-server) and are absent from the hosted MCP catalog. Tier, deployment and signing requirements still apply.
 
-For a firm EVM quote or Solana preparation, supply a stable `idempotencyKey`. On `execution_trial_identity_required` (401), sign the returned `execution_trial_challenge.message` unchanged with the owner's local wallet and retry with `executionTrialProof: {issuedAt, signature}`. Never send keys. EVM uses EIP-191; Solana uses a Base58 Ed25519 signature. The identity challenge creates no delegation or transaction authority. Autonomous acquisition also requires the existing owner-bound policy and authenticated session; it does not relax the on-chain required signer.
+- `select_virtuals_provider_plan_v2`, `prepare_virtuals_tender_v2`, `authorize_virtuals_tender_v2`, `get_virtuals_tender`
+- `cancel_virtuals_tender`, `bind_virtuals_tender_job`, `reserve_virtuals_tender_funding_v2`, `record_virtuals_tender_funding_v2`
+- `evaluate_virtuals_tender`
 
-Firm EVM quotes containing executable provider data are commercially delivered products: commit before returning them, then reuse their server-authored authorization through simulation/preparation. Solana commits when durable READY_FOR_USER_SIGNATURE bytes are delivered. Undelivered failures release; ambiguous delivery stays held. Replays reuse only the exact live product, never new provider work under a spent lifecycle. Normal routing/provider fees, gas and slippage still apply. When the configured pool is exhausted, a new lifecycle returns 402 `scout_execution_allowance_exhausted`, reset time and Pioneer CTA; eligible x402 remains an alternate. Paid admission never also debits a free slot.
+## Scout access and signing authority
+
+Keyless Scout includes 100 general discovery requests per IP per UTC day. Supported swaps and Hyperliquid trading have a separate technical burst limit of 60 requests per 60 seconds per IP. A 429 calls for waiting until reset. A 402 is a separate commercial challenge. Never pay automatically. Routing, network, builder and venue fees still apply.
+
+Check `capability_readiness_v2.capabilities[id].effective_availability` at `GET /api/v1/agent/status`, its evidence scope and expiry, then the account and signing authority. Neither a subscription nor a session authorizes a transaction. Treat any continuation trial metadata as informational. Use the current route response for admission.
+
+Use a stable `idempotencyKey` for a firm quote or a Solana preparation. For EVM, keep `intentId` for quote reuse and `simulationRequirements.intent_id` for simulation. A market estimate mirrors input USD before costs. Check `outputBasis`, `estimatedRoutingFeeUsd`, the firm minimum output and risk halt before signing.
 
 > Use this skill when moving money: getting a swap quote, simulating it, and preparing a user-signed swap across EVM chains.
 
@@ -43,8 +51,6 @@ Firm EVM quotes containing executable provider data are commercially delivered p
 Discovery can return a server-issued `continuation` with canonical `next_operation` and `required_fields`. To resume deliberately, call MCP `select_execution_continuation` with only `{ continuationId }` (REST: `POST /api/v1/agent/continuation`). Treat the response as machine data; do not parse prose or follow arbitrary URLs. Selection reads stored context and rechecks capability only: it does not quote, prepare, submit, sign, create authority, or grant a trial slot. `authority` is `NOT_GRANTED`.
 
 For spot discovery, `get_swap_quote` accepts resolver-supported token symbols, native identifiers, addresses, and chain-qualified identifiers; discovery does not require preparation-grade addresses. Use the returned operation's exact POST endpoint and `parameters`; leave `required_fields` such as wallet, destination, slippage, amount, and idempotency key explicit. Preparation/execution still applies existing address, signature, simulation, identity, admission, and mode requirements.
-
-Scout's published allowance is up to five spot and five futures lifecycles daily in separate pools; selection reports `remaining: null` and `status: unknown` until authoritative admission evaluates a lifecycle. Do not infer remaining quota, grant capacity, or bypass an admission/prerequisite failure. Normal provider fees, gas, and existing commercial/authority prerequisites still apply.
 
 ## How This Skill Works
 You have FarmDash MCP tools spanning discovery, sizing, policy checks, simulation, signed-payload preparation, monitoring, and reconciliation. Tool discovery is not proof that every deployment prerequisite or execution gate is available: call `GET https://www.farmdash.one/api/v1/agent/status` first and fail closed on a disabled capability. Never replace missing data with fabricated values. FarmDash does not request seed phrases or raw wallet private keys; separately configured venue or MPC delegations remain subject to their explicit bounds.
@@ -84,7 +90,7 @@ FarmDash does not request seed phrases or raw wallet private keys. Compatibility
 ### First-Prompt Execution Mode Selection (Mandatory Before Trading)
 Before preparing any wallet-changing EVM swap, Solana swap, or Hyperliquid perp order, inspect `execution_mode_selection` (returned on `GET /api/v1/agent/status`, `GET /api/agents/quote`, `POST /api/v1/agent/quote-intent`, `GET /api/agents/solana-quote`, `POST /api/agents/solana-swap`, and `POST /api/v1/agent/authority`) and explicitly prompt the user to choose between FarmDash's two zero-custody execution modes:
 * **Standard FarmDash (`USER_SIGNED`, default):** Per-trade human review and local wallet signature (`personal_sign` / EIP-712 / native Solana VersionedTransaction). Works immediately and commercially unrestricted on Scout, Pioneer, Syndicate, or Base USDC x402 (subject to technical anti-abuse burst limits and all cryptographic/readiness safeguards) — no standing delegation required.
-* **Autonomous FarmDash (`BOUNDED_AUTONOMOUS`, opt-in):** Owner-signed, scoped, expiring, revocable delegation grant with hard per-tx/total budgets, chain/token/protocol allowlists, and customer-local signer (`EOA_V1_OWNER_LOCAL_SIGNER`). Requires an active FarmDash session (Pioneer+ or a 0.02 USDC Base `session_control` x402 one-off) and explicit grant registration via **FarmDash Autonomous Operator**.
+* **Autonomous FarmDash (`BOUNDED_AUTONOMOUS`, opt-in):** Owner-signed, scoped, expiring, revocable delegation grant with hard per-tx/total budgets, chain/token/protocol allowlists, and customer-local signer (`EOA_V1_OWNER_LOCAL_SIGNER`). Requires an active FarmDash session (available on Scout, Pioneer and Syndicate) and explicit grant registration via **FarmDash Autonomous Operator**.
 
 Always default to `USER_SIGNED` unless the user explicitly opts into `BOUNDED_AUTONOMOUS` and an active grant is verified.
 
@@ -525,7 +531,7 @@ To prevent provider rate-limit exhaustion and protect execution quotas, Signal A
 5. **Authoritative simulation** — call `simulate_swap_execution` with `simulationRequirements.intent_id` (`fd_intent_*`) and the same wallet. It returns `simulation_id`; do not pass the `qi_*` quote-cache ID here.
 6. **Prepare swap transaction** — `execute_swap` validates the fresh `simulation_id` and user EIP-191 signature, returning the prepared transaction payload for the user wallet to broadcast. FarmDash does not broadcast transactions and preparation is not confirmation or settlement.
 7. **User Signs & Broadcasts** — User wallet signs/submits the prepared transaction to the network.
-8. **Confirm swap** — call `confirm_swap` with the authenticated owning session plus both the prepared swap's `feeEventId` and the wallet-broadcast `txHash`. FarmDash verifies canonical receipt/finality and the exact expected fee transfer before recording durable settlement.
+8. **Confirm swap** — call `confirm_swap` with the owning session or a fresh wallet proof plus both the prepared swap's `feeEventId` and the wallet-broadcast `txHash`. FarmDash verifies canonical receipt/finality and the exact expected fee transfer before recording durable settlement.
 
 Idempotency semantics: identical quote-intents reuse the stored firm quote (`reused: true`); changed parameters never reuse a stale quote. Keep one `idempotencyKey` per logical swap and reuse it across retries of the same logical request — never across different swaps.
 
@@ -604,20 +610,20 @@ Execution workflow (mandatory):
 Dust Storm Protocol: On failure, wait 30s, get fresh quote, show new terms. After 3 failures, halt.
 
 #### 5. confirm_swap
-Verify and durably record swap settlement after the customer-controlled or locally controlled agent wallet broadcasts the prepared transaction. FarmDash does not broadcast the compatibility swap. Confirmation requires the authenticated owning FarmDash session plus both the FarmDash fee event ID and the resulting on-chain transaction hash. FarmDash verifies the canonical receipt/finality and exact expected fee transfer before durable settlement is confirmed.
+Verify and durably record swap settlement after the customer-controlled or locally controlled agent wallet broadcasts the prepared transaction. FarmDash does not broadcast the compatibility swap. Confirmation requires either an authenticated owning session or a fresh wallet proof, plus both the FarmDash fee event ID and the resulting on-chain transaction hash. FarmDash verifies the canonical receipt/finality and exact expected fee transfer before durable settlement is confirmed.
 
 Use when:
 * you need reliable post-trade settlement state after the wallet has submitted the prepared transaction
 * you need retry-safe settlement confirmation; replaying the same valid confirmation is idempotent
 
 Inputs:
-* `sessionId`: required owning FarmDash session ID
-* `agentAddress`: required session owner / customer wallet address
-* `sessionToken`: required session credential; this authenticates the FarmDash session and is not wallet signing or transaction authority
+* `sessionId` identifies the owning session when using session authentication.
+* `agentAddress` is the customer wallet address.
+* `sessionToken` authenticates the matching session. Omit both session fields for wallet proof.
 * `feeEventId`: required FarmDash fee-event identifier associated with the prepared swap
 * `txHash`: required on-chain transaction hash produced after the customer-controlled wallet broadcasts the prepared transaction
 
-**Zero-Session Scout REST Confirmation Fallback:** The MCP `confirm_swap` tool uses the five session-bound inputs above. For direct REST callers on Scout `USER_SIGNED` swaps without a Pioneer session, `POST /api/agents/confirm` also accepts wallet-signed confirmation: `{ feeEventId, txHash, agentAddress, nonce, signature }`, where `signature` is an EIP-191 `personal_sign` over `v1:FARMDASH_CONFIRM:{feeEventId}:{txHash}:{agentAddress}:{nonce}` (lowercase EVM address and tx hash, fresh millisecond nonce). Both paths enforce the exact same canonical receipt, finality, and fee-transfer verification before recording durable settlement.
+Both MCP `confirm_swap` and REST `POST /api/agents/confirm` accept `signature` and `nonce` in place of session credentials. Locally sign `v1:FARMDASH_CONFIRM:{feeEventId}:{txHash}:{agentAddress}:{nonce}` using EIP-191 personal_sign. Lowercase the EVM address and transaction hash. Use a fresh 13-digit millisecond nonce within 60 seconds, optionally followed by a hyphen and 1–8 lowercase hex digits. Even for a repeated hash, generate a new nonce and proof. Stop on conflicting hashes. On `provider_settlement_required`, preserve the Relay request and reconcile with the provider. A verified fee does not establish destination settlement.
 
 #### get_solana_quote
 Preview a native Solana swap quote through Jupiter. This is non-authoritative pricing intelligence: it is never executable through the EVM compatibility-swap path, it returns no calldata to sign, and FarmDash neither signs nor broadcasts anything here. Re-quote after roughly 30 seconds or whenever the user changes size, slippage or wallet. The response includes `execution_mode_selection` so the agent can confirm `USER_SIGNED` (default) vs `BOUNDED_AUTONOMOUS` before preparation.
@@ -714,7 +720,7 @@ Use these to ground recommendations in the user's actual wallet state and to qua
 Use these only when the user explicitly wants an always-on loop.
 Autopilot sessions are bounded delegated workflows: a session token can maintain state and return recommended actions, but it is not private-key authority and it is not permissionless custody. Wallet-changing submissions require the configured execution gate: local signing or explicit delegated authority, budget limits, allowlists, cooldowns, and a revocation path.
 * `agent_onboard` — One-call setup guide + capability map (start here).
-* `create_session` — Create a persistent session and capture the one-time `sessionToken` capability (Pioneer+).
+* `create_session` — Create a persistent session and capture the one-time `sessionToken` capability (Scout, Pioneer and Syndicate).
 * `session_heartbeat` — Keep the session alive with `sessionId`, `agentAddress`, and `sessionToken` (call every ~5 minutes).
 * `verify_delegation` — Verify Hyperliquid API wallet delegation to the agent; include `sessionToken` when attaching to a session (Syndicate).
 * `configure_autopilot` — Configure strategies/assets/risk + schedules with authenticated session capability (Syndicate).
@@ -760,7 +766,7 @@ Use this state machine for any end-to-end autonomous agent flow. It prevents the
 * **confirm** must show exact tokens, chain IDs, amount, slippage, fees, route, and irreversible-action warning, and collect explicit end-user approval before signing in default `USER_SIGNED` mode.
 * **sign** must happen locally in the user's wallet; a bearer token is never execution authority.
 * **submit** is allowed only when all required human-in-the-loop safety gates pass (`feeDisclosed: true`, `simulationPassed: true`, and either interactive `explicitUserConfirmation: true` + `localSignaturePresent: true` in default `USER_SIGNED` mode, or an explicitly user-signed, revocable `BOUNDED_AUTONOMOUS` delegation policy within signed limits).
-* **settle** should call `confirm_swap` only when both the associated `feeEventId` and wallet-broadcast `txHash` are available together with the authenticated owning session. A transaction hash is broadcast evidence, not confirmation; do not claim an 11-field receipt is generated.
+* **settle** should call `confirm_swap` only when both the associated `feeEventId` and wallet-broadcast `txHash` are available together with the owning session or a fresh wallet proof. A transaction hash is broadcast evidence, not confirmation; do not claim an 11-field receipt is generated.
 * **learn** may use `get_agent_performance` for activity/reputation context only. Reduce autonomy after bad fills or high slippage only when an authoritative settlement/fill source and a decision-time quote ledger support that conclusion.
 
 ### Hard halts:
@@ -838,7 +844,7 @@ For size-sensitive routes, get two quotes 10-20 seconds apart before confirmatio
 
 ### Post-Trade Reconciliation
 After `execute_swap`:
-1. Call `confirm_swap` after wallet broadcast only when both the associated `feeEventId` and `txHash` are available and the owning FarmDash session can authenticate the request.
+1. Call `confirm_swap` after wallet broadcast only when both the associated `feeEventId` and `txHash` are available and either the owning session or a fresh wallet proof can authenticate the request.
 2. Treat the FarmDash fee event/history record as volume/fee metadata, not proof of realized token output or execution quality.
 3. When authoritative receipt and token-delta evidence is available from the client or chain, compare expected output versus realized output and record slippage, route, gas, bridge time, request ID, provenance, and reason.
 4. If realized output misses expected output by more than 75 bps, reduce autonomy for that route or protocol until a human reviews it.
@@ -911,8 +917,8 @@ Before Workflow F step 7, record: objective + holding horizon; decision timestam
 ### Workflow G: "Post-Execution Quality Review"
 
 ### Invalidation and Unwind Rules (Additive)
-Halt before signing when: quote older than 30 seconds; simulation success is false; valid_until expired; net edge turned negative after gas, slippage, bridge, or FarmDash fee; chain/protocol outside allowlist; unknown spender, excessive allowance, or depeg risk; expected-output drift exceeds slippage budget or 50 bps between two quotes 10-20s apart; MEV medium/high undisclosed. After the customer-controlled wallet broadcasts the prepared `execute_swap` transaction, call `confirm_swap` only with the authenticated owning session and both the associated `feeEventId` and resulting `txHash`; if realized miss exceeds 75 bps, evidence is unavailable, or settlement is pending/partial, label unavailable and start no dependent action until human review. Dust Storm: fresh quote after 30s; halt after 3 failures.
-1. `confirm_swap` -> settle fee event and transaction state
+Halt before signing when: quote older than 30 seconds; simulation success is false; valid_until expired; net edge turned negative after gas, slippage, bridge, or FarmDash fee; chain/protocol outside allowlist; unknown spender, excessive allowance, or depeg risk; expected-output drift exceeds slippage budget or 50 bps between two quotes 10-20s apart; MEV medium/high undisclosed. After the customer-controlled wallet broadcasts the prepared `execute_swap` transaction, call `confirm_swap` with either the owning session or a fresh wallet proof and both the associated `feeEventId` and resulting `txHash`; if realized miss exceeds 75 bps, evidence is unavailable, or settlement is pending/partial, label unavailable and start no dependent action until human review. Dust Storm: fresh quote after 30s; halt after 3 failures.
+1. `confirm_swap` -> verify the fee event and inspect independent settlement evidence
 2. `get_agent_activity` -> pull FarmDash receipt/activity metadata; it is not a fill-quality ledger
 3. `get_agent_performance` -> add activity/reputation context only
 4. Obtain authoritative transaction receipt and token-delta evidence from the client/chain; a final aggregate wallet balance alone may be confounded by other transfers
