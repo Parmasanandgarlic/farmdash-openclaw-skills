@@ -1,5 +1,5 @@
 {
-  "$comment": "Published allowlisted mirror of the verified canonical FarmDash release.",
+  "$comment": "Allowlisted public mirror. The base source SHA is retained. Entries with historical_preview_patch carry only the Historical Trail Heat access wording from the indicated upstream commit.",
   "source_repository": "hububstudio/farmdashbeta",
   "source_sha": "ec4204fce886967528c8528e5c5235d8e22a34d0",
   "sync_timestamp": "2026-12-02T08:27:52.000Z",
@@ -65,12 +65,14 @@
       "source": "public/openclaw-skills/farmdash-ledger-keeper/SKILL.md"
     },
     "farmdash-signal-architect/SKILL.json": {
-      "sha256": "eb8eb6234e18673ff0d589e171de08a4aa1a90dd86ed11413e5f2609a28376dd",
-      "source": "public/openclaw-skills/farmdash-signal-architect/SKILL.json"
+      "sha256": "b297e94eceab1a955d040b1a96f6cbf4bd10480111ea4373b75363dfdafa8a26",
+      "source": "public/openclaw-skills/farmdash-signal-architect/SKILL.json",
+      "historical_preview_patch": "be056cfa5a861267f7d4ea0df692a4b9c0a22efe"
     },
     "farmdash-signal-architect/SKILL.md": {
-      "sha256": "06d0ca5d5107482e29e113ad2a96b8ce8cc4380a42acaa2b47f946e11ada6626",
-      "source": "public/openclaw-skills/farmdash-signal-architect/SKILL.md"
+      "sha256": "d3912684b33ed3a051f59339e17d8b1693ba18db263249316f0b9fbf3a7ef352",
+      "source": "public/openclaw-skills/farmdash-signal-architect/SKILL.md",
+      "historical_preview_patch": "be056cfa5a861267f7d4ea0df692a4b9c0a22efe"
     },
     "farmdash-signal-architect/openapi.yaml": {
       "sha256": "444ba701e244ec7cbb3b43c1aafb15b86c0dff3bd3a27e5d7ff897dc811e4968",
@@ -85,12 +87,14 @@
       "source": "public/openclaw-skills/farmdash-supply-master/SKILL.md"
     },
     "farmdash-trail-intelligence/SKILL.json": {
-      "sha256": "d3046440e6c4781cbbe645e25f3fc4a2dc96b86e6b35039a2b89ad1ccc858c89",
-      "source": "public/openclaw-skills/farmdash-trail-intelligence/SKILL.json"
+      "sha256": "b530194e1c789ae0c0939c5aade39a2dda8c81bfb445c18d7d2f05f8f5555e69",
+      "source": "public/openclaw-skills/farmdash-trail-intelligence/SKILL.json",
+      "historical_preview_patch": "be056cfa5a861267f7d4ea0df692a4b9c0a22efe"
     },
     "farmdash-trail-intelligence/SKILL.md": {
-      "sha256": "446486897faadab3e92b33e54056be94a2761dbbd754ec4ec6266b0b1f40311c",
-      "source": "public/openclaw-skills/farmdash-trail-intelligence/SKILL.md"
+      "sha256": "3e39dc3752d4fbb99fbc8d9e2782025fe64070f713ba8655cdcd68d841fd7e37",
+      "source": "public/openclaw-skills/farmdash-trail-intelligence/SKILL.md",
+      "historical_preview_patch": "be056cfa5a861267f7d4ea0df692a4b9c0a22efe"
     },
     "farmdash-trail-marshal/SKILL.json": {
       "sha256": "db77f3d6cdca00d0132a7fd8a8315ffd3edc47cd1b337e19809580dc8483bcc8",
@@ -245,8 +249,9 @@
       "source": "mcp-server/src/futures-policy.ts"
     },
     "mcp-server/src/index-base.ts": {
-      "sha256": "c609421a83f2d9b02fbbc9a2f9a76d230c26139edeef13d581fd1f5a9a1cee8d",
-      "source": "mcp-server/src/index-base.ts"
+      "sha256": "9746831fc1b72354ca63aef4a5311a4adb4476b74cce66fd910ec929e71e6825",
+      "source": "mcp-server/src/index-base.ts",
+      "historical_preview_patch": "be056cfa5a861267f7d4ea0df692a4b9c0a22efe"
     },
     "mcp-server/src/index.ts": {
       "sha256": "1726cb66f0a6b3072393ad3138de8359d8a7c3d0eb1763e548cf3f06b97cb6f5",

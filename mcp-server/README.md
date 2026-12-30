@@ -121,7 +121,7 @@ This section groups principal canonical tools; it is not an inventory sum. Inspe
 | `audit_sybil_risk` | Pioneer+ | Wallet cluster analysis (1-10 addresses, 0-100 risk) |
 | `simulate_points` | Pioneer+ | Project FarmScore for hypothetical activity |
 | `optimize_portfolio` | Pioneer+ | AI portfolio rebalancing recommendations |
-| `get_historical_trailheat` | Pioneer+ | Trail Heat score history (up to 365 days) |
+| `get_historical_trailheat` | Scout preview · Pioneer+ or x402 | Scout returns up to 3 snapshots for one protocol or 3 protocols for the leaderboard. Each IP gets 3 previews per target and 20 historical previews total per UTC day. Full history requires Pioneer+ or $0.03 via x402. |
 | `get_agent_events` | Pioneer+ | Real-time protocol event stream |
 | `get_wallet_balances` | Pioneer+ | Multi-chain ERC-20 balances (10 networks) |
 | `get_portfolio_summary` | Pioneer+ | Compact authoritative wallet portfolio summary |

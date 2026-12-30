@@ -792,7 +792,7 @@ server.tool(
 
 server.tool(
   'get_historical_trailheat',
-  'Query historical Trail Heat snapshots, 1-365 days back. Returns score trends and momentum flags.',
+  'Query historical Trail Heat snapshots for 1–365 days. Scout returns up to 3 snapshots for one protocol or 3 protocols for the leaderboard. Each IP gets 3 previews per target and 20 historical previews total per UTC day. Full history requires Pioneer+ or $0.03 via x402.',
   {
     protocolId: z.string().optional(),
     days: z.number().int().min(1).max(365).default(30),

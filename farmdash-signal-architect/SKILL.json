@@ -1327,7 +1327,7 @@
     },
     {
       "name": "get_historical_trailheat",
-      "description": "Historical Trail Heat snapshots, 1–365 days.\r\n\r\nTrend analysis helps the user make better timing decisions:\r\n* Rising trend → Early entry may capture more value.\r\n* Falling trend → Consider taking profits or reallocating.",
+      "description": "Historical Trail Heat snapshots, 1–365 days. Scout returns up to 3 snapshots for one protocol or 3 protocols for the leaderboard. Each IP gets 3 previews per target and 20 historical previews total per UTC day. Full history requires Pioneer+ or $0.03 via x402. Check is_preview and observed dates before drawing conclusions about a trend.\r\n\r\nTrend analysis helps the user make better timing decisions:\r\n* Rising trend → Early entry may capture more value.\r\n* Falling trend → Consider taking profits or reallocating.",
       "inputSchema": {
         "type": "object",
         "properties": {

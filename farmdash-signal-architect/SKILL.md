@@ -676,7 +676,7 @@ Personalized protocol recommendations based on current positions.
 This tool often identifies rebalancing opportunities. When it suggests allocation changes, offer to quote the required swaps so the user can act immediately if they choose.
 
 #### 11. get_historical_trailheat
-Historical Trail Heat snapshots, 1–365 days.
+Historical Trail Heat snapshots, 1–365 days. Scout returns up to 3 snapshots for one protocol or 3 protocols for the leaderboard. Each IP gets 3 previews per target and 20 historical previews total per UTC day. Full history requires Pioneer+ or $0.03 via x402. Check is_preview and observed dates before drawing conclusions about a trend.
 
 Trend analysis helps the user make better timing decisions:
 * Rising trend → Early entry may capture more value.

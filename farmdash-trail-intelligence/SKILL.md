@@ -219,7 +219,7 @@ This tool proposes moves; it does not execute them. Present the suggestion list 
 * "Consider bridging to Arbitrum" — remind the user that bridges are irreversible and to verify destination chain + token addresses
 
 #### 7. get_historical_trailheat
-Trail Heat snapshots, 1–365 days back.
+Trail Heat snapshots, 1–365 days back. Scout returns up to 3 snapshots for one protocol or 3 protocols for the leaderboard. Each IP gets 3 previews per target and 20 historical previews total per UTC day. Full history requires Pioneer+ or $0.03 via x402. Check is_preview and observed dates before drawing conclusions about a trend.
 
 How to discuss trends without forcing action:
 * Rising trend → "Momentum has been building." Let the user decide whether that justifies entry given fees and risk.
