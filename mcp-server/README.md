@@ -6,6 +6,12 @@ FarmDash Agent OS MCP Server (v5.0.0) provides capability-labeled DeFi research,
 
 > **Current capability contract:** Read the generated table below and [canonical execution truth](https://www.farmdash.one/execution-truth.json), then check live `/api/v1/agent/status`. Operational implementation readiness is not funded production proof or authorization. USER_SIGNED requires customer-local signing; bounded execution additionally requires a domain-specific owner policy and agent-local signature, authenticated exact-principal binding, simulation, budget, replay and reconciliation checks. FarmDash never receives the customer key.
 
+## Choosing a connection
+
+Use the [hosted server](https://www.farmdash.one/api/mcp) for zero-install access. Use the source build below for the standalone stdio server. Call `tools/list` on your selected connection before planning a workflow. At this release, hosted MCP lists 61 tools and stdio lists 98. Their inventories overlap, with 40 specific to stdio and three specific to hosting.
+
+Autonomous Operator, Signal Architect and Trail Marshal include stdio-only operations. For example, use stdio for `plan_workflow`, `run_workflow` and `get_workflow_status`. The hosted server includes `get_composer_quote`, `get_solana_balances` and `get_discovery_heuristic_report`. Tool discovery alone does not establish that payments, provider prerequisites or wallet authorizations are ready. Check [current availability](https://www.farmdash.one/api/v1/agent/status) before requesting paid operations.
+
 ## Quick Start
 
 ```bash
@@ -76,7 +82,7 @@ Add to `.cline/mcp_settings.json`:
 | `FARMDASH_API_KEY` | No | unset | Omit for Scout. Set only a real paid bearer token via secure client configuration; any non-empty value is sent as an Authorization credential. Never use placeholders or wallet keys. |
 | `FARMDASH_BASE_URL` | No | `https://www.farmdash.one/api` | Override the API base URL. |
 
-Leave `FARMDASH_API_KEY` unset for Scout. Eligible free routes have 30 requests per 24 hours per IP; catalog responses can be truncated/masked, and premium routes may require payment before quota is exhausted. Qualifying route-specific paid access controls full data. Parse the live 402 price/asset/network/proof and obey STOP_RETRYING; published 0.01 USDC default overage is not a universal price. The current repository default for session-control capacity is 0.02 USDC. Payment is not authority.
+Leave `FARMDASH_API_KEY` unset for Scout. Eligible discovery routes share 100 requests per IP per UTC day. Premium features have separate requirements. The free Trail Heat preview includes up to three spotlight protocols. Qualifying route-specific paid access controls full data. Parse the live 402 price/asset/network/proof and obey STOP_RETRYING; published 0.01 USDC default overage is not a universal price. The current repository default for session-control capacity is 0.02 USDC. Payment is not authority.
 
 Two further optional variables exist for advanced integrations: `FARMDASH_SCOUT_GRANT` (an onboarding grant, normally attached in memory after `agent_onboard` returns one) and `FARMDASH_SKILL_ID` (OpenClaw skill attribution). Neither is needed for a normal client.
 
@@ -132,7 +138,7 @@ This section groups principal canonical tools; it is not an inventory sum. Inspe
 
 ### Futures Strategist
 
-Commercial access buys API capacity only; it never creates Hyperliquid signing authority. Scout is 30 requests / 24h, Pioneer is 1,500 / day, and Syndicate is 50,000 / day. Eligible x402 payments unlock one request under the route's published policy.
+Commercial access buys API capacity only; it never creates Hyperliquid signing authority. Scout discovery is 100 requests per IP per UTC day, Pioneer is 1,500 / day, and Syndicate is 50,000 / day. Eligible x402 payments unlock one request under the route's published policy.
 
 | Tool | Access | Description |
 |------|--------|-------------|
@@ -225,7 +231,7 @@ The Futures Strategist enforces hard limits that cannot be overridden:
 
 | Tier | Price | Rate Limit | Key Features |
 |------|-------|------------|--------------|
-| **Scout** | Free | 30 req/24h | Swap quotes, top 3 Trail Heat, market conditions |
+| **Scout** | Free | 100 discovery requests per IP per UTC day | Swap quotes, top 3 Trail Heat, market conditions |
 | **Pioneer** | $39.99/mo USDC | 1,500/day | Full dataset, sybil audits, strategy analysis, balances |
 | **Syndicate** | $199/mo USDC | 50,000/day | High-volume capacity; signed order/cancel capacity is also available to Scout; webhook delivery remains deployment-prerequisites-gated |
 
