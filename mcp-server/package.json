@@ -1,7 +1,7 @@
 {
   "name": "@farmdash/mcp-server",
   "version": "5.0.0",
-  "mcpName": "io.github.hububstudio/farmdash-agent-os",
+  "mcpName": "io.github.Parmasanandgarlic/farmdash-agent-os",
   "description": "FarmDash Agent OS MCP Server \u2014 capability-labeled tools for DeFi intelligence, supervised workflows, signed transaction preparation, and explicitly gated execution paths",
   "type": "module",
   "main": "dist/index.js",
