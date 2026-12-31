@@ -18,7 +18,7 @@ import { McpServer, ResourceTemplate } from '@modelcontextprotocol/sdk/server/mc
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
 import { FuturesPolicySchema } from './futures-policy.js';
-import { createApiFetch, errorPayload, retainedSession } from './api-client.js';
+import { createApiFetch, errorPayload, McpApiError, retainedSession } from './api-client.js';
 import { getInstallationId } from './installation-identity.js';
 import { getMcpToolCapability } from './tool-capabilities.generated.js';
 import { resolveProfile, isProfileTool, ROUTING_INSTRUCTIONS } from './discovery.js';
@@ -63,6 +63,29 @@ const SIGNATURE_SCHEMA = z.object({
 // with identical argument-stripping parse behavior, so paramless tools register
 // with this marker and their published contract is explicitly closed.
 const PARAMLESS_SCHEMA = z.object({}).strict();
+
+
+function pricesResponseSchema(mode: 'symbol' | 'address') {
+  const identity = mode === 'symbol'
+    ? { symbol: z.string().trim().min(1) }
+    : { network: z.string().trim().min(1), address: z.string().regex(/^0x[0-9a-fA-F]{40}$/) };
+  const row = z.object({
+    ...identity,
+    priceUsd: z.number().positive().nullable(),
+    updatedAt: z.string().nullish(),
+    source: z.string().nullish(),
+    error: z.string().nullish(),
+    freshness: z.string().optional(),
+    ageSeconds: z.number().nullish(),
+  });
+  return z.object({
+    ok: z.literal(true).optional(),
+    mode: z.literal(mode).optional(),
+    count: z.number().int().optional(),
+    prices: z.array(row),
+  }).refine(body => (body.count === undefined || body.count === body.prices.length)
+    && body.prices.some(price => price.priceUsd !== null));
+}
 
 function textResult(data: unknown) {
   return { content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }] };
@@ -193,12 +216,12 @@ const EXECUTABLE_CHAINS = [
   { name: 'Base', chainId: 8453, alchemyNetwork: 'base-mainnet', note: 'x402 settlement chain' },
   { name: 'Arbitrum', chainId: 42161, alchemyNetwork: 'arb-mainnet' },
   { name: 'Linea', chainId: 59144, alchemyNetwork: 'linea-mainnet' },
-  { name: 'Solana', chainId: 'solana-mainnet', alchemyNetwork: null, note: 'EVM tooling does not apply; Solana wallet balances are unsupported (typed denial)' },
+  { name: 'Solana', chainId: 'solana-mainnet', alchemyNetwork: null, note: 'Use Solana-specific wallet balance, quote, and execution lifecycle tools; EVM addresses and sentinels do not apply.' },
 ];
 
 server.registerResource('executable-chains', 'farmdash://chains', {
   title: 'Executable chains and native-asset sentinel',
-  description: 'Chain IDs the execution layer supports, with the native-asset sentinel rule: pass 0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee (NATIVE_SENTINEL) for a chain native gas token, never a WETH address.',
+  description: 'Supported execution chains and native-asset identifiers. Use 0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee for native EVM gas tokens and the canonical SOL mint for native SOL quotes; the identifiers are not interchangeable.',
   mimeType: 'application/json',
 }, async (uri: URL) => ({
   contents: [{
@@ -207,7 +230,12 @@ server.registerResource('executable-chains', 'farmdash://chains', {
     text: JSON.stringify({
       chains: EXECUTABLE_CHAINS,
       nativeAssetSentinel: '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',
-      sentinelRule: 'Use the sentinel address for the native chain token in swap inputs; the execution guard treats it as 18 decimals. Solana addresses are not supported by the EVM balances surface.',
+      nativeAssetSentinelScope: 'evm_only',
+      solanaNativeAssetMint: 'So11111111111111111111111111111111111111112',
+      solanaNativeAssetDecimals: 9,
+      solanaBalancesEndpoint: '/api/v1/agent/solana-balances',
+      evmBalancesEndpoint: '/api/v1/agent/balances',
+      sentinelRule: 'Use the EVM sentinel for native EVM swap inputs (18 decimals); use Base58 mints and lamports for native SOL in Solana-specific routes.',
     }, null, 2),
   }],
 }));
@@ -228,7 +256,7 @@ const KNOWN_TOKEN_DECIMALS: Record<string, number> = {
 
 server.registerResource('canonical-tokens', new ResourceTemplate('farmdash://tokens/{chainId}', { list: undefined }), {
   title: 'Canonical token guidance for a chain',
-  description: 'The native-asset sentinel rule and the well-known decimal fallback table for one executable chain. The source table is address-keyed (lib/swap/token-decimals.ts KNOWN_DECIMALS); quote-time RPC decimals are authoritative and this resource never claims a chain attribution the source does not make.',
+  description: 'Chain-specific native-asset identifiers and decimal guidance. EVM fallback decimals are address-keyed, not chain-verified; Solana uses Base58 mints and lamports for SOL. Live on-chain token identification and decimals are authoritative.',
   mimeType: 'application/json',
 }, async (uri: URL) => {
   const chainId = uri.pathname.split('/').pop() ?? '';
@@ -249,9 +277,22 @@ server.registerResource('canonical-tokens', new ResourceTemplate('farmdash://tok
       text: JSON.stringify({
         chainId: chain.chainId,
         name: chain.name,
-        nativeAssetSentinel: '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',
-        knownDecimalFallbacks: KNOWN_TOKEN_DECIMALS,
-        guidance: 'Pass the sentinel address for the native gas token, never a WETH address. Decimals are fetched live via RPC at quote time; these fallbacks apply only when RPC is unreachable. The table is address-keyed; it is not chain-scoped.',
+        ...(chain.chainId === 'solana-mainnet' ? {
+          nativeAssetSentinel: null,
+          nativeAssetMint: 'So11111111111111111111111111111111111111112',
+          nativeAssetDecimals: 9,
+          tokenIdentifierFormat: 'solana_mint',
+          decimalFallbackScope: 'native_sol_only',
+          knownDecimalFallbacks: { 'So11111111111111111111111111111111111111112': 9 },
+          guidance: 'Use Base58 SPL mint addresses, including the SOL mint for native SOL quotes. Amounts are in base units (lamports for SOL). EVM sentinels and fallback tables do not apply. Verify other mint decimals before preparing transactions.',
+        } : {
+          nativeAssetSentinel: '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',
+          nativeAssetDecimals: 18,
+          tokenIdentifierFormat: 'evm_address',
+          decimalFallbackScope: 'address_only_not_chain_verified',
+          knownDecimalFallbacks: KNOWN_TOKEN_DECIMALS,
+          guidance: 'Pass the EVM sentinel for native gas tokens, never a WETH address. Verify the token address and live on-chain decimals; the fallback table is address-keyed and is not a list of tokens deployed on this chain.',
+        }),
       }, null, 2),
     }],
   };
@@ -301,7 +342,7 @@ const registerToolWithoutAnnotations = server.tool.bind(server) as (...args: any
   // (no additionalProperties). Register paramless tools through registerTool
   // with the closed marker so they publish { properties: {}, additionalProperties: false }.
   const shape = args[typeof args[0] === 'string' ? 1 : 0];
-  if (shape && typeof shape === 'object' && !('_def' in shape) && !('_zod' in shape) && Object.keys(shape).length === 0) {
+  if (name !== 'scan_funding_rates' && shape && typeof shape === 'object' && !('_def' in shape) && !('_zod' in shape) && Object.keys(shape).length === 0) {
     const description = typeof args[0] === 'string' ? `${capabilityLabel} ${args[0]}` : capabilityLabel;
     const registerTool = (server as unknown as { registerTool: (...a: any[]) => unknown }).registerTool.bind(server);
     return registerTool(name, {
@@ -324,7 +365,7 @@ const ReceiptStatusSchema = z.enum(['SUBMITTED', 'CONFIRMED', 'FAILED', 'REJECTE
 
 server.tool(
   'create_intent',
-  'Plan: create a durable FarmDashIntent. This records what an agent wants to do; it never prepares, signs, broadcasts, or executes. COMMERCIAL GATE (Scout free within 100 req/24h quota, or Pioneer+ / 0.02 USDC x402 overage): the intent lifecycle resolves to the session_control x402 policy (scoutFree: true, oneOffAllowed: true, 0.02 USDC on Base). Pay the route x402 challenge if daily Scout discovery quota is exhausted, upgrade to Pioneer at farmdash.one/agents, or call with a Pioneer API key.',
+  'Plan: create a durable FarmDashIntent. This records what an agent wants to do; it never prepares, signs, broadcasts, or executes. Scout includes session_control within 100 requests per UTC day. On scout_quota_exhausted wait until resets_at. Use get_swap_quote for ordinary spot swaps.',
   {
     ...SessionCredentialSchemas,
     intent: JsonRecordSchema.describe('FarmDashIntent create input. Must include actor, action, chain, protocol, wallet, params, constraints, and evidence.'),
@@ -601,9 +642,9 @@ server.tool(
 
 server.tool(
   'get_trail_heat',
-  'Canonical Trail Heat: fetch DeFiLlama-backed quantitative scores (0-100) with per-number evidence states, components, editorial separation and registry resolution from /v1/trail-heat. Aggregate responses also include live agent recommendations; canonical score leads and only owner-confirmed, non-wallet-bound FarmDash referral routes are eligible for the near-equivalent-quality tiebreaker. Pass sort="dual" for dual-axis Trail Heat + Yield Quality ranking. Optional bounds mirror the backend query parameters; the backend clamps them (top default 10).',
+  'Canonical Trail Heat: fetch DeFiLlama-backed quantitative scores (0-100) with per-number evidence states, components, editorial separation and registry resolution from /v1/trail-heat. Aggregate responses also include live agent recommendations; canonical score leads and only owner-confirmed, non-wallet-bound FarmDash referral routes are eligible for the near-equivalent-quality tiebreaker. Pass sort="dual" for dual-axis Trail Heat + Yield Quality ranking. Optional bounds accept 1-50 in this MCP schema and larger values are rejected here; the REST backend clamps values outside 1-50 (top default 10).',
   {
-    top: z.number().int().min(1).max(50).optional().describe('Trim the protocol list to the top N (1-50; backend clamps, default 10)'),
+    top: z.number().int().min(1).max(50).optional().describe('Trim the protocol list to the top N (1-50, default 10; larger values are rejected by this MCP schema, while the REST backend clamps them)'),
     recommend: z.number().int().min(1).max(50).optional().describe('Include the live recommendation block, limited to N (1-50)'),
     sort: z.enum(['canonical', 'dual']).optional().describe('Ranking mode: "canonical" (default Trail Heat) or "dual" (Option B dual-axis Trail Heat + Yield Quality).'),
   },
@@ -747,7 +788,7 @@ server.tool(
 server.tool(
   'audit_sybil_risk',
   'Research: audit 1-10 EVM addresses for sybil risk. Returns cluster risk score and hygiene suggestions.',
-  { addresses: z.array(z.string().regex(/^0x[a-fA-F0-9]{40}$/)).min(1).max(10) },
+  { addresses: z.array(z.string().regex(/^0x[a-fA-F0-9]{40}$/)).min(1).max(10).describe('Array of 1-10 public 0x EVM wallet addresses to audit for Sybil clustering risk.') },
   async (params) => {
     try {
       const qs = new URLSearchParams({ addresses: params.addresses.join(',') });
@@ -923,7 +964,7 @@ server.tool(
   'get_token_prices',
   'Read available USD spot prices and check data_mode for partial or unavailable coverage. Provide symbols or tokens. If both are supplied, symbols take precedence. These prices are for research and do not establish an executable quote.',
   {
-    symbols: z.string().optional().describe('Comma-separated token symbols, such as ETH,SOL,BTC. The price service uses the first 25 non-empty symbols.'),
+    symbols: z.union([z.string(), z.array(z.string().min(1).max(64)).min(1).max(25)]).optional().describe('Comma-separated token symbols or an array, such as ETH,SOL,BTC. The price service uses the first 25 non-empty symbols.'),
     tokens: z.array(z.string().max(128)).max(50).optional()
       .describe('Token contracts as network:0x-address pairs, using the full 40-digit hex address. The service reads the first 25 non-empty pairs. Use when symbol lookup would be ambiguous.'),
   },
@@ -936,9 +977,16 @@ server.tool(
         };
       }
       const qs = new URLSearchParams();
-      if (params.symbols) qs.set('symbols', params.symbols);
+      if (params.symbols) qs.set('symbols', Array.isArray(params.symbols) ? params.symbols.join(',') : params.symbols);
       if (params.tokens?.length) qs.set('tokens', params.tokens.join(','));
-      const data = await apiFetch(`/v1/agent/prices?${qs}`);
+      const schema = pricesResponseSchema(params.symbols ? 'symbol' : 'address');
+      const data = await apiFetch(`/v1/agent/prices?${qs}`, {
+        validateResponse(value, requestId) {
+          if (!schema.safeParse(value).success) {
+            throw new McpApiError('invalid_prices_response', 'Malformed token prices response.', 502, false, requestId);
+          }
+        },
+      });
       return { content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }] };
     } catch (err) {
       return {
@@ -1122,6 +1170,7 @@ server.tool(
         const data = await apiFetch('/v1/agent/quote-intent', {
           method: 'POST',
           body: JSON.stringify({
+            guided: true,
             fromChainId: params.fromChainId,
             toChainId: params.toChainId,
             fromToken: params.fromToken,
@@ -1228,14 +1277,22 @@ server.tool(
 
 server.tool(
   'confirm_swap',
-  'Confirm settlement of a FarmDash fee event for a compatibility swap the customer-controlled wallet has already broadcast. Requires the owning session; independently verifies the canonical-chain receipt, the exact committed fee asset, payer, recipient, amount and required finality before durably marking the fee event confirmed. FarmDash never broadcasts this transaction, and a caller-supplied transaction hash alone is not confirmation.',
-  { sessionId: z.string().min(1), agentAddress: z.string().regex(EVM_ADDRESS), sessionToken: z.string().min(1), feeEventId: z.string().min(1), txHash: z.string().min(1) },
+  'After wallet broadcast, verify the canonical-chain receipt, exact committed fee and finality. Supply the owning session or a fresh EIP-191 signature and nonce, including for a repeated txHash. Fee confirmation alone cannot establish destination settlement. For provider_settlement_required, reconcile the Relay request before accounting.',
+  {
+    agentAddress: z.string().regex(EVM_ADDRESS),
+    feeEventId: z.string().min(1),
+    txHash: z.string().min(1),
+    sessionId: z.string().min(1).optional().describe('Owning session ID, paired with sessionToken. Omit both for a wallet proof.'),
+    sessionToken: z.string().min(1).optional().describe('Owning session credential, sent only in X-FarmDash-Session-Token.'),
+    signature: z.string().regex(HEX_SIGNATURE).optional().describe('Locally EIP-191 sign v1:FARMDASH_CONFIRM:<feeEventId>:<lowercase txHash>:<lowercase agentAddress>:<nonce>.'),
+    nonce: z.string().regex(/^\d{13}(-[a-f0-9]{1,8})?$/).optional().describe('Fresh single-use Unix millisecond timestamp, optionally suffixed with - and 1 to 8 lowercase hex digits. Use within 60 seconds.'),
+  },
   async (params) => {
     try {
       // The session token is an ambient caller credential: send it as the
       // X-FarmDash-Session-Token header, never inside the logged JSON body.
       const { sessionToken, ...body } = params;
-      const data = await apiFetch('/agents/confirm', { method: 'POST', body: JSON.stringify(body), sessionToken });
+      const data = await apiFetch('/agents/confirm', { method: 'POST', body: JSON.stringify(body), sessionToken, omitRetainedSession: !!body.signature });
       return { content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }] };
     } catch (err) {
       return {
@@ -1280,6 +1337,9 @@ server.tool(
   'prepare_solana_swap',
   'Prepare an unsigned Solana swap VersionedTransaction with authoritative RPC simulation. Zero custody: FarmDash returns the unsigned transaction and stops at READY_FOR_USER_SIGNATURE; the customer wallet signs and broadcasts it. Requires a stable idempotencyKey. An expired preparation returns non-retryable 410 and needs a NEW idempotency key; a 409 submitted/ambiguous outcome is not safe to resubmit and must be reconciled first.',
   {
+    executionMode: z.enum(['USER_SIGNED','BOUNDED_AUTONOMOUS']).optional().describe('Ask the user before the first preparation. Bounded mode requires an active Solana grant.'),
+    sessionId: z.string().optional(), grantId: z.string().optional(), sessionToken: z.string().optional(),
+    signerPubkey: z.string().regex(SOLANA_BASE58).optional().describe('Solana bounded grant signer. Must equal the paying wallet.'),
     wallet: z.string().regex(SOLANA_BASE58).describe('Base58 Solana public key of the paying/owning wallet. Must not be an EVM address.'),
     inputMint: z.string().regex(SOLANA_BASE58).describe('Base58 SPL mint address being sold.'),
     outputMint: z.string().regex(SOLANA_BASE58).describe('Base58 SPL mint address being bought.'),
@@ -1292,9 +1352,10 @@ server.tool(
   },
   async (params) => {
     try {
+      const { sessionToken, ...body } = params;
       const data = await apiFetch('/agents/solana-swap', {
-        method: 'POST',
-        body: JSON.stringify(params),
+        method: 'POST', sessionToken,
+        body: JSON.stringify({ ...body, guided: true }),
       });
       return { content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }] };
     } catch (err) {
@@ -1308,7 +1369,7 @@ server.tool(
 
 server.tool(
   'confirm_solana_swap',
-  'Confirm and reconcile a Solana swap the customer wallet has already broadcast. Verifies the server-authored preparation, wallet binding, inclusion, required signer, exact message digest and economic deltas. "confirmed" without finality is not settlement; replaying the same signature is idempotent. FarmDash never signs or broadcasts.',
+  'Confirm and reconcile a Solana swap the customer wallet has already broadcast. Verifies the server-authored preparation, wallet binding, inclusion, required signer, exact message digest and economic deltas. Poll with the same signature while pending. Only FINALIZED_RECONCILED with finalized and reconciled both true is success. FarmDash never signs or broadcasts.',
   {
     preparationId: z.string().min(1).describe('preparationId returned by prepare_solana_swap.'),
     wallet: z.string().regex(SOLANA_BASE58).describe('Base58 Solana public key that signed the preparation. Must match the prepared wallet.'),
@@ -1392,14 +1453,14 @@ server.tool(
 
 server.tool(
   'run_risk_sentinel',
-  'Check swap-route or manual health and net-edge risk within route capacity. Supply both chain IDs, both tokens, and input amount for quoted mode, which requests a provider preview and returns riskReport and quotePreview. Otherwise the manual result contains health, netEdge, flags, and shouldHalt. A halt can publish an authorized risk alert. This action grants no trading authority.',
+  'Check swap-route or manual health and net-edge risk within route capacity. Supply both chain IDs, both tokens, and input amount for quoted mode, which requests a provider preview and returns riskReport and quotePreview. Otherwise the manual result contains health, netEdge, flags, and shouldHalt. MCP is preview-only and never publishes alerts. Authorized alert publication is separate via REST POST /api/v1/agent/risk-sentinel. This action grants no trading authority.',
   {
     fromChainId: z.number().int().positive().optional().describe('Source EVM chain ID for quoted mode.'),
     toChainId: z.number().int().positive().optional().describe('Destination EVM chain ID for quoted mode.'),
     fromToken: z.string().regex(EVM_ADDRESS).describe(TOKEN_CONTRACT_GUIDANCE).optional(),
     toToken: z.string().regex(EVM_ADDRESS).describe(TOKEN_CONTRACT_GUIDANCE).optional(),
     fromAmount: z.string().regex(BASE_UNIT_AMOUNT).optional().describe('Input token amount as an integer string in base units.'),
-    walletAddress: z.string().regex(EVM_ADDRESS).optional().describe('Optional EVM wallet for route context. Publishing halt alerts requires independent wallet authorization.'),
+    walletAddress: z.string().regex(EVM_ADDRESS).optional().describe('Optional EVM wallet for route context. MCP previews never publish halt alerts.'),
     toAddress: z.string().regex(EVM_ADDRESS).optional().describe('Optional EVM destination recipient. Defaults to the supplied wallet if present.'),
     protocol: z.enum(['lifi', 'relay']).optional().describe('Optional quoted-mode route provider, LI.FI or Relay.'),
     slippage: z.number().min(0.01).max(5).optional().describe('Quoted-mode tolerance in percentage points (0.5 means 0.5%).'),
@@ -1415,7 +1476,7 @@ server.tool(
   },
   async (params) => {
     try {
-      const data = await apiFetch('/v1/agent/risk-sentinel', { method: 'POST', body: JSON.stringify(params) });
+      const data = await apiFetch('/v1/agent/risk-sentinel', { method: 'POST', body: JSON.stringify({ ...params, previewOnly: true }) });
       return { content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }] };
     } catch (err) {
       return {
@@ -1467,15 +1528,17 @@ server.tool(
 
 server.tool(
   'get_futures_account',
-  'Read Hyperliquid equity, margin, positions, and drawdown state with Pioneer, Syndicate, or eligible route x402 access (`marginModel: venue_observed`, `crossMaintenanceMarginUsed`, `maintenanceMarginRatioPct`, `maintenanceMarginHeadroomUsd`, and per-position 6-state `liquidationState`, tiered MMR, and `marginTruth`). Identify the API signer and equity owner separately for delegated wallets. Hyperliquid verifies the venue relationship and ambiguous history fails closed. Daily and weekly values measure loss-pressure, a subset of performance evidence.',
+  'Read Hyperliquid equity, margin, positions, and drawdown state with keyless Scout or paid access (`marginModel: venue_observed`, `crossMaintenanceMarginUsed`, `maintenanceMarginRatioPct`, `maintenanceMarginHeadroomUsd`, and per-position 6-state `liquidationState`, tiered MMR, and `marginTruth`). Identify the API signer and equity owner separately for delegated wallets. Hyperliquid verifies the venue relationship and ambiguous history fails closed. Daily and weekly values measure loss-pressure, a subset of performance evidence.',
   {
     agentAddress: z.string().regex(EVM_ADDRESS).describe('Public EVM address of the direct signer or delegated Hyperliquid API wallet.'),
     accountAddress: z.string().regex(EVM_ADDRESS).optional().describe('Public EVM address of the master or subaccount owning the equity. Omit only for a direct signer.'),
+    includeOrders: z.boolean().optional().describe('Include venue open orders and recent fills. Absence is not proof of rejection.'),
   },
   async (params) => {
     try {
       const qs = new URLSearchParams({ agentAddress: params.agentAddress });
       if (params.accountAddress) qs.set('accountAddress', params.accountAddress);
+      if (params.includeOrders !== undefined) qs.set('includeOrders', String(params.includeOrders));
       const data = await apiFetch(`/v1/agent/futures/account-state?${qs}`);
       return { content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }] };
     } catch (err) {
@@ -1489,7 +1552,7 @@ server.tool(
 
 server.tool(
   'analyze_futures_strategy',
-  'Analyze a supported Hyperliquid market against venue-verified account state. Returns strategy, simulation (modeled strategy scenarios strictly separated from venue-observed margin/liquidation truth), and researchGate. Use an execution-ready gate within 60 seconds for new-risk preparation. Access follows Pioneer, Syndicate, or route-specific x402 and eligible trial terms. Bounded mode requires an active owner-signed grant. The call does not sign or submit orders.',
+  'Analyze a supported Hyperliquid market against venue-verified account state. Returns strategy, simulation (modeled strategy scenarios strictly separated from venue-observed margin/liquidation truth), and researchGate. Use an execution-ready gate within 60 seconds for new-risk preparation. Keyless Scout is eligible within the trading burst limit. Commercial access grants no signing authority. Bounded mode requires an active owner-signed grant. The call does not sign or submit orders.',
   {
     coin: z.string().min(1).describe('Hyperliquid native perpetual symbol, such as ETH. Namespaced HIP-3 symbols are unsupported.'),
     agentAddress: z.string().regex(EVM_ADDRESS).describe('Public EVM address of the direct signer or delegated Hyperliquid API wallet.'),
@@ -1520,9 +1583,10 @@ server.tool(
 
 server.tool(
   'calculate_position_size',
-  'Calculate hypothetical Hyperliquid sizing, margin, leverage, and diagnostics from supplied equity and prices. The service caps leverage at 5x and risk at 2% of equity. Requires Pioneer, Syndicate, or eligible futures-strategy x402 subject to route terms. Sizing does not place an order or determine actual liquidation.',
+  'Calculate hypothetical Hyperliquid sizing, margin, leverage, and diagnostics from supplied equity and prices. The service caps leverage at 5x and risk at 2% of equity. Keyless Scout is eligible within the trading burst limit. Check diagnostics.feeScenario.stopExceedsBudget before using raw sizing. Provide coin for a precision-checked budgetQuantity. Modeled costs exclude slippage, gaps and funding. Sizing does not place an order or determine actual liquidation.',
   {
     equity: z.number().positive().describe('Total account equity in USD.'),
+    coin: z.string().regex(/^[A-Za-z0-9]{1,16}$/).optional().describe('Hyperliquid symbol for venue precision and minimum-order checks.'),
     entryPrice: z.number().positive().describe('Proposed entry price in USD per unit.'),
     stopPrice: z.number().positive().describe('Stop price in USD per unit, different from entry. Below entry implies long, above implies short.'),
     riskPercent: z.number().positive().max(1).optional().describe('Decimal fraction of equity to risk in (0, 1] (NOT percentage points: use 0.01 for 1% = 100 bps, 0.02 for 2% cap before applying riskMultiplier).'),
@@ -1579,14 +1643,14 @@ server.tool(
     size: z.string().regex(POSITIVE_DECIMAL_STRING).describe('Perpetual order size in base-asset contract units as a positive decimal string (e.g., "0.25", NOT base-unit wei).'),
     price: z.string().regex(POSITIVE_DECIMAL_STRING).describe('Limit price in USD per base-asset unit as a positive decimal string (e.g., "3250.5").'),
     orderType: z.enum(['limit_gtc', 'limit_ioc', 'limit_alo', 'market_ioc', 'stop_loss', 'take_profit']),
-    signature: SIGNATURE_SCHEMA,
+    signature: SIGNATURE_SCHEMA.optional(),
     reduceOnly: z.boolean().optional(),
     leverage: z.number().positive().optional(),
     signedAction: z.any().optional().describe('If supplied, must include the signed FarmDash builder term { b: treasury, f: 1 }; f is tenths of a basis point.'),
     executionTrialId: z.string().min(1).optional(),
-    nonce: z.number().int().positive(),
-    expiresAt: z.number().int().positive(),
-    intentHash: z.string().min(1),
+    nonce: z.number().int().positive().optional(),
+    expiresAt: z.number().int().positive().optional(),
+    intentHash: z.string().min(1).optional(),
     executionMode: z.enum(['USER_SIGNED', 'BOUNDED_AUTONOMOUS']).default('USER_SIGNED'),
     grantId: z.string().optional(), sessionId: z.string().optional(), sessionToken: z.string().optional(),
   },
@@ -1637,11 +1701,11 @@ server.tool(
 
 server.tool(
   'reconcile_perp_order',
-  'Reconcile ONE Hyperliquid order from direct venue evidence (order status plus user fills) and record it durably. Signs nothing, submits nothing, and is idempotent: replaying it re-records the same evidence instead of double counting fills. Execution is never inferred from portfolio or balance deltas. Call this after any order whose final state is unknown, and after cancel_perp_order reports accepted.',
+  'Supply orderId or, after a lost acknowledgement, the original intentHash and matching account. Hold unresolved orders without replacement. Reconcile ONE Hyperliquid order from direct venue evidence (order status plus user fills) and record it durably. Signs nothing, submits nothing, and is idempotent: replaying it re-records the same evidence instead of double counting fills. Execution is never inferred from portfolio or balance deltas. Call this after any order whose final state is unknown, and after cancel_perp_order reports accepted.',
   {
     agentAddress: z.string().regex(EVM_ADDRESS).describe('Recovered/verified L1 signer address that owns the order context.'),
     coin: z.string().regex(/^[A-Za-z0-9]{1,16}$/).describe('Hyperliquid market symbol, for example ETH.'),
-    orderId: z.number().int().positive().describe('Venue order id to reconcile. Reconcile one order id at a time.'),
+    orderId: z.number().int().positive().optional().describe('Venue order ID. If unavailable, supply the prepared intentHash instead.'),
     accountAddress: z.string().regex(EVM_ADDRESS).optional().describe('Venue-verified equity owner (master/subaccount) when agentAddress is a delegated API wallet.'),
     intentHash: z.string().regex(/^[a-f0-9]{64}$/).optional().describe('Optional lowercase 32-byte hex intent hash from the original preparation, when known.'),
     controlActionId: z.string().uuid().optional().describe('Optional control-action id when reconciling a cancellation or protective order.'),
@@ -2064,39 +2128,18 @@ server.tool(
 
 server.tool(
   'verify_delegation',
-  'Verify Hyperliquid API wallet delegation for guarded venue-order workflows. Verification does not bypass live status, research, risk, or signature gates. GATED BY DESIGN: this MCP tool is hard-blocked because MCP cannot collect the owner signature inputs it needs - the call requires an EIP-712 DelegationBind signature over { ownerAddress, agentAddress, apiWalletAddress, nonce }, and the MCP schema carries only the three addresses. The HTTP route POST /api/v1/agent/delegation exists and accepts { agentAddress, apiWalletAddress, ownerAddress, signature, nonce } - use owner-signed delegation via HTTP instead. Tier: Syndicate.',
+  'Verify Hyperliquid API wallet delegation with an owner-signed EIP-712 DelegationBind and fresh nonce. Syndicate access required.',
   {
     agentAddress: z.string().regex(EVM_ADDRESS),
     apiWalletAddress: z.string().regex(EVM_ADDRESS),
     ownerAddress: z.string().regex(EVM_ADDRESS),
+    nonce: z.string().min(1),
+    signature: z.string().regex(HEX_SIGNATURE),
+    sessionId: z.string().optional(), sessionToken: z.string().optional(),
   },
-  async (params) => {
-    return {
-      content: [{
-        type: 'text' as const,
-        text: JSON.stringify({
-          ok: false,
-          error: 'unavailable_mcp_signature_inputs',
-          code: 'unavailable_mcp_signature_inputs',
-          retryable: false,
-          message: 'verify_delegation is hard-blocked in MCP because this schema cannot collect the owner EIP-712 DelegationBind signature and fresh nonce required by POST /api/v1/agent/delegation. Use owner-signed delegation via HTTP instead (Syndicate tier required).',
-          alternative: {
-            method: 'POST',
-            endpoint: '/api/v1/agent/delegation',
-            api_route: '/v1/agent/delegation',
-            required_tier: 'syndicate',
-            required_fields: ['agentAddress', 'apiWalletAddress', 'ownerAddress', 'signature', 'nonce'],
-            supplied_addresses: {
-              agentAddress: params.agentAddress,
-              apiWalletAddress: params.apiWalletAddress,
-              ownerAddress: params.ownerAddress,
-            },
-          },
-        }, null, 2),
-      }],
-      isError: true,
-    };
-  },
+  async ({ sessionToken, ...params }) => apiToolResult(() => apiFetch('/v1/agent/delegation', {
+    method: 'POST', sessionToken, body: JSON.stringify(params),
+  })),
 );
 
 server.tool(
@@ -2299,9 +2342,10 @@ server.tool(
 
 server.tool(
   'get_execution_authority',
-  'Query execution authority configuration (USER_SIGNED vs BOUNDED_AUTONOMOUS), zero-custody confirmation, and active delegation status.',
+  'Inspect USER_SIGNED or BOUNDED_AUTONOMOUS authority. Solana accepts a Base58 ownerPubkey and sessionId. For native policy management use POST /api/v1/agent/authority with action request_solana_policy (policy), register_solana_policy (policy, signature), get_solana_authority (ownerPubkey, sessionId) or revoke_solana_policy (grantId, ownerPubkey, proof). A policy never makes a key a required transaction signer. Verify live readiness at /api/v1/agent/status.',
   {
-    executionDomain: z.enum(['spot', 'futures']).default('spot'),
+    executionDomain: z.enum(['spot', 'futures', 'solana']).default('spot'),
+    ownerPubkey: z.string().regex(SOLANA_BASE58).optional().describe('Native Base58 owner key for executionDomain=solana. Omit ownerAddress.'),
     sessionToken: z.string().optional(),
     ownerAddress: z.string().regex(EVM_ADDRESS).optional().describe('Wallet owner EVM address'),
     sessionId: z.string().optional().describe('Agent session identifier; required for futures'),
@@ -2310,6 +2354,11 @@ server.tool(
   async (params) => {
     try {
       const query = new URLSearchParams();
+      if (params.ownerPubkey && (params.executionDomain !== 'solana' || params.ownerAddress)) {
+        throw new Error('Supply ownerPubkey only for Solana, without ownerAddress.');
+      }
+      if (params.executionDomain === 'solana') query.set('executionDomain', 'solana');
+      if (params.ownerPubkey) query.set('ownerPubkey', params.ownerPubkey);
       if (params.ownerAddress) query.set('ownerAddress', params.ownerAddress);
       if (params.sessionId) query.set('sessionId', params.sessionId);
       const data = params.executionDomain === 'futures'
@@ -2782,7 +2831,7 @@ server.tool(
     category: z.string().optional().describe('Filter by category (e.g. Perps, Dex, Lending, L2, Restaking)'),
     chain: z.string().optional().describe('Filter by chain name (e.g. Ethereum, Arbitrum, Solana)'),
     hot: z.boolean().optional().describe('Only hot/trending protocols'),
-    sortBy: z.enum(['score', 'tvl', 'name', 'change7d']).optional().describe('Sort field (default: discovery heuristic score)'),
+    sortBy: z.enum(['score', 'tvl', 'name']).optional().describe('Sort field (default: discovery heuristic score)'),
     sortOrder: z.enum(['asc', 'desc']).optional().describe('Sort order (default: desc)'),
     limit: z.number().int().min(1).max(100).optional().describe('Max results per page (default: 25)'),
     offset: z.number().int().min(0).optional().describe('Pagination offset (default: 0)'),
@@ -2844,16 +2893,16 @@ server.registerPrompt('spot-swap-runbook', {
       ? '2. Firm quote: call get_swap_quote WITH idempotencyKey plus a real walletAddress/toAddress and slippage. Keep BOTH ids: top-level intentId (qi_* cache/idempotency identity) and simulationRequirements.intent_id (fd_intent_* simulation identity). Never swap them.'
       : '2. Prepare: call prepare_solana_swap with a stable idempotencyKey and Base58 wallet/mints. It returns an unsigned VersionedTransaction and stops at READY_FOR_USER_SIGNATURE.',
     evm
-      ? '3. Simulate: simulate_swap_execution with the fd_intent_* id. Preparation is blocked without a successful, unexpired simulation.'
+      ? '3. Simulate: simulate_swap_execution with the fd_intent_* id. Call run_risk_sentinel. A halt or a missing, failed or expired simulation blocks signing.'
       : '3. Sign locally: my wallet signs the returned VersionedTransaction. FarmDash never signs and never holds keys.',
     evm
       ? '4. Sign locally: build the EIP-191 payload v1:FARMDASH_SWAP:{fromChainId}:{toChainId}:{fromToken}:{toToken}:{fromAmount}:{agentAddress}:{toAddress}:{nonce} with EVERY 0x-prefixed field lowercased, including token addresses. Nonce is Unix ms and must be within 60 seconds.'
       : '4. Broadcast: submit the signed transaction from my own wallet. A submission is not settlement.',
     evm
       ? '5. Prepare: execute_swap with the signature, nonce, simulationId and intentId. It returns calldata only; FarmDash never broadcasts it.'
-      : '5. Confirm: call confirm_solana_swap with preparationId, wallet and the public txSignature. An expired preparation returns 410 and needs a NEW idempotency key; a 409 ambiguous outcome must be reconciled, never resubmitted blindly.',
+      : '5. Confirm: call confirm_solana_swap with preparationId, wallet and the public txSignature. Poll the same signature while pending. Only FINALIZED_RECONCILED with finalized and reconciled both true is success. Never repeat an ambiguous submission.',
     evm
-      ? '6. Broadcast: my wallet submits the returned transaction. Then call confirm_swap with the owning session and the resulting tx hash. A caller-supplied hash alone is not confirmation.'
+      ? '6. Broadcast: my wallet submits the returned transaction. Then call confirm_swap with the fee event and resulting tx hash plus the owning session or fresh EIP-191 wallet proof and nonce. A caller-supplied hash alone is not confirmation.'
       : '',
     '',
     'Report each step\'s typed result. If a step returns a typed failure, stop and report the code, message and request_id instead of retrying with different parameters. Never describe preparation as execution, or a tx hash as settlement.',
@@ -2873,11 +2922,11 @@ server.registerPrompt('perp-trade-runbook', {
   '0. Read farmdash://status. Commercial access is API capacity only; it never creates venue signing authority.',
   '1. Research: analyze_futures_strategy sets a 60-second parameter-bound new-risk gate. Reduce-only orders are exempt from NEW risk but still require authority.',
   '2. Account truth: get_futures_account. agentAddress is the API signer; accountAddress is the venue-verified equity owner. A userRole mismatch fails closed.',
-  '3. Sizing: calculate_position_size with equity, entry and stop. Server guardrails are hard: max 5x leverage, 2% risk per trade, 20% concentration, -3% daily loss, -15% circuit breaker.',
-  '4. Prepare: prepare_perp_order returns the exact action, EIP-712 typed data, nonce, expiry and intent hash. It never signs. market_ioc is a price-protected IOC limit with a live 100 bps adverse-price cap, not an unbounded market order.',
+  '3. Sizing: calculate_position_size with coin, equity, entry and stop. Halt on diagnostics.feeScenario.stopExceedsBudget and review the rounded budgetQuantity before signing. Server guardrails are hard: max 5x leverage, 2% risk per trade, 20% concentration, -3% daily loss, -15% circuit breaker.',
+  '4. Prepare: prepare_perp_order returns the exact action, EIP-712 typed data, nonce, expiry and intent hash. Persist preparation.intentHash and preparation.clientOrderId before signing and keep signedAction.orders[0].c unchanged. It never signs. market_ioc is a price-protected IOC limit with a live 100 bps adverse-price cap, not an unbounded market order.',
   '5. Sign locally: my wallet signs the returned typed data. The signed action must disclose the FarmDash builder term { b: treasury, f: 1 }.',
-  '6. Submit: execute_perp_order with the signature, nonce, expiresAt and intentHash. The venue nonce authority is network + signer + nonce across account and vault contexts; replay control fails closed.',
-  '7. Reconcile (mandatory): call reconcile_perp_order with the venue orderId. Never infer execution from balance or portfolio deltas, and never resubmit an unknown outcome. For a resting order, cancel_perp_order reports `accepted`, which is an application acknowledgement and NOT a cancellation; reconcile every requested id afterward.',
+  '6. Submit: execute_perp_order with the unchanged executeRequest plus the local signature. The venue nonce authority is network + signer + nonce across account and vault contexts; replay control fails closed.',
+  '7. Reconcile (mandatory): call reconcile_perp_order with the venue orderId or the original intentHash if the acknowledgement was lost. Never infer execution from balance or portfolio deltas, and never resubmit an unknown outcome. For a resting order, cancel_perp_order reports `accepted`, which is an application acknowledgement and NOT a cancellation; reconcile every requested id afterward.',
   '',
   'Report full, partial and zero fills distinctly. If any step returns a typed failure or an ambiguous outcome, stop and report the code, message and request_id.',
 ].join('\n')));
@@ -2886,17 +2935,23 @@ server.registerPrompt('bounded-autonomy-setup', {
   title: 'FarmDash bounded autonomy setup (opt-in only)',
   description: 'Explains the one-time scoped delegation path and the exact gates, and requires explicit user consent before anything is requested. Read-only guidance; creates no grant.',
   argsSchema: {
-    domain: z.enum(['spot', 'futures']).optional().describe('Execution domain the user wants to consider. Defaults to spot.'),
+    domain: z.enum(['spot', 'futures', 'solana']).optional().describe('Execution domain the user wants to consider. Defaults to spot.'),
   },
 }, (args) => PROMPT_MESSAGE([
   `Explain and, only if I explicitly opt in, prepare a bounded ${args.domain ?? 'spot'} execution delegation. Do not create, request or register anything before I answer.`,
   '',
   '1. Read farmdash://status, then get_execution_authority for the active persisted session. If a valid bounded delegation already exists for THIS agentSessionId, report its policy bounds instead of asking me to sign another.',
   '2. State the two options plainly: Standard FarmDash (USER_SIGNED, I approve and sign each action) is the default; Autonomous FarmDash (BOUNDED_AUTONOMOUS) needs one owner-signed scoped delegation. A different or new agentSessionId never inherits another session grant.',
-  '3. Name the signer model truth: EOA_V1_OWNER_LOCAL_SIGNER requires sessionPublicKey == ownerAddress, and the owner EOA signs in MY local runtime. FarmDash never receives or stores the private key. Separate delegated session-key signers belong to the not-yet-operational ERC-4337 path.',
+  args.domain === 'solana' ? '3. Require a native owner-signed Solana policy. The customer-local signing key must be an actual required signer in the transaction.'
+    : args.domain === 'futures' ? '3. Verify the venue account, API-wallet authority and live futures policy. Every order and cancellation still needs a local EIP-712 signature.'
+    : '3. Name the signer model truth: EOA_V1_OWNER_LOCAL_SIGNER requires sessionPublicKey == ownerAddress, and the owner EOA signs in MY local runtime. FarmDash never receives or stores the private key. Separate delegated session-key signers belong to the not-yet-operational ERC-4337 path.',
   '4. Ask me to choose, and wait. Never infer consent from an API key, subscription, x402 payment, session creation, prior usage, an optimization request or a generic "do this for me".',
-  '5. Only after I opt in: request_execution_delegation to build the exact EIP-712/ERC-8196 payload, bounded by chains, protocols/router contracts, assets, allowed actions, per-action value, cumulative budget, gas, slippage, validity and revocation.',
-  '6. I sign that payload locally, then register_execution_delegation with the signature. Revocation is revoke_execution_authority and must be offered up front.',
+  args.domain === 'solana' ? '5. After explicit consent use POST /api/v1/agent/authority with request_solana_policy and policy. Sign the returned message locally.'
+    : args.domain === 'futures' ? '5. After explicit consent use POST /api/v1/agent/authority with request_futures_policy, the exact policy and authenticated session.'
+    : '5. Only after I opt in: request_execution_delegation to build the exact EIP-712/ERC-8196 payload, bounded by chains, protocols/router contracts, assets, allowed actions, per-action value, cumulative budget, gas, slippage, validity and revocation.',
+  args.domain === 'solana' ? '6. Register using register_solana_policy with policy and signature. Inspect get_solana_authority with ownerPubkey and sessionId. Revoke using revoke_solana_policy with grantId, ownerPubkey and proof.'
+    : args.domain === 'futures' ? '6. Sign locally. Use register_futures_policy with policy and signature, inspect get_futures_authority and revoke via revoke_futures_policy with sessionId and grantId. Authenticate the session on each call.'
+    : '6. I sign that payload locally, then register_execution_delegation with the signature. Revocation is revoke_execution_authority and must be offered up front.',
   '',
   'Be explicit that payment, API keys and sessions are never wallet authority, and that a delegation is scoped to one agentSessionId.',
 ].join('\n')));

@@ -217,7 +217,7 @@ export const MCP_TOOL_DISCOVERY: Readonly<Record<string, DiscoveryTool>> = {
     "side_effect_class": "planning_state",
     "risk_class": "stateful",
     "availability": "available_with_tier_gate",
-    "tier": "pioneer_plus",
+    "tier": "syndicate",
     "skill_affinity": [
       "farmdash-autonomous-operator"
     ],
@@ -403,8 +403,8 @@ export const MCP_TOOL_DISCOVERY: Readonly<Record<string, DiscoveryTool>> = {
     ],
     "side_effect_class": "read_only",
     "risk_class": "informational",
-    "availability": "paid_ready",
-    "tier": "pioneer_plus",
+    "availability": "available",
+    "tier": "scout_plus",
     "skill_affinity": [
       "farmdash-supply-master"
     ],
@@ -433,7 +433,7 @@ export const MCP_TOOL_DISCOVERY: Readonly<Record<string, DiscoveryTool>> = {
     "side_effect_class": "planning_state",
     "risk_class": "stateful",
     "availability": "available_with_tier_gate",
-    "tier": "pioneer_plus",
+    "tier": "syndicate",
     "skill_affinity": [
       "farmdash-autonomous-operator"
     ],
@@ -560,12 +560,13 @@ export const MCP_TOOL_DISCOVERY: Readonly<Record<string, DiscoveryTool>> = {
     ],
     "lifecycle_stage": "reconciliation",
     "authority_model": [
+      "USER_SIGNED",
       "authenticated_session"
     ],
     "side_effect_class": "reconciliation",
     "risk_class": "stateful",
     "availability": "server_verified",
-    "tier": "session_bound",
+    "tier": "scout_plus",
     "skill_affinity": [
       "farmdash-signal-architect"
     ],
@@ -582,7 +583,8 @@ export const MCP_TOOL_DISCOVERY: Readonly<Record<string, DiscoveryTool>> = {
     "profile_eligibility": [
       "spot",
       "spot-trader"
-    ]
+    ],
+    "authority_conditions": "Use the owning session or a fresh EIP-191 wallet proof and nonce for the same fee event and transaction hash."
   },
   "create_intent": {
     "name": "create_intent",
@@ -1970,7 +1972,7 @@ export const MCP_TOOL_DISCOVERY: Readonly<Record<string, DiscoveryTool>> = {
     "side_effect_class": "control_state",
     "risk_class": "stateful",
     "availability": "available_with_tier_gate",
-    "tier": "pioneer_plus",
+    "tier": "syndicate",
     "skill_affinity": [
       "farmdash-autonomous-operator"
     ],
@@ -2190,7 +2192,7 @@ export const MCP_TOOL_DISCOVERY: Readonly<Record<string, DiscoveryTool>> = {
     ],
     "lifecycle_stage": "preparation",
     "authority_model": [
-      "preparation_only"
+      "authenticated_session"
     ],
     "side_effect_class": "financial_preparation",
     "risk_class": "financial",
@@ -2624,7 +2626,7 @@ export const MCP_TOOL_DISCOVERY: Readonly<Record<string, DiscoveryTool>> = {
     "side_effect_class": "control_state",
     "risk_class": "stateful",
     "availability": "available_with_tier_gate",
-    "tier": "pioneer_plus",
+    "tier": "syndicate",
     "skill_affinity": [
       "farmdash-autonomous-operator"
     ],
@@ -2709,8 +2711,8 @@ export const MCP_TOOL_DISCOVERY: Readonly<Record<string, DiscoveryTool>> = {
     ],
     "side_effect_class": "read_only",
     "risk_class": "informational",
-    "availability": "paid_ready",
-    "tier": "pioneer_plus",
+    "availability": "available",
+    "tier": "scout_plus",
     "skill_affinity": [
       "farmdash-camp-guard"
     ],
@@ -2719,15 +2721,14 @@ export const MCP_TOOL_DISCOVERY: Readonly<Record<string, DiscoveryTool>> = {
       "sentinel"
     ],
     "negative_intents": [],
-    "prerequisites": [
-      "create_intent"
-    ],
+    "prerequisites": [],
     "next_lifecycle_tools": [
       "simulate_swap_execution"
     ],
     "profile_eligibility": [
       "risk",
       "spot",
+      "futures-trader",
       "spot-trader"
     ]
   },
@@ -2856,6 +2857,7 @@ export const MCP_TOOL_DISCOVERY: Readonly<Record<string, DiscoveryTool>> = {
     "profile_eligibility": [
       "spot",
       "workflows",
+      "futures-trader",
       "spot-trader"
     ]
   },
@@ -3214,12 +3216,11 @@ export const MCP_TOOL_DISCOVERY: Readonly<Record<string, DiscoveryTool>> = {
     ],
     "lifecycle_stage": "authority",
     "authority_model": [
-      "USER_SIGNED",
-      "deployment_prerequisite"
+      "USER_SIGNED"
     ],
     "side_effect_class": "control_state",
     "risk_class": "authority",
-    "availability": "unavailable_mcp_signature_inputs",
+    "availability": "available_with_tier_gate",
     "tier": "syndicate",
     "skill_affinity": [
       "farmdash-autonomous-operator"
@@ -3230,14 +3231,10 @@ export const MCP_TOOL_DISCOVERY: Readonly<Record<string, DiscoveryTool>> = {
     ],
     "prerequisites": [
       "owner_signature",
-      "fresh_nonce",
-      "MCP_signature_input_unavailable"
+      "fresh_nonce"
     ],
     "next_lifecycle_tools": [],
-    "profile_eligibility": [],
-    "discovery_restrictions": [
-      "Owner signature and fresh nonce required by the registration POST cannot be supplied by this legacy MCP schema; not a usable read verification path."
-    ]
+    "profile_eligibility": []
   }
 };
 export const MCP_PROFILES: Readonly<Record<string, readonly string[]>> = {
@@ -3356,8 +3353,10 @@ export const MCP_PROFILES: Readonly<Record<string, readonly string[]>> = {
     "get_futures_account",
     "prepare_perp_order",
     "reconcile_perp_order",
+    "run_risk_sentinel",
     "scan_funding_rates",
-    "scan_market_conditions"
+    "scan_market_conditions",
+    "select_execution_continuation"
   ],
   "spot-trader": [
     "agent_onboard",

@@ -30,7 +30,9 @@ export function errorPayload(err: unknown, requestIdFactory: () => string = rand
       request_id: err.requestId ?? requestIdFactory(),
       details: err.details,
     };
-    for (const field of ['category', 'next_action', 'instruction', 'retry_same_request', 'retry_after_seconds', 'reset_epoch_seconds', 'reset_at']) {
+    for (const field of ['agent_next', 'remaining', 'resets_at', 'scope', 'one_off_price_usdc', 'scout_free',
+      'field', 'example', 'pattern', 'retry', 'typedData', 'signature_required', 'unsigned_action', 'executeRequest',
+      'farmdash_signs', 'choices', 'mode_prompt', 'grant_session_id', 'state', 'intentHash', 'clientOrderId', 'controlActionId', 'recoveryVersion', 'orderId', 'reconciliation', 'cancellation', 'category', 'next_action', 'instruction', 'retry_same_request', 'retry_after_seconds', 'reset_epoch_seconds', 'reset_at']) {
       if (body[field] !== undefined) payload[field] = body[field];
     }
     // Commercial challenges: surface the fields an agent acts on at the money
@@ -110,10 +112,12 @@ export interface ApiFetchConfig {
 }
 
 export interface ApiFetchOptions {
+  validateResponse?: (value: unknown, requestId?: string) => void;
   method?: string;
   body?: string;
   timeout?: number;
   sessionToken?: string;
+  omitRetainedSession?: boolean;
 }
 
 function firstString(...values: unknown[]): string | undefined {
@@ -481,7 +485,7 @@ export function createApiFetch(config: ApiFetchConfig) {
     const cacheable = isCacheableRead(methodKey, path, opts.body);
     const cacheTtlMs = resolveCacheTtlMs(config.cacheTtlMs);
     // An explicit token always wins over the retained-session fallback.
-    const effectiveSessionToken = opts.sessionToken || activeRetainedSessionToken() || '';
+    const effectiveSessionToken = opts.sessionToken || (!opts.omitRetainedSession && activeRetainedSessionToken()) || '';
     // The effective session token is part of the key: two callers holding
     // different credentials in one process must never read each other's cached
     // response.
@@ -490,6 +494,7 @@ export function createApiFetch(config: ApiFetchConfig) {
       const cached = readCache.entries.get(cacheKey);
       if (cached && cached.expiresAt > Date.now()) {
         readCache.hits += 1;
+        opts.validateResponse?.(cached.value);
         return cloneJsonValue(cached.value);
       }
       if (cached) readCache.entries.delete(cacheKey);
@@ -512,11 +517,7 @@ export function createApiFetch(config: ApiFetchConfig) {
     if (config.skillId && /^[a-zA-Z0-9-]{1,128}$/.test(config.skillId)) headers['X-ClawHub-Skill'] = config.skillId;
     // An explicit token always wins. Retained-session fallback applies only when
     // no token was supplied, and never when the retained session has expired.
-    if (opts.sessionToken) headers['X-FarmDash-Session-Token'] = opts.sessionToken;
-    else {
-      const retainedToken = activeRetainedSessionToken();
-      if (retainedToken) headers['X-FarmDash-Session-Token'] = retainedToken;
-    }
+    if (effectiveSessionToken) headers['X-FarmDash-Session-Token'] = effectiveSessionToken;
     if (opts.body) headers['Content-Type'] = 'application/json';
 
     for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
@@ -620,6 +621,8 @@ export function createApiFetch(config: ApiFetchConfig) {
             enriched,
           );
         }
+
+        opts.validateResponse?.(parsed, requestId);
 
         // Session create/heartbeat responses carry credentials the operator would
         // otherwise have to re-paste; keep them only for this process.

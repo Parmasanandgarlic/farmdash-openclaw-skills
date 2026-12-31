@@ -6,6 +6,7 @@ export interface McpToolCapability {
   tier: string;
   mock_supported?: boolean;
   commercial_model?: string;
+  mode_eligibility?: Record<string, string>;
   execution_domain?: 'futures';
   execution_modes?: Record<'USER_SIGNED' | 'BOUNDED_AUTONOMOUS', { status: string; user_confirmation_required: boolean; local_venue_signature_required: boolean; owner_signed_futures_policy_required?: boolean; authenticated_session_required?: boolean }>;
   execution_domain_selector?: { values: string[]; default: string; futures_bounded_status: string };
@@ -358,7 +359,35 @@ export const MCP_TOOL_CAPABILITIES: Readonly<Record<string, McpToolCapability>> 
     "api_route": "/api/agents/confirm",
     "feature_status_id": "swap_fee_settlement_confirmation",
     "availability": "server_verified",
-    "tier": "session_bound",
+    "tier": "scout_plus",
+    "idempotent": true,
+    "status_endpoint": "https://www.farmdash.one/api/v1/agent/status"
+  },
+  "run_risk_sentinel": {
+    "api_route": "/api/v1/agent/risk-sentinel",
+    "feature_status_id": "agent_planning.scout_research",
+    "availability": "available",
+    "tier": "scout_plus",
+    "commercial_model": "default_overage",
+    "mode_eligibility": {
+      "manual_analysis": "scout_plus",
+      "quoted_route_analysis": "scout_plus",
+      "risk_alert_event_publish": "rest_only_session_or_wallet_bound",
+      "overage_after_scout_quota": "x402_or_pioneer_plus"
+    },
+    "idempotent": true,
+    "status_endpoint": "https://www.farmdash.one/api/v1/agent/status"
+  },
+  "compare_yields": {
+    "api_route": "/api/v1/agent/supply",
+    "feature_status_id": "agent_planning.scout_research",
+    "availability": "available",
+    "tier": "scout_plus",
+    "commercial_model": "default_overage",
+    "mode_eligibility": {
+      "yield_comparison_and_allocation": "scout_plus",
+      "overage_after_scout_quota": "x402_or_pioneer_plus"
+    },
     "idempotent": true,
     "status_endpoint": "https://www.farmdash.one/api/v1/agent/status"
   },
@@ -372,22 +401,6 @@ export const MCP_TOOL_CAPABILITIES: Readonly<Record<string, McpToolCapability>> 
   },
   "resolve_defi_intent": {
     "api_route": "/api/v1/agent/intent",
-    "feature_status_id": "agent_planning.research",
-    "availability": "paid_ready",
-    "tier": "pioneer_plus",
-    "idempotent": true,
-    "status_endpoint": "https://www.farmdash.one/api/v1/agent/status"
-  },
-  "run_risk_sentinel": {
-    "api_route": "/api/v1/agent/risk-sentinel",
-    "feature_status_id": "agent_planning.research",
-    "availability": "paid_ready",
-    "tier": "pioneer_plus",
-    "idempotent": true,
-    "status_endpoint": "https://www.farmdash.one/api/v1/agent/status"
-  },
-  "compare_yields": {
-    "api_route": "/api/v1/agent/supply",
     "feature_status_id": "agent_planning.research",
     "availability": "paid_ready",
     "tier": "pioneer_plus",
@@ -584,9 +597,17 @@ export const MCP_TOOL_CAPABILITIES: Readonly<Record<string, McpToolCapability>> 
     "idempotent": true,
     "status_endpoint": "https://www.farmdash.one/api/v1/agent/status"
   },
+  "verify_delegation": {
+    "api_route": "/api/v1/agent/delegation",
+    "feature_status_id": "autonomous_operator.sessions",
+    "availability": "available_with_tier_gate",
+    "tier": "syndicate",
+    "idempotent": false,
+    "status_endpoint": "https://www.farmdash.one/api/v1/agent/status"
+  },
   "get_farming_context": {
     "api_route": "/api/v1/agent/context",
-    "feature_status_id": "autonomous_operator.sessions",
+    "feature_status_id": "autonomous_operator.context",
     "availability": "available_with_tier_gate",
     "tier": "pioneer_plus",
     "idempotent": true,
@@ -594,7 +615,7 @@ export const MCP_TOOL_CAPABILITIES: Readonly<Record<string, McpToolCapability>> 
   },
   "patch_farming_context": {
     "api_route": "/api/v1/agent/context",
-    "feature_status_id": "autonomous_operator.sessions",
+    "feature_status_id": "autonomous_operator.context",
     "availability": "available_with_tier_gate",
     "tier": "pioneer_plus",
     "idempotent": true,
@@ -602,49 +623,41 @@ export const MCP_TOOL_CAPABILITIES: Readonly<Record<string, McpToolCapability>> 
   },
   "get_event_stream_snapshot": {
     "api_route": "/api/v1/agent/stream",
-    "feature_status_id": "autonomous_operator.sessions",
+    "feature_status_id": "autonomous_operator.event_stream",
     "availability": "available_with_tier_gate",
     "tier": "pioneer_plus",
     "idempotent": true,
     "status_endpoint": "https://www.farmdash.one/api/v1/agent/status"
   },
-  "verify_delegation": {
-    "api_route": "/api/v1/agent/delegation",
-    "feature_status_id": "autonomous_operator.sessions",
-    "availability": "unavailable_mcp_signature_inputs",
-    "tier": "syndicate",
-    "idempotent": false,
-    "status_endpoint": "https://www.farmdash.one/api/v1/agent/status"
-  },
   "configure_autopilot": {
     "api_route": "/api/v1/agent/autopilot",
-    "feature_status_id": "autonomous_operator.sessions",
+    "feature_status_id": "autonomous_operator.autopilot",
     "availability": "available_with_tier_gate",
-    "tier": "pioneer_plus",
+    "tier": "syndicate",
     "idempotent": true,
     "status_endpoint": "https://www.farmdash.one/api/v1/agent/status"
   },
   "autopilot_cycle": {
     "api_route": "/api/v1/agent/autopilot",
-    "feature_status_id": "autonomous_operator.sessions",
+    "feature_status_id": "autonomous_operator.autopilot",
     "availability": "available_with_tier_gate",
-    "tier": "pioneer_plus",
+    "tier": "syndicate",
     "idempotent": false,
     "status_endpoint": "https://www.farmdash.one/api/v1/agent/status"
   },
   "pause_autopilot": {
     "api_route": "/api/v1/agent/autopilot",
-    "feature_status_id": "autonomous_operator.sessions",
+    "feature_status_id": "autonomous_operator.autopilot",
     "availability": "available_with_tier_gate",
-    "tier": "pioneer_plus",
+    "tier": "syndicate",
     "idempotent": false,
     "status_endpoint": "https://www.farmdash.one/api/v1/agent/status"
   },
   "resume_autopilot": {
     "api_route": "/api/v1/agent/autopilot",
-    "feature_status_id": "autonomous_operator.sessions",
+    "feature_status_id": "autonomous_operator.autopilot",
     "availability": "available_with_tier_gate",
-    "tier": "pioneer_plus",
+    "tier": "syndicate",
     "idempotent": false,
     "status_endpoint": "https://www.farmdash.one/api/v1/agent/status"
   },
@@ -810,7 +823,8 @@ export const MCP_TOOL_CAPABILITIES: Readonly<Record<string, McpToolCapability>> 
     "execution_domain_selector": {
       "values": [
         "spot",
-        "futures"
+        "futures",
+        "solana"
       ],
       "default": "spot",
       "futures_bounded_status": "operational"

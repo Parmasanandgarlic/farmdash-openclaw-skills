@@ -1,10 +1,10 @@
 {
-  "$comment": "Allowlisted public mirror. The base source SHA is retained. Entries with historical_preview_patch carry only the Historical Trail Heat access wording from the indicated upstream commit. Per-file source_sha identifies the canonical commit for refreshed connection and workflow guides.",
+  "$comment": "Allowlisted public mirror. Base source SHA is retained for older files. Per-file source_sha and source_repository identify updates and the public registry identity.",
   "source_repository": "hububstudio/farmdashbeta",
   "source_sha": "ec4204fce886967528c8528e5c5235d8e22a34d0",
   "sync_timestamp": "2026-12-02T08:27:52.000Z",
   "mcp_tool_count": 98,
-  "mirrored_file_count": 60,
+  "mirrored_file_count": 62,
   "not_mirrored_reason": {
     "mcp-server/package.json": "distribution adaptation: standalone scripts (tsc build, introspection smoke, parity guard) without monorepo hooks",
     "mcp-server/tsconfig.json": "distribution adaptation: standalone tsconfig",
@@ -228,12 +228,16 @@
       "source_sha": "f2a3f08e95b20e1e3e1a3fa32e0b394662284f8f"
     },
     "mcp-server/server.json": {
-      "sha256": "68754ba30e53325fff210b91f6f5cf455300961db7f012540ad3dd2f9cc24014",
-      "source": "mcp-server/server.json"
+      "sha256": "e61d3d81a303a9041186d7d6df0d140513f833f79785021dab3a7855f59e8d45",
+      "source": "mcp-server/server.json",
+      "source_repository": "Parmasanandgarlic/farmdash-openclaw-skills",
+      "source_sha": "564656bc554172e49fbe2cb36192e06f98638d7a",
+      "distribution_adaptation": "Public registry identity and repository URL, pinned to the existing distribution."
     },
     "mcp-server/src/api-client.ts": {
-      "sha256": "ef7c8277aec711a787b364c6f5179ea2161b778c9d390963e6b931922f7322af",
-      "source": "mcp-server/src/api-client.ts"
+      "sha256": "6d22b2ed28719047d289291d280a7f7a231ca4f5c801c17ba5416d65a5a97be5",
+      "source": "mcp-server/src/api-client.ts",
+      "source_sha": "53d5a2e455d9701e7e22632146e92f617e39b049"
     },
     "mcp-server/src/discovery.ts": {
       "sha256": "09c393b0cf5e2ee4b1025206e2dbd43f2fd0d4e21e4ae592d12265da0bef05fe",
@@ -252,32 +256,47 @@
       "source": "mcp-server/src/futures-policy.ts"
     },
     "mcp-server/src/index-base.ts": {
-      "sha256": "9746831fc1b72354ca63aef4a5311a4adb4476b74cce66fd910ec929e71e6825",
+      "sha256": "4c50f83011a5435727bd7304f92c19b98e95f80be77a92f0d8995b4d9c5d2038",
       "source": "mcp-server/src/index-base.ts",
-      "historical_preview_patch": "be056cfa5a861267f7d4ea0df692a4b9c0a22efe"
+      "source_sha": "53d5a2e455d9701e7e22632146e92f617e39b049"
     },
     "mcp-server/src/index.ts": {
-      "sha256": "1726cb66f0a6b3072393ad3138de8359d8a7c3d0eb1763e548cf3f06b97cb6f5",
-      "source": "mcp-server/src/index.ts"
+      "sha256": "113e389a258cf3179f0d6913e035b8b1c97f3c0914204a80eb07796c24707d5b",
+      "source": "mcp-server/src/index.ts",
+      "source_sha": "53d5a2e455d9701e7e22632146e92f617e39b049"
     },
     "mcp-server/src/installation-identity.ts": {
       "sha256": "c7bff2a900e41250d068da1c04d81dd946ae55aeeda7248b1ab0b54ec04f10ed",
       "source": "mcp-server/src/installation-identity.ts"
     },
     "mcp-server/src/tool-capabilities.generated.ts": {
-      "sha256": "01ba66c31a14d406fedb56347c293f68e4b863cc6bc3ffa61cfa7993dddff84d",
-      "source": "mcp-server/src/tool-capabilities.generated.ts"
+      "sha256": "d0967fdf47c41c3ee2ca3a56fc7cc8072e19a8cf5920d40c481accea00e5efe4",
+      "source": "mcp-server/src/tool-capabilities.generated.ts",
+      "source_sha": "53d5a2e455d9701e7e22632146e92f617e39b049"
     },
     "mcp-server/src/tool-contracts.ts": {
-      "sha256": "24066b7d5200a23b410317724a55f5fb34e4b724b10ae3473199cb6c73852338",
-      "source": "mcp-server/src/tool-contracts.ts"
+      "sha256": "9da34c899b55560dd138561fb927a4fc8fe896e18550e9cdb02a038e5052558c",
+      "source": "mcp-server/src/tool-contracts.ts",
+      "source_sha": "53d5a2e455d9701e7e22632146e92f617e39b049"
     },
     "mcp-server/src/tool-discovery.generated.ts": {
-      "sha256": "7164c6a88c1f8b768c9a32afeb3fa0cd800bb118c85261acf0b84bcac34739e4",
-      "source": "mcp-server/src/tool-discovery.generated.ts"
+      "sha256": "db98467953b3888066bf9e2dae091db3625da12ebc8bb4ddd83e0aebf6a0fa25",
+      "source": "mcp-server/src/tool-discovery.generated.ts",
+      "source_sha": "53d5a2e455d9701e7e22632146e92f617e39b049"
+    },
+    "mcp-server/src/trading-contracts.ts": {
+      "sha256": "47b8d3c04ea41aa64af4c213e1f3dea0e1bc44572c17ec2759b416daf750ddd3",
+      "source": "mcp-server/src/trading-contracts.ts",
+      "source_sha": "53d5a2e455d9701e7e22632146e92f617e39b049"
+    },
+    "mcp-server/src/trading-recovery.ts": {
+      "sha256": "ea46474e2327b0890aeeda46bc21c150633773ab0b7300c78fb56a8c3ff8cc0a",
+      "source": "mcp-server/src/trading-recovery.ts",
+      "source_sha": "53d5a2e455d9701e7e22632146e92f617e39b049"
     }
   },
   "source_repo": "hububstudio/farmdashbeta",
   "source_commit": "ec4204fce886967528c8528e5c5235d8e22a34d0",
-  "synced_at_utc": "2026-12-02T08:27:52Z"
+  "synced_at_utc": "2026-12-02T08:27:52Z",
+  "mcp_synced_at_utc": "2026-12-31T08:08:24Z"
 }

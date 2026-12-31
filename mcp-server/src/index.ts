@@ -15,6 +15,8 @@
  */
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
+import { tradingInput, tradingOutputs } from './trading-contracts.js';
+import { tradingFailure } from './trading-recovery.js';
 
 const originalTool = McpServer.prototype.tool as (...args: any[]) => unknown;
 const SWAP_PROVIDER_GUARDED_TOOLS = new Set([
@@ -190,9 +192,6 @@ function ensureSchemaParamDescriptions(toolName: string, schema: Record<string, 
   if (descriptionIndex >= 0 && name === 'simulate_intent') {
     args[descriptionIndex] = `${capabilityPrefix}Readiness probe for the generic intent simulation gate. Public callers cannot record trusted simulation evidence; until a server verifier is configured this returns simulation_verifier_unconfigured. Tool discovery does not grant simulation authority.`;
   }
-  if (descriptionIndex >= 0 && name === 'confirm_swap') {
-    args[descriptionIndex] = `${capabilityPrefix}Confirm a compatibility swap only through FarmDash server verification of the owning session, canonical-chain receipt, exact committed fee asset/payer/recipient/amount, and required finality. A caller-supplied tx hash alone is not confirmation.`;
-  }
   if (descriptionIndex >= 0 && name === 'get_receipt') {
     args[descriptionIndex] = `${capabilityPrefix}Observe: fetch one durable FarmDash execution receipt by receiptId. Requires active session credentials (sessionId, agentAddress, and sessionToken or X-FarmDash-Session-Token header).`;
   }
@@ -203,6 +202,32 @@ function ensureSchemaParamDescriptions(toolName: string, schema: Record<string, 
     args[descriptionIndex] = `${capabilityPrefix}Simulate a legacy EVM swap by passing the firm quote response field simulationRequirements.intent_id as intentId together with its original walletAddress. Inspect the returned ok, simulation_id, and decision before continuing. The quote intent carries commercial admission for this simulation. It does not sign or submit. Use simulate_intent for a durable FarmDashIntent.`;
   }
 
+  if (Object.hasOwn(tradingOutputs, name)) {
+    const [, , annotations, callback] = args;
+    return (this as unknown as McpServer).registerTool(name, {
+      description: args[0], annotations,
+      inputSchema: tradingInput(name, schema),
+      outputSchema: tradingOutputs[name],
+    }, async (params: Record<string, unknown>, extra: unknown) => {
+      const result = await callback(params, extra);
+      const structuredContent = JSON.parse(result.content[0].text);
+      // Clients validate structuredContent against the success schema even
+      // when isError is set. Keep recovery data machine-readable in _meta.
+      if (!result.isError && tradingOutputs[name].safeParse(structuredContent).success) {
+        return { ...result, structuredContent };
+      }
+      const failure = result.isError ? structuredContent : {
+        ok: false, code: 'unexpected_response_shape', status: 502, retryable: false,
+        message: 'The response did not match the trading contract. Verify the original outcome before continuing.',
+        details: structuredContent,
+      };
+      const error = tradingFailure(name, params, failure.status, failure);
+      return {
+        isError: true, content: [{ type: 'text' as const, text: JSON.stringify(error, null, 2) }],
+        _meta: { 'farmdash/error': error },
+      };
+    });
+  }
   return originalTool.call(this, name, ...args);
 };
 

@@ -12,6 +12,14 @@ Use the [hosted server](https://www.farmdash.one/api/mcp) for zero-install acces
 
 Autonomous Operator, Signal Architect and Trail Marshal include stdio-only operations. For example, use stdio for `plan_workflow`, `run_workflow` and `get_workflow_status`. The hosted server includes `get_composer_quote`, `get_solana_balances` and `get_discovery_heuristic_report`. Tool discovery alone does not establish that payments, provider prerequisites or wallet authorizations are ready. Check [current availability](https://www.farmdash.one/api/v1/agent/status) before requesting paid operations.
 
+## First trade
+
+Call `agent_onboard` for the next request and check `tools/list` for the current connection. The hosted catalog has 61 callable tools and the standalone server has 98. For a standalone operation with a REST equivalent, follow the returned REST instructions. Scout shares one 100-request UTC-day allowance per IP. On `scout_quota_exhausted`, wait for `resets_at`.
+
+For a firm spot quote, provide an idempotency key and use `get_swap_quote`. Guided EVM and Solana requests without a mode return `execution_mode_required` before preparation. Ask the owner to choose Standard or a bounded policy. Direct REST integrations can opt in with `guided: true`. Existing direct requests without that option retain the Standard default. Reuse the same key only for the same operation.
+
+Follow `agent_next` through simulation, local signing and receipt checks. Keep private keys local. An unsigned Hyperliquid request can return `signature_required` with the action to review. Reconcile uncertain submissions before retrying. A subscription or payment grants capacity only.
+
 ## Quick Start
 
 ```bash
@@ -118,7 +126,7 @@ This section groups principal canonical tools; it is not an inventory sum. Inspe
 | `simulate_swap_execution` | Any | Mandatory pre-execution simulation for a quote intent |
 | `find_capital_route` | Any | Lower-level live route quote preview across explicit token and chain inputs |
 | `execute_swap` | Any (EIP-191) | Validate the signed, simulated request and return the exact transaction payload; FarmDash does not broadcast it |
-| `confirm_swap` | Session-bound | Verify the canonical-chain receipt and exact server-committed fee fields |
+| `confirm_swap` | Session or single-use wallet proof | Verify the canonical-chain receipt and exact server-committed fee fields |
 
 ### Agent Intelligence
 
@@ -129,7 +137,7 @@ This section groups principal canonical tools; it is not an inventory sum. Inspe
 | `optimize_portfolio` | Pioneer+ | AI portfolio rebalancing recommendations |
 | `get_historical_trailheat` | Scout preview · Pioneer+ or x402 | Scout returns up to 3 snapshots for one protocol or 3 protocols for the leaderboard. Each IP gets 3 previews per target and 20 historical previews total per UTC day. Full history requires Pioneer+ or $0.03 via x402. |
 | `get_agent_events` | Pioneer+ | Real-time protocol event stream |
-| `get_wallet_balances` | Pioneer+ | Multi-chain ERC-20 balances (10 networks) |
+| `get_wallet_balances` | Limited Scout preview or paid access | Multi-chain ERC-20 balances (10 networks) |
 | `get_portfolio_summary` | Pioneer+ | Compact authoritative wallet portfolio summary |
 | `get_position_health` | Pioneer+ | FarmDash activity and reputation health context; not realized P&L |
 | `get_idle_capital` | Pioneer+ | Stable/native idle-capital view from the wallet portfolio |
@@ -147,7 +155,7 @@ Commercial access buys API capacity only; it never creates Hyperliquid signing a
 | `get_futures_account` | Pioneer+ or wallet-portfolio x402 | Positions, margin, equity, PnL, liquidation prices |
 | `analyze_futures_strategy` | Pioneer+ or futures-strategy x402 | Full research pipeline; new-risk execution gate is valid for 60 seconds |
 | `calculate_position_size` | Pioneer+ or futures-strategy x402 | Risk-based sizing with guardrail enforcement |
-| `execute_perp_order` | Scout capacity or paid capacity + EIP-712 authority | Forwards a user-signed Hyperliquid order; FarmDash never signs |
+| `execute_perp_order` | Scout capacity or paid capacity + EIP-712 authority | Prepares an unsigned action and forwards the signed order after verification |
 | `cancel_perp_order` | Scout capacity or paid capacity + EIP-712 authority | Forwards a user-signed cancellation; no prior FarmDash order required |
 
 ### Virtuals ACP Tender Coordination
